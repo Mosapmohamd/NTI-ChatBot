@@ -13,16 +13,16 @@ Usage:
     python nti_scraper.py --list             # list available initiative keys
 
 Output:
-    data/nti_overview.md
-    data/hireready.md
-    data/upskilling.md
-    data/creativa.md
-    data/career_launch.md
-    data/specialized_courses.md
-    data/international_academies.md
-    data/eta.md
-    data/summer_training.md
-    data/wazeefa_tech.md
+    data/raw/nti_overview.md
+    data/raw/hireready.md
+    data/raw/upskilling.md
+    data/raw/creativa.md
+    data/raw/career_launch.md
+    data/raw/specialized_courses.md
+    data/raw/international_academies.md
+    data/raw/eta.md
+    data/raw/summer_training.md
+    data/raw/wazeefa_tech.md
 
 Adding a new initiative = add one entry to INITIATIVES below.
 """
@@ -45,7 +45,7 @@ from markdownify import markdownify as md
 SITE = "https://www.nti.sci.eg"
 DEY = f"{SITE}/dey"
 ETA = f"{SITE}/eta"
-OUT_DIR = Path("data")
+OUT_DIR = Path(__file__).parent / "raw"
 DELAY = 0.5  # polite delay between requests (seconds)
 
 SESSION = requests.Session()
@@ -438,6 +438,7 @@ def main():
     ap.add_argument("--only", help="Scrape only this initiative key")
     ap.add_argument("--list", action="store_true", help="List available keys")
     ap.add_argument("--force", action="store_true", help="Overwrite even if unchanged")
+    ap.add_argument("--clean", action="store_true", help="Run nti_cleaner after scraping")
     args = ap.parse_args()
 
     if args.list:
@@ -445,7 +446,7 @@ def main():
             print(f"  {key:25s}  {cfg['name']}")
         return
 
-    OUT_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for key, cfg in INITIATIVES.items():
         if args.only and key != args.only:
@@ -469,6 +470,10 @@ def main():
             print(f"  ✓ UPDATED: {path}")
 
     print(f"\nDone! Files are in {OUT_DIR.resolve()}")
+
+    if args.clean:
+        from nti_cleaner import run_after_scrape
+        run_after_scrape(raw_dir=OUT_DIR)
 
 
 if __name__ == "__main__":

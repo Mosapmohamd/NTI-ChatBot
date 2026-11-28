@@ -5,3 +5,17 @@ __pycache__/
 node_modules/
 dist/
 .env
+
+# Logs and auto-generated cleaning reports
+*.log
+data/cleaning_logs/
+
+# Data cleaner test files
+data/tests/
+
+# Local archives, OS & editor artifacts
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
