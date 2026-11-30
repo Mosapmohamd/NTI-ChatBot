@@ -18,6 +18,16 @@ jobs:
         run: |
           if [ -f evals/run.py ]; then PYTHONPATH=backend python -m evals.run --smoke; else echo "no evals yet"; fi
 
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python -m pytest tests/data -q
+
   widget:
     runs-on: ubuntu-latest
     steps:

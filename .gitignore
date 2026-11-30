@@ -10,9 +10,6 @@ dist/
 *.log
 data/cleaning_logs/
 
-# Data cleaner test files
-data/tests/
-
 # Local archives, OS & editor artifacts
 *.zip
 .DS_Store
