@@ -1,0 +1,7 @@
+chunk_size_words,overlap_words,source_records,chunk_count,split_records,average_chunk_words,min_chunk_words,max_chunk_words
+200,0,325,583,187,129.8,4,200
+200,30,325,605,187,138.97,19,200
+300,0,325,443,115,170.82,4,300
+300,40,325,445,115,180.84,19,300
+400,0,325,384,59,197.07,4,400
+400,60,325,384,59,206.29,19,400
