@@ -103,13 +103,16 @@ def build_chunks(records, size, overlap, source_path):
         link_inventory = extract_links(content)
         pieces = split_text(content, size, overlap)
         record_id = str(record.get("id") or record.get("doc_id") or "record")
+        source_url = record.get("source_url")
         for index, (text, start, end) in enumerate(pieces, 1):
             chunk = {
                 "id": "{}-{:04d}".format(record_id, index),
                 "doc_id": record.get("doc_id"),
                 "source_record_id": record.get("id"),
                 "source_file": source_path,
-                "source_url": record.get("source_url"),
+                "source_url": source_url,
+                "page_url": source_url,
+                "recommendation_url": source_url,
                 "title": record.get("title"),
                 "initiative": record.get("initiative"),
                 "initiative_id": record.get("initiative_id"),
@@ -171,6 +174,22 @@ def read_records(path):
     return records
 
 
+def validate_source_links(records):
+    """Return records whose source URL is missing or outside the NTI domain."""
+    invalid = []
+    for record in records:
+        source_url = record.get("source_url")
+        if (
+            not isinstance(source_url, str)
+            or not re.match(
+                r"^https://(?:www\.)?nti\.sci\.eg(?:[/:?#]|$)",
+                source_url.strip(),
+            )
+        ):
+            invalid.append(record.get("id") or record.get("doc_id") or "unknown")
+    return invalid
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
@@ -183,6 +202,13 @@ def main():
         parser.error("require chunk-size > overlap >= 0")
 
     records = read_records(args.input)
+    invalid_source_links = validate_source_links(records)
+    if invalid_source_links:
+        raise ValueError(
+            "Missing or invalid source_url for records: {}".format(
+                ", ".join(str(record_id) for record_id in invalid_source_links[:20])
+            )
+        )
     source_path = str(args.input.resolve().relative_to(ROOT)).replace("\\", "/")
     chunks = build_chunks(records, args.chunk_size, args.overlap, source_path)
     args.output.parent.mkdir(parents=True, exist_ok=True)
