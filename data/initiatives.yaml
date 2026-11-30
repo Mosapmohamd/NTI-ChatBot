@@ -1,0 +1,123 @@
+# Initiative-level defaults, keyed by doc_id (file stem).
+# DRAFT: filled from the scraped pages of 2026-11-26. Needs human review.
+# Keys starting with "_" are notes and are NOT copied into records.
+# null = the page does not say. Track-level values (e.g. "Third Year ONLY")
+# override these.
+
+wazeefa_tech:
+  initiative_id: wazeefa-tech
+  program_type: train_to_hire
+  nationality: null
+  funding: loan_zero_interest
+  hiring_rate_pct: 95
+  loan_repayment_min_salary_egp: 6000
+  loan_repayment_max_years: 3
+  _note: "Training cost is paid back from salary after getting hired (Nasr Social Bank)."
+
+specialized_courses:
+  initiative_id: nti-specialized-courses
+  program_type: corporate_training
+
+nti_overview:
+  initiative_id: nti-about
+  program_type: about_nti
+
+international_academies:
+  initiative_id: nti-international-academies
+  program_type: vendor_academies
+
+upskilling:
+  initiative_id: dey-upskilling-evening
+  program_type: scholarship_evening
+  audience_type: [students, graduates, employees]
+  students_final_year_only: true
+  nationality: egyptian
+  funding: free_100pct
+  attendance_min_pct: 75
+  mode: [online_live, onsite]
+  hours_per_week: 12
+  admission_test: true
+  one_unit_at_a_time: true
+  contact_email: deyevening@nti.sci.eg
+
+summer_training:
+  initiative_id: nti-summer-training
+  program_type: summer_internship
+  audience_type: [students]
+  student_years_allowed: [1, 2, 3]
+  nationality: egyptian
+  funding: free_scholarship
+  duration_weeks: 4
+  total_hours: 120
+  technical_hours: 90
+  soft_skills_hours: 30
+
+hireready:
+  initiative_id: dey-hireready
+  program_type: scholarship
+  audience_type: [graduates]
+  max_years_since_graduation: 5
+  nationality: egyptian
+  funding: free_scholarship
+  mode: [onsite]
+  duration_months: 4
+  on_job_training_months: 1
+  hours_per_day: 7
+  attendance_min_pct: 75
+  monthly_allowance: true
+  free_transport: true
+  gpa_required: false
+  one_time_only: true
+  admission_test: true
+  employees_allowed: null
+  contact_email: D4m@nti.sci.eg
+  _note: "employees_allowed unclear: FAQ requires full daily attendance. Confirm with NTI."
+
+eta:
+  initiative_id: nti-huawei-eta
+  program_type: vendor_scholarship
+  audience_type: [students, graduates, employees]
+  students_final_year_only: true
+  employees_allowed: advanced_levels_only
+  nationality: egyptian
+  funding: scholarship
+  mode: [onsite]
+  attendance_min_pct: 80
+  one_unit_at_a_time: true
+  admission_test: true
+  contact_email: ETA@nti.sci.eg
+
+creativa:
+  initiative_id: dey-creativa
+  program_type: scholarship_freelance
+  audience_type: [graduates, students]
+  max_years_since_graduation: 10
+  students_final_year_only: true
+  nationality: egyptian
+  funding: scholarship
+  mode: [onsite]
+  attendance_min_pct: 75
+  soft_skills_hours: 30
+  one_time_only: true
+  registration_open_all_year: true
+  admission_test: true
+  contact_email: DEY_Creativa@nti.sci.eg
+
+career_launch:
+  initiative_id: dey-career-launch
+  program_type: scholarship
+  audience_type: [graduates]
+  max_years_since_graduation: 5
+  nationality: egyptian
+  funding: free_scholarship
+  mode: [onsite]
+  duration_months: 6
+  hours_per_day: 6.5
+  days_per_week: 4
+  attendance_min_pct: 75
+  monthly_allowance: true
+  free_transport: true
+  gpa_required: false
+  one_time_only: true
+  admission_test: true
+  contact_email: D6m@nti.sci.eg
