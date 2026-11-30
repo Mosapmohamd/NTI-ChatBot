@@ -55,3 +55,16 @@ def test_every_stats_field_is_serialized():
 ), ids=lambda p: str(p.relative_to(REPO)))
 def test_committed_json_files_parse(path):
     json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("path", sorted(
+    p for p in REPO.rglob("*.jsonl")
+    if not {".git", "node_modules", ".venv"} & set(p.parts)
+), ids=lambda p: str(p.relative_to(REPO)))
+def test_committed_jsonl_every_line_parses(path):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip():
+            try:
+                json.loads(line)
+            except json.JSONDecodeError as e:
+                pytest.fail(f"{path.name}:{n}: {e}")
