@@ -162,3 +162,80 @@ To add a new cleaning rule:
 
 - **Idempotent:** `clean(clean(document)) == clean(document)` — safe to re-run after every scrape.
 - **Reports & logs:** Each run writes `cleaning_<timestamp>.log`, `report_run_<timestamp>.txt`, and `report_run_<timestamp>.json` to `data/cleaning_logs/`, including per-file counts and any items flagged for manual review.
+
+---
+
+## NTI JSONL Converter
+
+Converts the clean Markdown in `data/processed/` into JSONL records for the future
+chunking → embeddings → vector DB stage. It never edits the Markdown; it only reads it.
+
+### Workflow
+
+```text
+data/processed/*.md  ──►  data/nti_converter.py  ──►  data/converted/
+                                  ▲
+                          data/initiatives.yaml
+```
+
+### Output files (`data/converted/`)
+
+| File | Purpose |
+|------|---------|
+| `nti_records.jsonl` | Full snapshot, one JSON record per line. This is the file the next stage consumes. |
+| `nti_delta.jsonl` | Only records added/changed since the last run (`"op": "upsert"`) and removed ones (`"op": "delete"`). Use it for incremental vector-DB updates. |
+| `manifest.json` | `id → section_hash` map used to compute the delta. Do not edit or delete; commit it. |
+| `llm_cache.json` | Cached Gemini answers (only with `--llm`). |
+
+### Record schema (fixed for all files)
+
+`id`, `schema_version`, `doc_id`, `initiative_id`, `initiative`, `source_url`, `language`,
+`scraped_at`, `content_hash`, `heading_path`, `section_type`, `title`, `text`,
+`section_hash`, `metadata`.
+
+- `section_type`: `course`, `course_part`, `shared_module`, `faq`, `terms`, `overview`, `contact`, `info`.
+- `text` always starts with a breadcrumb (`Initiative > Category > Track > Section`) and is never rewritten.
+- `id` is a deterministic hash, so re-running gives the same ids.
+- Long sections are split on inner headings/bullets (max ~3.5K chars) with the same breadcrumb and metadata; `metadata.parent_id`, `part_index`, `part_total` link the parts.
+- Repeated blocks (e.g. the 126-hour Career Development module) are stored once as `shared_module` and referenced from each track via `metadata.shared_modules`.
+- "By Location" sections are folded into `metadata.locations` of each course.
+- Each FAQ Q/A pair is its own record.
+
+### Useful `metadata` fields (for retrieval filters)
+
+`audience_type` (students / graduates / employees), `student_years_allowed`,
+`student_years_only`, `max_years_since_graduation`, `employees_allowed`, `nationality`,
+`funding`, `mode`, `attendance_min_pct`, `duration_hours`, `duration_months`,
+`prerequisites`, `faculties_allowed`, `job_profiles`, `certifications`, `locations`,
+`track_name`, `track_category`, `contact_email`.
+A field that the website does not state is absent or `null` (unknown), never guessed.
+
+### Where the metadata comes from
+
+1. **Rules/regex** on the Markdown (hours, prerequisites, faculties, years, etc.).
+2. **`data/initiatives.yaml`**: hand-reviewed defaults per initiative (key = file name without `.md`). Track-specific values found in the text override them. Keys starting with `_` are notes.
+3. **Optional LLM (`--llm`)**: `gemini-2.5-flash-lite` fills only missing eligibility fields. Every value must include a verbatim quote that exists in the source text, otherwise it is dropped. Rules/yaml always win; conflicts set `metadata.needs_review`. The LLM never touches `text`.
+
+### Installation
+
+```bash
+pip install pyyaml
+pip install google-genai      # only for --llm
+```
+
+### Usage
+
+```bash
+# Convert data/processed/ -> data/converted/ (no LLM)
+python data/nti_converter.py
+
+# With Gemini eligibility enrichment (needs GEMINI_API_KEY)
+export GEMINI_API_KEY=your_key      # PowerShell: $env:GEMINI_API_KEY="your_key"
+python data/nti_converter.py --llm
+
+# Custom paths
+python data/nti_converter.py --input custom/processed --initiatives data/initiatives.yaml --out custom/converted
+```
+
+Re-run after every scrape + clean. Unchanged records produce no delta.
+The run prints record counts and warnings (e.g. a course without `duration_hours`).
