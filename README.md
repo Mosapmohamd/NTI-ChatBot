@@ -25,13 +25,13 @@ A reusable, idempotent, and safe data-cleaning pipeline that prepares scraped NT
 NTI Official Website
         │
         ▼
-  data/nti_scraper.py   (writes to data/raw/)
+  pipelines/data/scraper.py   (writes to data/raw/)
         │
         ▼
     data/raw/           ← original scraped files, never touched
         │
         ▼
-  data/nti_cleaner.py   ← cleaning pipeline
+  pipelines/data/cleaner.py   ← cleaning pipeline
         │
         ▼
   data/processed/       ← clean files ready for RAG ingestion
@@ -55,9 +55,6 @@ data/
 │   ├── hireready.md
 │   └── ...
 │
-├── nti_scraper.py         ← website scraper (outputs to data/raw/)
-├── nti_cleaner.py         ← main cleaning pipeline
-├── cleaning_config.py     ← all configuration and patterns
 │
 ├── cleaning_logs/         ← auto-generated per run
 │   ├── cleaning_<timestamp>.log
@@ -73,7 +70,7 @@ data/
 The cleaning pipeline uses the Python standard library only (Python 3.9+); no extra packages are required.
 
 - Optional (for running cleaner tests with `pytest`): `pip install pytest`
-- Optional (for running `data/nti_scraper.py`): `pip install requests beautifulsoup4 markdownify`
+- Optional (for running `pipelines/data/scraper.py`): `pip install requests beautifulsoup4 markdownify`
 
 ### Usage
 
@@ -81,19 +78,19 @@ Run from the repository root (or `cd data/` and omit `data/`):
 
 ```bash
 # Clean all files in data/raw/ -> data/processed/
-python data/nti_cleaner.py
+python -m pipelines.data.cleaner
 
 # Preview changes without writing files (dry-run)
-python data/nti_cleaner.py --dry-run
+python -m pipelines.data.cleaner --dry-run
 
 # Clean a single file
-python data/nti_cleaner.py --file hireready.md
+python -m pipelines.data.cleaner --file hireready.md
 
 # Custom directories
-python data/nti_cleaner.py --raw-dir custom/raw --processed-dir custom/processed
+python -m pipelines.data.cleaner --raw-dir custom/raw --processed-dir custom/processed
 
 # Scrape and automatically clean afterwards
-python data/nti_scraper.py --clean
+python -m pipelines.data.scraper --clean
 ```
 
 #### Run Data Cleaner Tests
@@ -108,7 +105,7 @@ python -m pytest data/tests/ -v
 
 ### What the Cleaner Does
 
-`data/nti_cleaner.py` applies 10 modular cleaning operations in order:
+`pipelines/data/cleaner.py` applies 10 modular cleaning operations in order:
 
 | Step | Function | What it does |
 |------|----------|-------------|
@@ -136,7 +133,7 @@ The pipeline **preserves**:
 
 ### Configuration & Extending Rules
 
-All patterns, thresholds, and feature toggles live in `data/cleaning_config.py`:
+All patterns, thresholds, and feature toggles live in `pipelines/data/cleaning_config.py`:
 
 ```python
 CLEANING_CONFIG = {
@@ -154,8 +151,8 @@ CLEANING_CONFIG = {
 ```
 
 To add a new cleaning rule:
-1. Add patterns/settings to `data/cleaning_config.py` (e.g., `UI_ELEMENT_PATTERNS`, `SOCIAL_LINK_CONFIG`, `INDUSTRY_PARTNERS_CONFIG`).
-2. If new logic is needed, add a function `my_new_rule(text: str, stats: CleaningStats) -> str` in `data/nti_cleaner.py` and wire it into `clean_document()` with a toggle in `CLEANING_CONFIG`.
+1. Add patterns/settings to `pipelines/data/cleaning_config.py` (e.g., `UI_ELEMENT_PATTERNS`, `SOCIAL_LINK_CONFIG`, `INDUSTRY_PARTNERS_CONFIG`).
+2. If new logic is needed, add a function `my_new_rule(text: str, stats: CleaningStats) -> str` in `pipelines/data/cleaner.py` and wire it into `clean_document()` with a toggle in `CLEANING_CONFIG`.
 3. Add test cases in `data/tests/test_cleaner.py` and run `python data/tests/test_cleaner.py`.
 
 ### Idempotency & Logs
@@ -173,16 +170,16 @@ chunking → embeddings → vector DB stage. It never edits the Markdown; it onl
 ### Workflow
 
 ```text
-data/processed/*.md  ──►  data/nti_converter.py  ──►  data/converted/
+data/processed/*.md  ──►  pipelines/data/markdown_converter.py  ──►  data/converted_markdown/
                                   ▲
-                          data/initiatives.yaml
+                          pipelines/data/initiatives.yaml
 ```
 
-### Output files (`data/converted/`)
+### Output files (`data/converted_markdown/`)
 
 | File | Purpose |
 |------|---------|
-| `nti_records.jsonl` | Full snapshot, one JSON record per line. This is the file the next stage consumes. |
+| `nti_records.jsonl` | Full snapshot, one JSON record per line. This is the full snapshot for the Markdown workflow. |
 | `nti_delta.jsonl` | Only records added/changed since the last run (`"op": "upsert"`) and removed ones (`"op": "delete"`). Use it for incremental vector-DB updates. |
 | `manifest.json` | `id → section_hash` map used to compute the delta. Do not edit or delete; commit it. |
 | `llm_cache.json` | Cached Gemini answers (only with `--llm`). |
@@ -213,7 +210,7 @@ A field that the website does not state is absent or `null` (unknown), never gue
 ### Where the metadata comes from
 
 1. **Rules/regex** on the Markdown (hours, prerequisites, faculties, years, etc.).
-2. **`data/initiatives.yaml`**: hand-reviewed defaults per initiative (key = file name without `.md`). Track-specific values found in the text override them. Keys starting with `_` are notes.
+2. **`pipelines/data/initiatives.yaml`**: hand-reviewed defaults per initiative (key = file name without `.md`). Track-specific values found in the text override them. Keys starting with `_` are notes.
 3. **Optional LLM (`--llm`)**: `gemini-2.5-flash-lite` fills only missing eligibility fields. Every value must include a verbatim quote that exists in the source text, otherwise it is dropped. Rules/yaml always win; conflicts set `metadata.needs_review`. The LLM never touches `text`.
 
 ### Installation
@@ -226,16 +223,103 @@ pip install google-genai      # only for --llm
 ### Usage
 
 ```bash
-# Convert data/processed/ -> data/converted/ (no LLM)
-python data/nti_converter.py
+# Convert data/processed/ -> data/converted_markdown/ (no LLM)
+python -m pipelines.data.markdown_converter
 
 # With Gemini eligibility enrichment (needs GEMINI_API_KEY)
 export GEMINI_API_KEY=your_key      # PowerShell: $env:GEMINI_API_KEY="your_key"
-python data/nti_converter.py --llm
+python -m pipelines.data.markdown_converter --llm
 
 # Custom paths
-python data/nti_converter.py --input custom/processed --initiatives data/initiatives.yaml --out custom/converted
+python -m pipelines.data.markdown_converter --input custom/processed --initiatives pipelines/data/initiatives.yaml --out custom/converted
 ```
 
 Re-run after every scrape + clean. Unchanged records produce no delta.
 The run prints record counts and warnings (e.g. a course without `duration_hours`).
+
+### Hierarchical crawl V3
+
+The hierarchical crawler preserves the existing `data/raw/`, `data/processed/`, and
+`data/converted/` snapshots. Each run writes to a new directory under
+`data/rebuild_runs/` (or to a new path supplied with `--output-root`).
+
+The crawler follows initiative detail links, discovers category links from the
+site pages, and extracts track popup fragments directly. The website's popup
+JavaScript uses jQuery `.load()` to fetch `data-target`-based HTML fragments;
+the crawler follows that observed request template rather than simulating
+browser clicks. It also archives the fetched HTML and records each source page.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r pipelines\data\requirements.txt
+.\.venv\Scripts\python.exe -m pipelines.data.hierarchical_scraper
+
+# Use the output directory printed by the crawler:
+.\.venv\Scripts\python.exe -m pipelines.data.converter `
+  --input data\rebuild_runs\<run>\crawl_records.jsonl `
+  --output-root data\rebuild_runs\<run>
+
+# Run the focused parser and converter tests:
+.\.venv\Scripts\python.exe -m pip install -r pipelines\data\requirements-test.txt
+.\.venv\Scripts\python.exe -m pytest tests\data\test_hierarchical_pipeline.py -q
+```
+
+The hierarchical run contains `raw/pages/`, `crawl_records.jsonl`,
+`crawl_manifest.json`, `processed/`, `converted/nti_records.jsonl`,
+`converted/nti_delta.jsonl`, `converted/manifest.json`, and machine-readable
+and Markdown quality reports. The crawler refuses to reuse an existing output
+directory, so it cannot overwrite an earlier crawl.
+
+The committed core dataset is `data/converted/nti_records.jsonl`. The
+raw response snapshots, intermediate crawl records, and run reports are
+local crawl artifacts. Regenerate chunks from the new dataset in the
+separate chunking workflow.
+
+### NTI snapshot replay
+
+The hierarchical crawler writes a new UTC-stamped run. To reprocess an
+existing run with its fetch statuses, timestamps, and HTML snapshots, use:
+
+```powershell
+python -m pipelines.data.replay data/rebuild_runs/<snapshot-run> data/rebuild_runs/<baseline-run>
+```
+
+Use `converted/nti_records.jsonl` as the canonical source dataset.
+The converter writes Markdown summaries under `processed/`.
+`crawl_manifest.json` identifies the original snapshot run and
+`reconciliation/audit.json` records source coverage and historical comparisons.
+News is outside the configured knowledge base scope.
+
+Duration mentions retain the source line, unit, and parsed number.
+`duration_hours` covers the track detail itself. `total_hours` can also
+include a linked shared module when its duration is absent from the track
+detail. Unknown hours are omitted. Unresolved numeric conflicts retain their
+evidence. Source content hashes identify raw response bytes, and section hashes
+are computed from the canonical record content and selected metadata.
+Embedded modal identity uses its source, markup ID, and section title.
+FAQ pair identity uses the FAQ parent identity and question rather than the
+answer or position. Use the reconciliation mapping when migrating older IDs.
+For retrieval, aggregated FAQ sections provide parent context and individual
+pairs provide the independently searchable entries.
+
+### Targeted NTI enrichment
+
+`python -m pipelines.data.enrich BASELINE RUN` applies public response snapshots from
+`RUN/targeted_inventory.json` and preserves the verified baseline sources.
+PDFs use Poppler's layout extraction or a reviewed Arabic transcription
+stored alongside the source PDF. The ProGIG and Wazeefa-Tech financing
+documents have unknown validity dates.
+
+News is outside the core dataset. Adding `--include-news` exports a separate
+JSONL from the archive and article snapshots supplied in the targeted
+inventory. It discovers article URLs from the archive and does not guess IDs.
+
+The link and PDF report distinguishes HTTP observations from extraction
+outcomes. The duration report includes evidence lines and number spans.
+Registration observations reused from the baseline are marked accordingly.
+
+The current pipeline lives in `pipelines/data/`. Run its entry points from
+the repository root with `python -m pipelines.data.<module>`. The
+`validation` module is called by `converter`. The original Markdown
+cleaner and converter remain available as `pipelines/data/cleaner.py` and
+`pipelines/data/markdown_converter.py` for the legacy workflow.

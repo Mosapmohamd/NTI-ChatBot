@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from nti_cleaner import CleaningStats, _write_reports
+from pipelines.data.cleaner import CleaningStats, _write_reports
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -62,7 +62,7 @@ def test_committed_json_files_parse(path):
     if not {".git", "node_modules", ".venv"} & set(p.parts)
 ), ids=lambda p: str(p.relative_to(REPO)))
 def test_committed_jsonl_every_line_parses(path):
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
         if line.strip():
             try:
                 json.loads(line)
