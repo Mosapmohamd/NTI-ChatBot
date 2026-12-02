@@ -16,3 +16,6 @@ data/cleaning_logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local evaluation outputs
+evals/reports/

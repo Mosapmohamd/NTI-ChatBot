@@ -20,8 +20,12 @@ class RagPipeline:
                  top_k: int = 5):
         self.retriever, self.llm, self.reranker, self.top_k = retriever, llm, reranker, top_k
 
-    def answer(self, question: str, lang: str) -> ChatResponse:
+    def answer_with_trace(self, question: str, lang: str) -> tuple[ChatResponse, list[RetrievedChunk]]:
+        """Like answer(), plus the chunks the model was given (used by evaluation)."""
         chunks = self.retriever.retrieve(question, self.top_k)
         if chunks and self.reranker:
             chunks = self.reranker(question, chunks)
-        return generate_answer(question, chunks, self.llm, lang)
+        return generate_answer(question, chunks, self.llm, lang), chunks
+
+    def answer(self, question: str, lang: str) -> ChatResponse:
+        return self.answer_with_trace(question, lang)[0]
