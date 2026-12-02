@@ -1,0 +1,4 @@
+# Keep data files byte-identical on every OS: tests compare SHA-256 of these.
+*.jsonl text eol=lf
+*.json  text eol=lf
+*.csv   text eol=lf
