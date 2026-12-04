@@ -1,0 +1,879 @@
+[
+  {
+    "case": "egyptian_arabic",
+    "original_query": "مين ينفع يقدم في منحة HireReady؟",
+    "normalized_query": "مين ينفع يقدم في منحة HireReady؟",
+    "sparse_query": "مين ينفع يقدم في منحة HireReady؟ scholarship initiative",
+    "language": "mixed",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {
+      "initiative_id": "dey-hireready"
+    },
+    "soft_preferences": {
+      "query_language": "mixed"
+    },
+    "expected_record_ids": [
+      "faq_pair-1a190ba1e7cc7f8900ad"
+    ],
+    "matched_expected": [
+      "faq_pair-1a190ba1e7cc7f8900ad"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "faq_pair-46fdb099eaeb354b9d24-1b99a9597f75483e",
+        "record_id": "faq_pair-46fdb099eaeb354b9d24",
+        "title": "If I have previously benefited from the scholarships offered by the institute (6-month scholarship or 3-month scholarship), am I eligible to apply for the new training units?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.031754,
+        "dense_score": 0.5481,
+        "sparse_score": 8.2693,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "faq_pair-1a190ba1e7cc7f8900ad-309463ee9935f30a",
+        "record_id": "faq_pair-1a190ba1e7cc7f8900ad",
+        "title": "Who is eligible to apply for the scholarship?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.031258,
+        "dense_score": 0.5297,
+        "sparse_score": 8.0968,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "faq_pair-9c3e69a5c48ca7bd069e-6843f634890834b4",
+        "record_id": "faq_pair-9c3e69a5c48ca7bd069e",
+        "title": "Are employees allowed to join the scholarship?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.031054,
+        "dense_score": 0.5216,
+        "sparse_score": 8.3347,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "initiative_section-9777f2d7e061f93e414c-cc86d2d1b8f01923",
+        "record_id": "initiative_section-9777f2d7e061f93e414c",
+        "title": "About the initiative",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.030282,
+        "dense_score": 0.5553,
+        "sparse_score": 4.874,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "faq_pair-a869fbfa902e44edc221-a0f0b66d2636bbfe",
+        "record_id": "faq_pair-a869fbfa902e44edc221",
+        "title": "Can non-Egyptian nationals apply for the scholarship?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.030092,
+        "dense_score": 0.5082,
+        "sparse_score": 8.4637,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      }
+    ]
+  },
+  {
+    "case": "msa_arabic",
+    "original_query": "ما الحد الأقصى للتمويل المذكور في وثيقة مبادرة الحاسب المحمول؟",
+    "normalized_query": "ما الحد الاقصى للتمويل المذكور في وثيقة مبادرة الحاسب المحمول؟",
+    "sparse_query": "ما الحد الاقصى للتمويل المذكور في وثيقة مبادرة الحاسب المحمول؟",
+    "language": "ar",
+    "dialect": "ar-MSA",
+    "extracted_hard_filters": {
+      "initiative_id": "nti-progig"
+    },
+    "soft_preferences": {
+      "query_language": "ar"
+    },
+    "expected_record_ids": [
+      "initiative_section-99acacce44467bcdcb52"
+    ],
+    "matched_expected": [
+      "initiative_section-99acacce44467bcdcb52"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "initiative_section-99acacce44467bcdcb52-a97e0609eb0b4a59",
+        "record_id": "initiative_section-99acacce44467bcdcb52",
+        "title": "محددات تمويل أجهزة الحاسب الآلي المحمول",
+        "initiative_id": "nti-progig",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032522,
+        "dense_score": 0.7614,
+        "sparse_score": 39.9161,
+        "url": "https://www.nti.sci.eg/ProGIG/labtop.pdf"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "initiative_section-99acacce44467bcdcb52-1c6ce629b4981873",
+        "record_id": "initiative_section-99acacce44467bcdcb52",
+        "title": "محددات تمويل أجهزة الحاسب الآلي المحمول",
+        "initiative_id": "nti-progig",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032266,
+        "dense_score": 0.6642,
+        "sparse_score": 41.6031,
+        "url": "https://www.nti.sci.eg/ProGIG/labtop.pdf"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "initiative-079a92a1c94e0dcdc535-022d6c1d7a45a773",
+        "record_id": "initiative-079a92a1c94e0dcdc535",
+        "title": "NTI ProGIG Laptop Initiative",
+        "initiative_id": "nti-progig",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.031514,
+        "dense_score": 0.7133,
+        "sparse_score": 17.5445,
+        "url": "https://www.nti.sci.eg/ProGIG/"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "initiative-079a92a1c94e0dcdc535-3def3f3cc75cec9d",
+        "record_id": "initiative-079a92a1c94e0dcdc535",
+        "title": "NTI ProGIG Laptop Initiative",
+        "initiative_id": "nti-progig",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.031498,
+        "dense_score": 0.6311,
+        "sparse_score": 25.2053,
+        "url": "https://www.nti.sci.eg/ProGIG/"
+      }
+    ]
+  },
+  {
+    "case": "english",
+    "original_query": "How will I hear about my HireReady interview?",
+    "normalized_query": "How will I hear about my HireReady interview?",
+    "sparse_query": "How will I hear about my HireReady interview?",
+    "language": "en",
+    "dialect": "none",
+    "extracted_hard_filters": {
+      "initiative_id": "dey-hireready"
+    },
+    "soft_preferences": {
+      "query_language": "en"
+    },
+    "expected_record_ids": [
+      "faq_pair-d2395ef09067c6e21df5"
+    ],
+    "matched_expected": [
+      "faq_pair-d2395ef09067c6e21df5"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "faq_pair-2d0a296f17b270ee756f-c6ab3eb0bda4044d",
+        "record_id": "faq_pair-2d0a296f17b270ee756f",
+        "title": "When will I be notified of the interview results?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032522,
+        "dense_score": 0.6346,
+        "sparse_score": 15.1648,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "faq_pair-d2395ef09067c6e21df5-b3479680f825c3df",
+        "record_id": "faq_pair-d2395ef09067c6e21df5",
+        "title": "When will I be contacted for the interview?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032002,
+        "dense_score": 0.6219,
+        "sparse_score": 15.1486,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "initiative_section-9777f2d7e061f93e414c-cc86d2d1b8f01923",
+        "record_id": "initiative_section-9777f2d7e061f93e414c",
+        "title": "About the initiative",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.03031,
+        "dense_score": 0.5291,
+        "sparse_score": 8.627,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "faq_pair-f3f43037c23ad3624f46-527fdcfc5cb187ff",
+        "record_id": "faq_pair-f3f43037c23ad3624f46",
+        "title": "How can I change my preferences?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.029214,
+        "dense_score": 0.5087,
+        "sparse_score": 18.933,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "faq_pair-eb38dc0c8a5da6ab4033-2a1178c3d1c1944b",
+        "record_id": "faq_pair-eb38dc0c8a5da6ab4033",
+        "title": "When is an applicant considered accepted for the scholarship?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.02879,
+        "dense_score": 0.5257,
+        "sparse_score": 6.9923,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      }
+    ]
+  },
+  {
+    "case": "mixed_ar_en",
+    "original_query": "تراك Agentic AI كام ساعة تقني؟",
+    "normalized_query": "تراك Agentic AI كام ساعة تقني؟",
+    "sparse_query": "تراك Agentic AI كام ساعة تقني؟ track course technical hours",
+    "language": "mixed",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {},
+    "soft_preferences": {
+      "query_language": "mixed"
+    },
+    "expected_record_ids": [
+      "track-52299325bafd98b81dce"
+    ],
+    "matched_expected": [
+      "track-52299325bafd98b81dce"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "track-52299325bafd98b81dce-5424c0a4099dc475",
+        "record_id": "track-52299325bafd98b81dce",
+        "title": "Agentic AI Developer",
+        "initiative_id": "dey-hireready",
+        "track_code": "I017",
+        "registration_status": "closed",
+        "score": 0.032787,
+        "dense_score": 0.5919,
+        "sparse_score": 16.0166,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=306"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "track-52299325bafd98b81dce-1476e917509aa7e3",
+        "record_id": "track-52299325bafd98b81dce",
+        "title": "Agentic AI Developer",
+        "initiative_id": "dey-hireready",
+        "track_code": "I017",
+        "registration_status": "closed",
+        "score": 0.032002,
+        "dense_score": 0.5309,
+        "sparse_score": 14.4025,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=306"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "track-41b155f9e3c425717ed7-a2d1e4943e7670bc",
+        "record_id": "track-41b155f9e3c425717ed7",
+        "title": "AI For Business",
+        "initiative_id": "nti-summer-training",
+        "track_code": null,
+        "registration_status": "unknown",
+        "score": 0.028043,
+        "dense_score": 0.5148,
+        "sparse_score": 7.4388,
+        "url": "https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=506"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "track-3432a6bdb84ca9ad2bbb-68ae7a9bbaae8b38",
+        "record_id": "track-3432a6bdb84ca9ad2bbb",
+        "title": "AI-Powered Mobile Networks",
+        "initiative_id": "dey-hireready",
+        "track_code": "W005",
+        "registration_status": "closed",
+        "score": 0.027984,
+        "dense_score": 0.4751,
+        "sparse_score": 8.2255,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=305"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "track-5e3efba9d01ace26a112-52ee8a94baa9ee80",
+        "record_id": "track-5e3efba9d01ace26a112",
+        "title": "Artificial Intelligence (AI)",
+        "initiative_id": "nti-huawei-eta",
+        "track_code": null,
+        "registration_status": "unknown",
+        "score": 0.027826,
+        "dense_score": 0.4758,
+        "sparse_score": 7.9499,
+        "url": "https://www.nti.sci.eg/eta/courses.php?catID=601"
+      }
+    ]
+  },
+  {
+    "case": "exact_track_code",
+    "original_query": "عايز تفاصيل تراك E005",
+    "normalized_query": "عايز تفاصيل تراك E005",
+    "sparse_query": "عايز تفاصيل تراك E005 track course",
+    "language": "mixed",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {
+      "track_code": "E005"
+    },
+    "soft_preferences": {
+      "query_language": "mixed"
+    },
+    "expected_record_ids": [
+      "track-ca37f74b3c2d9e29c6bb"
+    ],
+    "matched_expected": [
+      "track-ca37f74b3c2d9e29c6bb"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "track-ca37f74b3c2d9e29c6bb-3e11b9d22c116934",
+        "record_id": "track-ca37f74b3c2d9e29c6bb",
+        "title": "Analog IC Design",
+        "initiative_id": "dey-hireready",
+        "track_code": "E005",
+        "registration_status": "closed",
+        "score": 0.032787,
+        "dense_score": 0.5238,
+        "sparse_score": 11.1179,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=301"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "track-ca37f74b3c2d9e29c6bb-0b187d295e5cc121",
+        "record_id": "track-ca37f74b3c2d9e29c6bb",
+        "title": "Analog IC Design",
+        "initiative_id": "dey-hireready",
+        "track_code": "E005",
+        "registration_status": "closed",
+        "score": 0.032002,
+        "dense_score": 0.5055,
+        "sparse_score": 6.8002,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=301"
+      }
+    ]
+  },
+  {
+    "case": "program_name",
+    "original_query": "What is the NTI Mobile Lab initiative?",
+    "normalized_query": "What is the NTI Mobile Lab initiative?",
+    "sparse_query": "What is the NTI Mobile Lab initiative?",
+    "language": "en",
+    "dialect": "none",
+    "extracted_hard_filters": {
+      "initiative_id": "nti-ccie-mobile-lab"
+    },
+    "soft_preferences": {
+      "query_language": "en"
+    },
+    "expected_record_ids": [
+      "initiative-6dba0c05703e843ee533"
+    ],
+    "matched_expected": [
+      "initiative-6dba0c05703e843ee533"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "initiative-6dba0c05703e843ee533-e3afe234d768bb82",
+        "record_id": "initiative-6dba0c05703e843ee533",
+        "title": "NTI CCIE Mobile Lab",
+        "initiative_id": "nti-ccie-mobile-lab",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032258,
+        "dense_score": 0.5807,
+        "sparse_score": 12.9996,
+        "url": "https://www.nti.sci.eg/ccie/"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "initiative-6dba0c05703e843ee533-40e0907d4002b141",
+        "record_id": "initiative-6dba0c05703e843ee533",
+        "title": "NTI CCIE Mobile Lab",
+        "initiative_id": "nti-ccie-mobile-lab",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032018,
+        "dense_score": 0.5246,
+        "sparse_score": 15.8856,
+        "url": "https://www.nti.sci.eg/ccie/"
+      }
+    ]
+  },
+  {
+    "case": "registration_status",
+    "original_query": "هل التقديم في Agentic AI مفتوح حسب آخر لقطة؟",
+    "normalized_query": "هل التقديم في Agentic AI مفتوح حسب اخر لقطة؟",
+    "sparse_query": "هل التقديم في Agentic AI مفتوح حسب اخر لقطة؟ apply application registration eligible open closed",
+    "language": "mixed",
+    "dialect": "ar-MSA",
+    "extracted_hard_filters": {},
+    "soft_preferences": {
+      "query_language": "mixed"
+    },
+    "expected_record_ids": [
+      "track-52299325bafd98b81dce"
+    ],
+    "matched_expected": [
+      "track-52299325bafd98b81dce"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "track-52299325bafd98b81dce-5424c0a4099dc475",
+        "record_id": "track-52299325bafd98b81dce",
+        "title": "Agentic AI Developer",
+        "initiative_id": "dey-hireready",
+        "track_code": "I017",
+        "registration_status": "closed",
+        "score": 0.032266,
+        "dense_score": 0.5429,
+        "sparse_score": 15.5084,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=306"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "track-52299325bafd98b81dce-ea665925bbd8eea3",
+        "record_id": "track-52299325bafd98b81dce",
+        "title": "Agentic AI Developer",
+        "initiative_id": "dey-hireready",
+        "track_code": "I017",
+        "registration_status": "closed",
+        "score": 0.032258,
+        "dense_score": 0.5086,
+        "sparse_score": 15.9981,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=306"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "faq_pair-ab1b2c36631ddf8fe4c6-b8ea7a61648be723",
+        "record_id": "faq_pair-ab1b2c36631ddf8fe4c6",
+        "title": "What is the dead time to apply in the initiative?",
+        "initiative_id": "dey-creativa",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.027912,
+        "dense_score": 0.4806,
+        "sparse_score": 11.3477,
+        "url": "https://www.nti.sci.eg/dey/creativa.html"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "category-5435545ae489cfedfb9d-33ca0b1094ead586",
+        "record_id": "category-5435545ae489cfedfb9d",
+        "title": "Software Engineering",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.027693,
+        "dense_score": 0.4466,
+        "sparse_score": 13.4522,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=306"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "track-06d3abbabeb368309f7e-5d1c174072f5ccef",
+        "record_id": "track-06d3abbabeb368309f7e",
+        "title": "Natural Language Processing (NLP)",
+        "initiative_id": "nti-summer-training",
+        "track_code": null,
+        "registration_status": "unknown",
+        "score": 0.026014,
+        "dense_score": 0.4486,
+        "sparse_score": 10.4388,
+        "url": "https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=506"
+      }
+    ]
+  },
+  {
+    "case": "eligibility_employed",
+    "original_query": "أنا موظف، ينفع أقدم في HireReady؟",
+    "normalized_query": "انا موظف، ينفع اقدم في HireReady؟",
+    "sparse_query": "انا موظف، ينفع اقدم في HireReady؟ eligible apply registration employed employees working",
+    "language": "mixed",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {
+      "initiative_id": "dey-hireready"
+    },
+    "soft_preferences": {
+      "query_language": "mixed",
+      "mentioned_audience": [
+        "employees"
+      ]
+    },
+    "expected_record_ids": [
+      "faq_pair-9c3e69a5c48ca7bd069e"
+    ],
+    "matched_expected": [
+      "faq_pair-9c3e69a5c48ca7bd069e"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "faq_pair-46fdb099eaeb354b9d24-1b99a9597f75483e",
+        "record_id": "faq_pair-46fdb099eaeb354b9d24",
+        "title": "If I have previously benefited from the scholarships offered by the institute (6-month scholarship or 3-month scholarship), am I eligible to apply for the new training units?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032266,
+        "dense_score": 0.5928,
+        "sparse_score": 14.1836,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "faq_pair-9c3e69a5c48ca7bd069e-6843f634890834b4",
+        "record_id": "faq_pair-9c3e69a5c48ca7bd069e",
+        "title": "Are employees allowed to join the scholarship?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032018,
+        "dense_score": 0.5574,
+        "sparse_score": 17.4369,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "faq_pair-1a190ba1e7cc7f8900ad-309463ee9935f30a",
+        "record_id": "faq_pair-1a190ba1e7cc7f8900ad",
+        "title": "Who is eligible to apply for the scholarship?",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.029116,
+        "dense_score": 0.5313,
+        "sparse_score": 15.9046,
+        "url": "https://www.nti.sci.eg/dey/HireReady.html"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "track-018292ca7775710f9355-5d542f95777e4df7",
+        "record_id": "track-018292ca7775710f9355",
+        "title": "Professional Security Administrator",
+        "initiative_id": "dey-hireready",
+        "track_code": "S006",
+        "registration_status": "closed",
+        "score": 0.027444,
+        "dense_score": 0.5426,
+        "sparse_score": 5.4143,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=303"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "category-5435545ae489cfedfb9d-6a33083db04a0c40",
+        "record_id": "category-5435545ae489cfedfb9d",
+        "title": "Software Engineering",
+        "initiative_id": "dey-hireready",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.027027,
+        "dense_score": 0.5347,
+        "sparse_score": 5.5073,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=306"
+      }
+    ]
+  },
+  {
+    "case": "multi_program_comparison",
+    "original_query": "عايز أعرف مدة CCNA في Creativa مقارنة بالنسخة المسائية.",
+    "normalized_query": "عايز اعرف مدة CCNA في Creativa مقارنة بالنسخة المسائية.",
+    "sparse_query": "عايز اعرف مدة CCNA في Creativa مقارنة بالنسخة المسائية. evening upskilling duration months hours days",
+    "language": "mixed",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {},
+    "soft_preferences": {
+      "query_language": "mixed",
+      "mentioned_initiatives": [
+        "dey-upskilling-evening",
+        "dey-creativa"
+      ]
+    },
+    "expected_record_ids": [
+      "track-7807583b65ceface176b",
+      "track-932d47ef993bfe84a613"
+    ],
+    "matched_expected": [
+      "track-7807583b65ceface176b",
+      "track-932d47ef993bfe84a613"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "track-7807583b65ceface176b-c20715d1fda11761",
+        "record_id": "track-7807583b65ceface176b",
+        "title": "CCNA-Routing and Switching",
+        "initiative_id": "dey-creativa",
+        "track_code": null,
+        "registration_status": "unknown",
+        "score": 0.032522,
+        "dense_score": 0.5705,
+        "sparse_score": 11.0063,
+        "url": "https://www.nti.sci.eg/dey/coursescr.php?catID=401"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "track-932d47ef993bfe84a613-49ad7c858bb60b36",
+        "record_id": "track-932d47ef993bfe84a613",
+        "title": "CCNA v7",
+        "initiative_id": "dey-upskilling-evening",
+        "track_code": null,
+        "registration_status": "closed",
+        "score": 0.032266,
+        "dense_score": 0.5099,
+        "sparse_score": 15.4597,
+        "url": "https://www.nti.sci.eg/dey/coursesev.php?catID=201"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "track-7807583b65ceface176b-b7297dc926e7aa40",
+        "record_id": "track-7807583b65ceface176b",
+        "title": "CCNA-Routing and Switching",
+        "initiative_id": "dey-creativa",
+        "track_code": null,
+        "registration_status": "unknown",
+        "score": 0.031281,
+        "dense_score": 0.5459,
+        "sparse_score": 8.98,
+        "url": "https://www.nti.sci.eg/dey/coursescr.php?catID=401"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "initiative_section-c2f5800b199dbded25e0-0188d520230eb98f",
+        "record_id": "initiative_section-c2f5800b199dbded25e0",
+        "title": "About the Initiative",
+        "initiative_id": "dey-upskilling-evening",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.015873,
+        "dense_score": null,
+        "sparse_score": 10.665,
+        "url": "https://www.nti.sci.eg/dey/specialized_programs.html"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "track-2b6a00e16a6887f16260-a071d22d78bd0a8c",
+        "record_id": "track-2b6a00e16a6887f16260",
+        "title": "Governance, Risk, and Compliance (GRC) Analyst",
+        "initiative_id": "dey-hireready",
+        "track_code": "S012",
+        "registration_status": "closed",
+        "score": 0.015625,
+        "dense_score": null,
+        "sparse_score": 10.3888,
+        "url": "https://www.nti.sci.eg/dey/courses4m.php?catID=303"
+      }
+    ]
+  },
+  {
+    "case": "location_based",
+    "original_query": "فين فروع المعهد القومي للاتصالات في القرية الذكية؟",
+    "normalized_query": "فين فروع المعهد القومي للاتصالات في القرية الذكية؟",
+    "sparse_query": "فين فروع المعهد القومي للاتصالات في القرية الذكية؟ NTI National Telecommunication Institute",
+    "language": "ar",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {},
+    "soft_preferences": {
+      "query_language": "ar",
+      "locations": [
+        "Smart Village"
+      ]
+    },
+    "expected_record_ids": [
+      "initiative-a12a2bb98b4b1daa19f0",
+      "initiative-637fa80ee9f5279ba004"
+    ],
+    "matched_expected": [
+      "initiative-a12a2bb98b4b1daa19f0",
+      "initiative-637fa80ee9f5279ba004"
+    ],
+    "all_expected_in_top5": true,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "initiative-a12a2bb98b4b1daa19f0-d7655e40f8079f6a",
+        "record_id": "initiative-a12a2bb98b4b1daa19f0",
+        "title": "NTI Contact and Locations",
+        "initiative_id": "nti-contact",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.031514,
+        "dense_score": 0.5141,
+        "sparse_score": 22.4342,
+        "url": "https://www.nti.sci.eg/contact_us.html"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "initiative-637fa80ee9f5279ba004-a66d674999c846c6",
+        "record_id": "initiative-637fa80ee9f5279ba004",
+        "title": "NTI – National Telecommunication Institute",
+        "initiative_id": "nti-about",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.03055,
+        "dense_score": 0.5106,
+        "sparse_score": 19.0232,
+        "url": "https://www.nti.sci.eg/nti_sites.html"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "initiative-637fa80ee9f5279ba004-b2d1f0edcff48b2c",
+        "record_id": "initiative-637fa80ee9f5279ba004",
+        "title": "NTI – National Telecommunication Institute",
+        "initiative_id": "nti-about",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.029958,
+        "dense_score": 0.5132,
+        "sparse_score": 17.9737,
+        "url": "https://www.nti.sci.eg/nti_sites.html"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "initiative-876f62d9eb197cce5db6-eab73a26eaffc1ef",
+        "record_id": "initiative-876f62d9eb197cce5db6",
+        "title": "NTI – National Telecommunication Institute",
+        "initiative_id": "nti-about",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.027526,
+        "dense_score": 0.4937,
+        "sparse_score": 16.1368,
+        "url": "https://www.nti.sci.eg/about_nti.html"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "initiative-876f62d9eb197cce5db6-244ad342dcd053d6",
+        "record_id": "initiative-876f62d9eb197cce5db6",
+        "title": "NTI – National Telecommunication Institute",
+        "initiative_id": "nti-about",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.026743,
+        "dense_score": 0.4841,
+        "sparse_score": 15.8819,
+        "url": "https://www.nti.sci.eg/about_nti.html"
+      }
+    ]
+  },
+  {
+    "case": "unanswerable",
+    "original_query": "إيه أسئلة امتحان القبول اللي جت السنة اللي فاتت؟",
+    "normalized_query": "ايه اسئلة امتحان القبول اللي جت السنة اللي فاتت؟",
+    "sparse_query": "ايه اسئلة امتحان القبول اللي جت السنة اللي فاتت؟ test exam admission",
+    "language": "ar",
+    "dialect": "ar-EG",
+    "extracted_hard_filters": {},
+    "soft_preferences": {
+      "query_language": "ar"
+    },
+    "expected_record_ids": [],
+    "matched_expected": [],
+    "all_expected_in_top5": false,
+    "top_hits": [
+      {
+        "rank": 1,
+        "chunk_id": "faq_pair-83f79e089b3a6a8439ed-d5ca985c684bf983",
+        "record_id": "faq_pair-83f79e089b3a6a8439ed",
+        "title": "If I enroll in a new training unit within the same training axis, do I need to retake the admission test?",
+        "initiative_id": "dey-upskilling-evening",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032787,
+        "dense_score": 0.4979,
+        "sparse_score": 14.0691,
+        "url": "https://www.nti.sci.eg/dey/specialized_programs.html"
+      },
+      {
+        "rank": 2,
+        "chunk_id": "faq_pair-02734793243cb18df538-3dc4d1f9e14302a8",
+        "record_id": "faq_pair-02734793243cb18df538",
+        "title": "If I enroll in a new training unit within the same training track, do I need to pass the admission test again?",
+        "initiative_id": "nti-huawei-eta",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.032258,
+        "dense_score": 0.4939,
+        "sparse_score": 14.0283,
+        "url": "https://www.nti.sci.eg/eta/"
+      },
+      {
+        "rank": 3,
+        "chunk_id": "initiative-0782ef31e0e4bc1f0686-23b26c930871a33d",
+        "record_id": "initiative-0782ef31e0e4bc1f0686",
+        "title": "NTI Postgraduate Diploma",
+        "initiative_id": "nti-postgraduate-diploma",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.015873,
+        "dense_score": null,
+        "sparse_score": 8.6493,
+        "url": "https://www.nti.sci.eg/dip/"
+      },
+      {
+        "rank": 4,
+        "chunk_id": "track-a7bd444c4e7b161d9736-4008b8bf63718106",
+        "record_id": "track-a7bd444c4e7b161d9736",
+        "title": "Big Data Analysis",
+        "initiative_id": "nti-summer-training",
+        "track_code": null,
+        "registration_status": "unknown",
+        "score": 0.015873,
+        "dense_score": 0.481,
+        "sparse_score": null,
+        "url": "https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=503"
+      },
+      {
+        "rank": 5,
+        "chunk_id": "initiative_section-cdb39c63d4b2b09d9053-96d7738eb99bf0af",
+        "record_id": "initiative_section-cdb39c63d4b2b09d9053",
+        "title": "Terms and Conditions",
+        "initiative_id": "nti-erp-courses",
+        "track_code": null,
+        "registration_status": null,
+        "score": 0.015625,
+        "dense_score": null,
+        "sparse_score": 8.278,
+        "url": "https://www.nti.sci.eg/erp/"
+      }
+    ]
+  }
+]

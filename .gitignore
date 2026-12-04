@@ -1,14 +1,37 @@
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*$py.class
+*.egg-info/
+build/
 .pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 .venv/
+venv/
+env/
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
 
-# Logs and auto-generated cleaning reports
+# Logs and auto-generated cleaning / crawl reports
 *.log
+*.tmp
 data/cleaning_logs/
+data/rebuild_runs/
+
+# Local vector-store / HuggingFace / verification runtime artifacts
+qdrant_storage/
+qdrant_data/
+hf_cache/
+*.sqlite
+*.sqlite3
+docs/local_qdrant_verification_results.txt
 
 # Local archives, OS & editor artifacts
 *.zip

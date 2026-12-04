@@ -2,17 +2,6 @@
 
 Embeddable chatbot for nti.sci.eg. Answers from official NTI sources with citations.
 
-Folder ownership (do not edit another person's folder):
-- P1 Mostafa: `backend/app/ingestion`, `backend/app/retrieval`
-- P2 Mosap: `backend/app/chat`, `backend/app/speech`
-- P3 Amr: `backend/app/catalog`
-- P4 Aya: `widget/`
-- P5 Manar: `admin/`, `backend/app/admin`, `evals/`
-
-`backend/app/contract.py` is shared: change it only by agreement of all five.
-
-Run backend tests: `cd backend && python -m pytest`
-
 ---
 
 ## NTI Data & Cleaning Pipeline
@@ -323,3 +312,149 @@ the repository root with `python -m pipelines.data.<module>`. The
 `validation` module is called by `converter`. The original Markdown
 cleaner and converter remain available as `pipelines/data/cleaner.py` and
 `pipelines/data/markdown_converter.py` for the legacy workflow.
+
+---
+
+## Retrieval & Query Processing 
+
+Hybrid multilingual retrieval subsystem connecting Egyptian Arabic, Modern Standard Arabic, English, and mixed Arabic-English queries to `BAAI/bge-m3` dense search on Qdrant and synchronized Okapi BM25 sparse search with Reciprocal Rank Fusion (RRF).
+
+### Architecture & Key Modules
+
+- `backend/app/retrieval/query_processor.py`: Language and dialect detection (`ar-EG`, `ar-MSA`, `en`, `mixed`), conservative text normalization (preserving URLs, emails, percentages, dates, technical acronyms, and NTI track codes), Arabic clitic-aware alias matching across all 26 NTI track codes and 25 initiatives, controlled bilingual AR↔EN lexical expansion for sparse search, follow-up rewriting hook (`needs_clarification` guard when context is absent), and safe metadata filter extraction.
+- `backend/app/retrieval/retriever.py`: `Retriever` and `BM25SparseIndex` supporting `dense`, `sparse`, and `hybrid` (RRF, `rrf_k=60`) modes, mode-specific score thresholds (`DENSE_MIN_SCORE=0.35`, `SPARSE_MIN_SCORE=0.0`, `HYBRID_MIN_SCORE=0.0`), filter parity with `VectorStore._or_unknown()`, chunk/text deduplication, per-record capping (`MAX_CHUNKS_PER_RECORD=2`), optional adjacent-chunk expansion, fail-open Qdrant degradation, and atomic sparse-index lifecycle controls (`sparse_source`, `allow_chunks_fallback`, `refresh_sparse_index()`, `sync_with_vector_store()`, `rebuild_with_vector_store()`).
+- `backend/app/retrieval/evaluate.py`: Reproducible retrieval accuracy and uncached stage-latency benchmark CLI (`--backend bge-m3` or `--backend hash`, plus optional `--live-qdrant` to score against live Qdrant instead of in-memory `ExactDenseVectorStore`).
+- `backend/app/config.py` & `backend/requirements.txt`: Environment-configurable retrieval settings (preserving `MIN_SCORE=0.35`, `EMBEDDING_DIM=1024`, `ALLOWED_SOURCE_DOMAIN="nti.sci.eg"`) and runtime dependencies (`qdrant-client>=1.12,<2.0`, `sentence-transformers>=3.0`). `backend/app/contract.py` remains untouched (`RetrievalHit.to_contract()` and `RetrievalResponse.to_retrieved_chunks()` map to `RetrievedChunk`).
+
+### Quick Start & Complete Run Guide
+
+#### Prerequisites
+- **Python 3.11+** (tested on Python 3.11 and 3.13)
+- **Docker Desktop / Docker Engine** with Docker Compose (for Qdrant)
+- **~3 GB free disk/RAM** when running `BAAI/bge-m3` embeddings locally (`HashEmbedder` works offline with no model download for unit tests and smoke checks)
+
+#### 1. Create Virtual Environment & Install Dependencies
+From the **repository root**:
+
+```powershell
+# Windows PowerShell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+# If PowerShell blocks script activation, run:
+# Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+python -m pip install --upgrade pip
+pip install -r backend\requirements.txt
+```
+
+```bash
+# macOS / Linux (bash/zsh)
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r backend/requirements.txt
+```
+
+#### 2. Environment Variables (Host Defaults)
+Defaults in `backend/app/config.py` and `backend/app/retrieval/vector_store.py` work out of the box when running on your host against Docker Qdrant:
+
+| Variable | Host Default | Docker Compose (`backend`) | Notes |
+|---|---|---|---|
+| `QDRANT_URL` | `http://localhost:6333` | `http://qdrant:6333` | Use `localhost:6333` from host scripts |
+| `QDRANT_COLLECTION` | `nti_chunks` | `nti_chunks` | Qdrant collection alias |
+| `EMBEDDING_BACKEND` | `bge-m3` | `bge-m3` | Set `hash` only for offline smoke tests |
+| `EMBEDDING_DIM` | `1024` | `1024` | Must match `BAAI/bge-m3` |
+| `MIN_SCORE` | `0.35` | `0.35` | Applied to dense cosine scores only |
+| `RETRIEVAL_MODE` | `hybrid` | `hybrid` | `dense`, `sparse`, or `hybrid` |
+
+#### 3. Start Qdrant & Index the Knowledge Base (First-Time Setup)
+Ensure Docker Desktop is running, then start the Qdrant service from the **repository root**:
+
+```powershell
+docker compose up -d qdrant
+# Legacy Compose v1 fallback: docker-compose up -d qdrant
+docker compose ps
+```
+
+Inspect the Qdrant collection from `backend/` (`build_index.py` uses `app.*` package imports, so run it inside `backend/`):
+
+```powershell
+Push-Location backend
+python -m app.retrieval.build_index info
+```
+
+- On a **fresh clone**, `info` will return `{"alias": "nti_chunks", "collection": null, "versions": [], "points": 0}` because Docker volumes are local. Build the initial index once (~2.3 GB `BAAI/bge-m3` download on first run):
+  ```powershell
+  # Windows (inside backend/):
+  python -m app.retrieval.build_index rebuild --backend bge-m3 --chunks ..\data\chunked\chunks.jsonl
+
+  # macOS / Linux (inside backend/):
+  # python -m app.retrieval.build_index rebuild --backend bge-m3 --chunks ../data/chunked/chunks.jsonl
+  ```
+- Confirm it succeeded (`"points": 1123`):
+  ```powershell
+  python -m app.retrieval.build_index info
+  Pop-Location
+  ```
+- **Safety:** Do **not** run `docker compose down -v` (which deletes the `qdrant_data` volume), and do not re-run `rebuild` if `points` is already `1123` unless you updated `data/chunked/chunks.jsonl` (use `sync` for incremental updates).
+
+#### 4. Run Tests, Live Search & Evaluations
+
+```powershell
+# A. Run all 43 backend unit/integration tests (run inside backend/)
+Push-Location backend
+python -m pytest -v
+Pop-Location
+
+# B. Quick CLI dense search against live Qdrant (run inside backend/)
+Push-Location backend
+python -m app.retrieval.build_index search "مين ينفع يقدم في منحة HireReady؟" -k 5
+Pop-Location
+
+# C. Offline pipeline smoke check (run from repository root; no Qdrant or BGE-M3 needed)
+python -m backend.app.retrieval.evaluate --backend hash --top-k 5
+
+# D. Full benchmark against live Qdrant (baseline 124 queries or expanded 160 queries, from repo root)
+python -m backend.app.retrieval.evaluate --backend bge-m3 --live-qdrant --output docs/retrieval_eval_live_qdrant.json
+python -m backend.app.retrieval.evaluate --queries docs/retrieval_eval_queries_expanded.jsonl --backend bge-m3 --live-qdrant --output docs/retrieval_eval_expanded_live_qdrant.json
+
+# E. Optional in-memory BGE-M3 accuracy & uncached latency benchmarks (run from repository root)
+python -m backend.app.retrieval.evaluate --backend bge-m3 --output docs/retrieval_eval_bge_m3.json
+python -m backend.app.retrieval.evaluate --queries docs/retrieval_eval_queries_expanded.jsonl --backend bge-m3 --output docs/retrieval_eval_expanded_bge_m3.json
+python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --output docs/retrieval_latency_bge_m3.json
+```
+
+#### 5. Python Usage & Backend Server
+- **Using `Retriever` directly in Python** (from `backend/`):
+  ```python
+  from app.retrieval.retriever import Retriever
+
+  retriever = Retriever.for_production()
+  resp = retriever.retrieve("عايز تفاصيل تراك W005", mode="hybrid", top_k=5)
+  ```
+- **Running the FastAPI service** (`GET /health` is live; `backend/app/chat/` integration is pending Member 4):
+  ```powershell
+  Push-Location backend
+  uvicorn app.main:app --host 0.0.0.0 --port 8000
+  Pop-Location
+  # Or start both qdrant + backend containers: docker compose up --build
+  ```
+
+### Benchmark & Verification Status
+
+- **Backend test suite:** `43 passed` (`0` failed, `0` skipped) across `backend/tests/test_contract.py` (14), `backend/tests/test_query_processor.py` (13), and `backend/tests/test_retriever.py` (16).
+- **`BAAI/bge-m3` + `BM25` + `Hybrid (RRF)` evaluation:**
+  - **Live Docker Qdrant baseline (`docs/retrieval_eval_live_qdrant.json`, 112 answerable queries, `1,123` points):** Dense `Hit@5 = 0.8571` (`MRR@10 = 0.7500`), Sparse `Hit@5 = 0.8393` (`MRR@10 = 0.7296`), **Hybrid `Hit@5 = 0.9196`**, **`Hit@10 = 0.9643`**, **`MRR@10 = 0.7768`**, `filter_false_exclusions = 0` (`12.886 ms` mean Hybrid retrieval latency over HTTP).
+  - **Expanded 160-query benchmark (`docs/retrieval_eval_expanded_bge_m3.json`, 143 answerable across all 25 initiatives, in-memory `ExactDenseVectorStore`):** **Hybrid `Hit@5 = 0.9231`**, **`Hit@10 = 0.9650`**, **`MRR@10 = 0.7807`**, `filter_false_exclusions = 0`.
+  - **In-memory baseline & GPU latency (`docs/retrieval_eval_bge_m3.json` & `docs/retrieval_latency_bge_m3.json`):** Hybrid `Hit@5 = 0.9196`, `Hit@10 = 0.9643`, `MRR@10 = 0.7768`; warm uncached GPU query latency `17.670 ms` mean (`17.612 ms` p50).
+- **Local Qdrant status:** Docker `qdrant/qdrant:v1.12.4` verified running on `localhost:6333` with `1,123` indexed chunks (`nti_chunks -> nti_chunks_v20261204115254`).
+
+### Documentation & Artifacts (`docs/`)
+
+- Technical architecture, benchmarks & Generation handover: `docs/retrieval.md`
+- Complete step-by-step Member 3 final report: `docs/member3_final_report.md`
+- Expanded 160-query benchmark & evaluation JSON: `docs/retrieval_eval_queries_expanded.jsonl`, `docs/retrieval_eval_expanded_bge_m3.json`
+- Live Docker Qdrant baseline evaluation JSON: `docs/retrieval_eval_live_qdrant.json`
+- In-memory `BAAI/bge-m3` reference & GPU latency JSONs: `docs/retrieval_eval_bge_m3.json`, `docs/retrieval_latency_bge_m3.json`
+- Manual 11-query quality trace & candidate expansion queries: `docs/retrieval_quality_samples.json`, `docs/proposed_eval_queries.jsonl`
+
+

@@ -1,0 +1,172 @@
+{
+  "measurement_type": "uncached_end_to_end_in_memory_dense",
+  "notes": "Model initialization and index build are reported separately from query execution. Every query in the warm pass calls embedder.embed_query() uncached. Dense search runs against ExactDenseVectorStore in memory (no Qdrant HTTP round-trip).",
+  "embedding_backend": "BAAI/bge-m3",
+  "embedding_dim": 1024,
+  "indexable_chunks": 1123,
+  "initialization_seconds": {
+    "model_load_s": 35.229,
+    "dense_corpus_encode_s": 66.833,
+    "sparse_index_build_s": 0.253
+  },
+  "config": {
+    "top_k": 5,
+    "dense_top_k": 20,
+    "sparse_top_k": 20,
+    "rrf_k": 60,
+    "auto_filters": true,
+    "dense_min_score": 0.35,
+    "max_chunks_per_record": 2
+  },
+  "cold_first_query_ms": {
+    "dense": {
+      "query_processing_ms": 6.931,
+      "embedding_ms": 27.893,
+      "dense_search_ms": 2.884,
+      "sparse_search_ms": 0.0,
+      "fusion_ms": 0.0,
+      "selection_ms": 0.122,
+      "total_ms": 38.23
+    },
+    "sparse": {
+      "query_processing_ms": 0.46,
+      "embedding_ms": 0.0,
+      "dense_search_ms": 0.0,
+      "sparse_search_ms": 1.332,
+      "fusion_ms": 0.0,
+      "selection_ms": 0.028,
+      "total_ms": 1.927
+    },
+    "hybrid": {
+      "query_processing_ms": 0.382,
+      "embedding_ms": 15.085,
+      "dense_search_ms": 1.131,
+      "sparse_search_ms": 1.331,
+      "fusion_ms": 0.311,
+      "selection_ms": 0.044,
+      "total_ms": 18.293
+    }
+  },
+  "warm_queries": {
+    "dense": {
+      "warm_query_count": 111,
+      "stages": {
+        "query_processing_ms": {
+          "mean_ms": 0.485,
+          "p50_ms": 0.469,
+          "p95_ms": 0.556
+        },
+        "embedding_ms": {
+          "mean_ms": 15.805,
+          "p50_ms": 15.716,
+          "p95_ms": 16.691
+        },
+        "dense_search_ms": {
+          "mean_ms": 1.013,
+          "p50_ms": 0.994,
+          "p95_ms": 1.532
+        },
+        "sparse_search_ms": {
+          "mean_ms": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "fusion_ms": {
+          "mean_ms": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "selection_ms": {
+          "mean_ms": 0.055,
+          "p50_ms": 0.053,
+          "p95_ms": 0.082
+        },
+        "total_ms": {
+          "mean_ms": 17.468,
+          "p50_ms": 17.347,
+          "p95_ms": 18.492
+        }
+      }
+    },
+    "sparse": {
+      "warm_query_count": 111,
+      "stages": {
+        "query_processing_ms": {
+          "mean_ms": 0.399,
+          "p50_ms": 0.389,
+          "p95_ms": 0.491
+        },
+        "embedding_ms": {
+          "mean_ms": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "dense_search_ms": {
+          "mean_ms": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "sparse_search_ms": {
+          "mean_ms": 0.669,
+          "p50_ms": 0.568,
+          "p95_ms": 1.363
+        },
+        "fusion_ms": {
+          "mean_ms": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "selection_ms": {
+          "mean_ms": 0.039,
+          "p50_ms": 0.033,
+          "p95_ms": 0.079
+        },
+        "total_ms": {
+          "mean_ms": 1.188,
+          "p50_ms": 1.113,
+          "p95_ms": 1.95
+        }
+      }
+    },
+    "hybrid": {
+      "warm_query_count": 111,
+      "stages": {
+        "query_processing_ms": {
+          "mean_ms": 0.443,
+          "p50_ms": 0.438,
+          "p95_ms": 0.509
+        },
+        "embedding_ms": {
+          "mean_ms": 15.022,
+          "p50_ms": 14.932,
+          "p95_ms": 15.771
+        },
+        "dense_search_ms": {
+          "mean_ms": 1.063,
+          "p50_ms": 1.007,
+          "p95_ms": 1.576
+        },
+        "sparse_search_ms": {
+          "mean_ms": 0.813,
+          "p50_ms": 0.757,
+          "p95_ms": 1.563
+        },
+        "fusion_ms": {
+          "mean_ms": 0.273,
+          "p50_ms": 0.275,
+          "p95_ms": 0.368
+        },
+        "selection_ms": {
+          "mean_ms": 0.046,
+          "p50_ms": 0.041,
+          "p95_ms": 0.08
+        },
+        "total_ms": {
+          "mean_ms": 17.67,
+          "p50_ms": 17.612,
+          "p95_ms": 19.003
+        }
+      }
+    }
+  }
+}
