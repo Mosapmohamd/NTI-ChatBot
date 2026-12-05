@@ -1,0 +1,236 @@
+"""Unit tests for backend/app/retrieval/query_processor.py."""
+
+import pytest
+
+from app.retrieval.query_processor import (
+    QueryProcessor,
+    detect_language,
+    normalize_query,
+    tokenize_for_lexical,
+)
+
+
+class _DummyRewriter:
+    def __init__(self, output: str | None = None, fail: bool = False):
+        self.output = output
+        self.fail = fail
+        self.calls = 0
+
+    def rewrite(self, query, conversation_context=None):
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("LLM unavailable")
+        return self.output
+
+
+# ---------------------------------------------------------------------------
+# Language & dialect detection
+# ---------------------------------------------------------------------------
+def test_language_detection_egyptian_msa_english_mixed_and_unknown():
+    assert detect_language("مين ينفع يقدم في منحة المعهد؟") == ("ar", "ar-EG")
+    assert detect_language("ما هي شروط التقديم في المنحة؟") == ("ar", "ar-MSA")
+    assert detect_language("What are the eligibility requirements?") == ("en", "none")
+    assert detect_language("تراك Agentic AI كام ساعة تقني؟") == ("mixed", "ar-EG")
+    assert detect_language("ما تفاصيل برنامج HireReady؟") == ("mixed", "ar-MSA")
+    assert detect_language("") == ("unknown", "unknown")
+    assert detect_language("   ??? 12345  ") == ("unknown", "unknown")
+
+
+def test_language_detection_ignores_urls_and_emails():
+    lang, dialect = detect_language("فين لينك https://www.nti.sci.eg/dip/ لو سمحت؟")
+    assert lang == "ar"
+    assert dialect == "ar-EG"
+
+    lang2, _ = detect_language("أبعت على D4m@nti.sci.eg إزاي؟")
+    assert lang2 == "ar"
+
+
+# ---------------------------------------------------------------------------
+# Conservative normalization & preservation rules
+# ---------------------------------------------------------------------------
+def test_normalization_preserves_entities_numbers_urls_emails_and_acronyms():
+    q = (
+        "  هل   أقدر   أقدّم في  E005  أو BGE-M3  مع AI و ML و IT و Python "
+        "بنسبة 75% يوم 2026-12-01 على D4m@nti.sci.eg أو https://www.nti.sci.eg/dey/HireReady.html ؟؟؟  "
+    )
+    norm = normalize_query(q)
+    assert "E005" in norm
+    assert "BGE-M3" in norm
+    assert "AI" in norm and "ML" in norm and "IT" in norm and "Python" in norm
+    assert "75%" in norm
+    assert "2026-12-01" in norm
+    assert "D4m@nti.sci.eg" in norm
+    assert "https://www.nti.sci.eg/dey/HireReady.html" in norm
+    assert "؟؟؟" not in norm and norm.endswith("؟")
+    assert "  " not in norm
+
+
+def test_arabic_spelling_variations_diacritics_tatweel_and_alef():
+    q1 = "الْمَعْهَد القومي للاتصالات — تـمـويـل أجهزة الحاسب الآلي"
+    norm1 = normalize_query(q1)
+    assert "َ" not in norm1 and "ْ" not in norm1 and "ـ" not in norm1
+    assert "تمويل" in norm1
+    assert "الالي" in norm1
+
+    # Lexical tokenizer folds Alef, Alef Maksura, Teh Marbuta, Arabic digits, and splits لـ + Latin.
+    toks_a = tokenize_for_lexical("مدّة منحة لـHireReady ٦٥")
+    toks_b = tokenize_for_lexical("مده منحه لـ HireReady 65")
+    assert set(toks_a) == set(toks_b)
+    assert "hireready" in toks_a
+    assert "65" in toks_a
+
+
+def test_english_shouting_normalization_preserves_acronyms_and_track_codes():
+    norm = normalize_query("WHAT ARE THE REQUIREMENTS FOR AI AND IT IN I017?")
+    assert "AI" in norm
+    assert "IT" in norm
+    assert "I017" in norm
+    assert "what are the requirements" in norm
+
+
+# ---------------------------------------------------------------------------
+# Query processing, rewriting, expansion, and filter extraction
+# ---------------------------------------------------------------------------
+def test_original_query_always_preserved_and_clear_query_not_rewritten():
+    qp = QueryProcessor()
+    raw = "  What are the eligibility requirements for HireReady?  "
+    res = qp.process(raw)
+    assert res.original_query == raw
+    assert res.normalized_query == "What are the eligibility requirements for HireReady?"
+    assert res.rewrite_applied is False
+    assert res.rewritten_query is None
+    assert res.needs_clarification is False
+    assert res.filters.initiative_id == "dey-hireready"
+
+
+def test_followup_without_context_does_not_hallucinate():
+    qp = QueryProcessor()
+    for query in ("طب والسن؟", "هل البرنامج ده للخريجين؟"):
+        res = qp.process(query)
+        assert res.rewrite_applied is False
+        assert res.rewritten_query is None
+        assert res.needs_clarification is True
+        assert "unresolved_followup_without_context" in res.warnings
+        assert res.filters.initiative_id is None
+
+
+def test_followup_with_context_resolves_verified_entity_without_inventing_facts():
+    qp = QueryProcessor()
+    ctx = [{"role": "user", "content": "احكيلي عن منحة HireReady"}]
+    res = qp.process("طب والسن؟", conversation_context=ctx)
+    assert res.rewrite_applied is True
+    assert res.needs_clarification is False
+    assert res.rewritten_query is not None and "HireReady" in res.rewritten_query
+    assert res.filters.initiative_id == "dey-hireready"
+
+
+def test_optional_llm_rewriter_hook_and_safe_fallback():
+    rw = _DummyRewriter(output="ما شروط السن في منحة HireReady؟")
+    qp = QueryProcessor(llm_rewriter=rw)
+    res = qp.process("طب والسن؟", conversation_context=[{"role": "user", "content": "HireReady"}])
+    assert rw.calls == 1
+    assert res.rewrite_applied is True
+    assert "HireReady" in res.effective_query
+
+    # Fallback to deterministic rule-based resolution if external rewriter raises.
+    failing = _DummyRewriter(fail=True)
+    qp_fail = QueryProcessor(llm_rewriter=failing)
+    res_fail = qp_fail.process("طب والسن؟", conversation_context=[{"role": "user", "content": "HireReady"}])
+    assert res_fail.rewrite_applied is True
+    assert "HireReady" in res_fail.effective_query
+    assert any(w.startswith("rewriter_error:") for w in res_fail.warnings)
+
+
+def test_controlled_bilingual_expansion_preserves_primary_query():
+    qp = QueryProcessor(enable_expansion=True)
+    res = qp.process("إيه شروط التقديم في منحة للخريجين؟")
+    assert res.retrieval_queries[0] == res.effective_query
+    assert "eligibility" in res.expanded_terms
+    assert "apply" in res.expanded_terms
+    assert "graduates" in res.expanded_terms
+    assert "eligibility" in res.sparse_query
+    # Dense query stays natural without keyword stuffing.
+    assert res.dense_query == res.effective_query
+
+
+def test_metadata_filter_extraction_rules():
+    qp = QueryProcessor()
+
+    # Exact track code extraction
+    r_code = qp.process("عايز تفاصيل تراك E005")
+    assert r_code.filters.track_code == "E005"
+    r_w005 = qp.process("تفاصيل تراك W005")
+    assert r_w005.filters.track_code == "W005"
+
+    # Account-help / portal registration query keeps initiative soft so *-account-help is not excluded
+    r_acc = qp.process("إيه الخطوات اللي بعد صفحة التأكيد في تسجيل التدريب الصيفي ورفع المستندات؟")
+    assert r_acc.filters.initiative_id is None
+    assert "nti-summer-training" in r_acc.filters.soft_preferences.get("mentioned_initiatives", [])
+
+    # Follow-up preserves both track_code and initiative from context
+    r_fu = qp.process(
+        "وكم عدد الساعات التقنية بتاعته؟",
+        conversation_context=[{"role": "user", "content": "عايز أعرف تفاصيل تراك W005 في HireReady"}],
+    )
+    assert r_fu.rewrite_applied is True
+    assert r_fu.filters.track_code == "W005"
+    assert r_fu.filters.initiative_id == "dey-hireready"
+
+    # Unverified fake code must not become a hard filter
+    r_fake = qp.process("عايز تفاصيل تراك Z999")
+    assert r_fake.filters.track_code is None
+
+    # Program-target audience filter vs personal eligibility question
+    r_aud = qp.process("برامج للخريجين في القاهرة")
+    assert r_aud.filters.audience == "graduates"
+    # Location MUST NOT become a hard filter (not indexed in VectorStore)
+    assert "Cairo" in r_aud.filters.soft_preferences.get("locations", [])
+    assert "location" not in r_aud.filters.to_vector_store_kwargs()
+
+    # Personal question ("I am employed, can I apply?") must NOT restrict audience="employees"
+    r_emp = qp.process("أنا موظف، ينفع أقدم في HireReady؟")
+    assert r_emp.filters.initiative_id == "dey-hireready"
+    assert r_emp.filters.audience is None
+    assert "employees" in r_emp.filters.soft_preferences.get("mentioned_audience", [])
+
+    # Multi-initiative comparison must NOT pick one initiative and hide the other
+    r_cmp = qp.process("أنا استفدت قبل كده من HireReady، أقدر أقدم في Career Launch؟")
+    assert r_cmp.filters.initiative_id is None
+    assert set(r_cmp.filters.soft_preferences.get("mentioned_initiatives", [])) == {
+        "dey-hireready",
+        "dey-career-launch",
+    }
+
+    # Multi-initiative comparison with Arabic clitic preposition ("بالنسخة المسائية")
+    r_cmp2 = qp.process("عايز أعرف مدة CCNA في Creativa مقارنة بالنسخة المسائية.")
+    assert r_cmp2.filters.initiative_id is None
+    assert set(r_cmp2.filters.soft_preferences.get("mentioned_initiatives", [])) == {
+        "dey-creativa",
+        "dey-upskilling-evening",
+    }
+
+    # Arabic trailing punctuation ("؟") must not block initiative extraction
+    r_msa_punc = qp.process("ما الحد الأقصى للتمويل المذكور في وثيقة مبادرة الحاسب المحمول؟")
+    assert r_msa_punc.filters.initiative_id == "nti-progig"
+
+    # Arabic query MUST NOT auto-filter language="ar" (most KB chunks are English)
+    r_ar = qp.process("مين ينفع يقدم في منحة HireReady؟")
+    assert r_ar.filters.language is None
+
+
+def test_student_year_and_years_since_graduation_extraction():
+    qp = QueryProcessor()
+    r1 = qp.process("أنا طالب في سنة تالتة، ينفع أقدم؟")
+    assert r1.filters.student_year == 3
+
+    r2 = qp.process("متخرج بقالي 4 سنين، أقدر أقدم في HireReady؟")
+    assert r2.filters.years_since_graduation == 4
+    assert r2.filters.initiative_id == "dey-hireready"
+
+
+def test_empty_query_handling():
+    qp = QueryProcessor()
+    res = qp.process("   ")
+    assert res.is_empty is True
+    assert res.language == "unknown"
+    assert res.retrieval_queries == []
