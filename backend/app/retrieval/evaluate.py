@@ -29,6 +29,7 @@ from .retriever import BM25SparseIndex, Retriever, matches_filters
 from .vector_store import DEFAULT_CHUNKS, ROOT, VectorStore, load_chunks, to_payload
 
 DEFAULT_QUERIES = ROOT / "evals" / "chunking_eval_queries.jsonl"
+EXPANDED_QUERIES = ROOT / "docs" / "retrieval_eval_queries_expanded.jsonl"
 
 
 class ExactDenseVectorStore:
@@ -291,7 +292,7 @@ def _setup_eval_components(
 def run_evaluation(
     *,
     chunks_path: Path = DEFAULT_CHUNKS,
-    queries_path: Path = DEFAULT_QUERIES,
+    queries_path: Path = EXPANDED_QUERIES,
     backend: str = "bge-m3",
     top_k: int = 10,
     dense_top_k: int = 20,
@@ -513,7 +514,7 @@ def _percentile_summary(values: list[float]) -> dict[str, float]:
 def run_latency_benchmark(
     *,
     chunks_path: Path = DEFAULT_CHUNKS,
-    queries_path: Path = DEFAULT_QUERIES,
+    queries_path: Path = EXPANDED_QUERIES,
     backend: str = "bge-m3",
     top_k: int = 5,
     dense_top_k: int = 20,
@@ -632,7 +633,7 @@ def run_latency_benchmark(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Dense, Sparse, and Hybrid retrieval.")
-    parser.add_argument("--queries", type=Path, default=DEFAULT_QUERIES, help="Path to evaluation JSONL queries file")
+    parser.add_argument("--queries", type=Path, default=EXPANDED_QUERIES, help="Path to evaluation JSONL queries file")
     parser.add_argument("--backend", default="bge-m3", help="bge-m3 | hash")
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--dense-top-k", type=int, default=20)
