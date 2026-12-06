@@ -184,19 +184,19 @@ def main(argv=None) -> None:
     ap.add_argument("--split", choices=["development", "held_out"])
     ap.add_argument("--limit", type=int)
     ap.add_argument("--review", type=int, metavar="N", help="also write N answers to grade by hand")
+    ap.add_argument("--retriever", choices=["stub", "hybrid"], default="stub")
     args = ap.parse_args(argv)
     if args.build:
         items = build_dataset()
         DATASET.write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items) + "\n", encoding="utf-8")
         print(f"wrote {len(items)} items to {DATASET}")
     if args.run:
-        from app.chat.demo import CHUNKS
+        from app.chat.demo import make_retriever
         from app.chat.llm import OllamaLLM
         from app.chat.rag_pipeline import RagPipeline
-        from app.chat.stub_retriever import KeywordRetriever
         items = [json.loads(l) for l in DATASET.read_text(encoding="utf-8").splitlines() if l.strip()]
-        scores = evaluate(RagPipeline(KeywordRetriever(CHUNKS), OllamaLLM()), items, args.split, args.limit)
-        retriever = KeywordRetriever(CHUNKS)
+        retriever = make_retriever(args.retriever)
+        scores = evaluate(RagPipeline(retriever, OllamaLLM()), items, args.split, args.limit)
         report = {"summary": summarize(scores), "control_blind_answer": control_pass_rate(retriever, items, args.split),
                   "items": scores}
         REPORTS.mkdir(exist_ok=True)
