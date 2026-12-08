@@ -39,3 +39,6 @@ docs/local_qdrant_verification_results.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# Local evaluation outputs
+evals/reports/
