@@ -23,13 +23,16 @@ _REFUSAL = {
 _SYSTEM = {
     "en": ("You answer questions about the National Telecommunication Institute (NTI). "
            "Use only the numbered sources provided. Cite each claim with its source number "
-           f"like [1]. If the sources do not contain the answer, reply exactly {NO_ANSWER}. "
+           "like [1]. Answer from the sources even if they are worded differently from the question. "
+           f"Reply exactly {NO_ANSWER} only if the question is not addressed by any of the sources. "
            "Never invent programs, dates or conditions. Answer in English."),
     "ar": ("أنت تجيب عن أسئلة المعهد القومي للاتصالات (NTI). "
            "استخدم المصادر المرقمة المرفقة فقط. اذكر رقم المصدر بعد كل معلومة مثل [1]. "
-           f"إذا لم تحتوِ المصادر على الإجابة فاكتب بالضبط {NO_ANSWER}. "
+           "قد تكون المصادر بالإنجليزية: استخدمها وترجم المعلومات المطلوبة إلى العربية. "
+           f"اكتب بالضبط {NO_ANSWER} فقط إذا لم يتناول أي من المصادر السؤال. "
            "لا تخترع برامج أو مواعيد أو شروطًا. أجب بالعربية."),
 }
+_ANSWER_IN = {"en": "Answer in English.", "ar": "أجب بالعربية."}
 
 
 def _allowed(url: str) -> bool:
@@ -39,7 +42,7 @@ def _allowed(url: str) -> bool:
 
 def build_messages(question: str, chunks: list[RetrievedChunk], lang: str) -> list[dict]:
     sources = "\n\n".join(f"[{i}] {c.title}\n{c.text}" for i, c in enumerate(chunks, 1))
-    user = f"Sources:\n{sources}\n\nQuestion: {question}"
+    user = f"Sources:\n{sources}\n\nQuestion: {question}\n\n{_ANSWER_IN[lang]}"
     return [{"role": "system", "content": _SYSTEM[lang]}, {"role": "user", "content": user}]
 
 

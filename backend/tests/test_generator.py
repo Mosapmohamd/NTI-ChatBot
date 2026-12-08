@@ -89,3 +89,27 @@ def test_prompt_numbers_chunks_and_limits_answer_to_context():
     assert "[1]" in text and "[2]" in text and "T1" in text and "T2" in text
     assert "What is HireReady?" in text
     assert NO_ANSWER in text and "only" in text.lower()
+
+
+def test_arabic_question_ends_with_an_arabic_answer_instruction_in_the_user_turn():
+    msgs = build_messages("ما مدة منحة HireReady؟", [chunk(text="Lasts 4 months.")], "ar")
+    user = msgs[-1]["content"]
+    assert msgs[-1]["role"] == "user"
+    assert "بالعربية" in user.split("Question:")[-1]
+
+
+def test_english_question_ends_with_an_english_answer_instruction_in_the_user_turn():
+    user = build_messages("How long is HireReady?", [chunk()], "en")[-1]["content"]
+    assert "English" in user.split("Question:")[-1]
+
+
+def test_arabic_prompt_tells_the_model_english_sources_are_usable_and_to_translate():
+    system = build_messages("سؤال", [chunk()], "ar")[0]["content"]
+    assert "الإنجليزية" in system and "ترجم" in system
+
+
+def test_no_answer_is_reserved_for_sources_that_do_not_cover_the_topic():
+    for lang in ("en", "ar"):
+        system = build_messages("q", [chunk()], lang)[0]["content"]
+        assert NO_ANSWER in system
+        assert ("any of the sources" in system) if lang == "en" else ("أي من المصادر" in system)
