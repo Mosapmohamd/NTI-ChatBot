@@ -218,3 +218,24 @@ def test_build_can_use_another_query_file_and_dataset_path(tmp_path, capsys):
     ids = [json.loads(l)["id"] for l in out.read_text(encoding="utf-8").splitlines()]
     assert ids[0] == "x1" and len(ids) == 1 + len(ev.MANUAL_QUESTIONS)
     assert ev.DATASET.read_text(encoding="utf-8").count("\n") != len(ids)  # default file untouched
+
+
+def test_control_only_run_needs_no_llm_and_reports_gate_behaviour(tmp_path, monkeypatch, capsys):
+    """Qwen-free check of retriever + adapter + MIN_SCORE gate on a whole dataset."""
+    import json
+    from app.chat import demo, evaluation as ev
+    from app.contract import RetrievedChunk
+
+    class R:
+        def retrieve(self, q, top_k=5):
+            return [RetrievedChunk(text="t", url="https://www.nti.sci.eg/a.html", title="T", score=0.9, kind="page")]
+
+    monkeypatch.setattr(demo, "make_retriever", lambda kind="stub": R())
+    monkeypatch.setattr(ev, "OllamaLLM", None, raising=False)  # must not be touched
+    ds = tmp_path / "d.jsonl"
+    ds.write_text(json.dumps({"id": "a1", "question": "q", "lang": "en", "expect": "answer", "split": "development",
+                              "source": "t", "expected_urls": ["https://www.nti.sci.eg/a.html"], "facts": []}) + "\n",
+                  encoding="utf-8")
+    ev.main(["--run", "--control-only", "--dataset", str(ds), "--retriever", "hybrid"])
+    out = json.loads(capsys.readouterr().out)
+    assert out["summary"]["answer"]["count"] == 1 and "false_refusal_rate" in out["summary"]["answer"]

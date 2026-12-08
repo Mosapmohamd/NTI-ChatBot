@@ -185,6 +185,8 @@ def main(argv=None) -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--review", type=int, metavar="N", help="also write N answers to grade by hand")
     ap.add_argument("--retriever", choices=["stub", "hybrid"], default="stub")
+    ap.add_argument("--control-only", action="store_true",
+                    help="with --run: no LLM; a blind '[1]' answerer shows what retrieval + the score gate allow")
     ap.add_argument("--queries", type=Path, default=QUERIES, help="query file to build the dataset from")
     ap.add_argument("--dataset", type=Path, default=DATASET, help="dataset file to write (--build) or read (--run)")
     args = ap.parse_args(argv)
@@ -194,9 +196,14 @@ def main(argv=None) -> None:
         print(f"wrote {len(items)} items to {args.dataset}")
     if args.run:
         from app.chat.demo import make_retriever
-        from app.chat.llm import OllamaLLM
         from app.chat.rag_pipeline import RagPipeline
         items = [json.loads(l) for l in args.dataset.read_text(encoding="utf-8").splitlines() if l.strip()]
+        if args.control_only:
+            blind = RagPipeline(make_retriever(args.retriever), lambda m: "answer [1]")
+            print(json.dumps({"summary": summarize(evaluate(blind, items, args.split, args.limit))},
+                             ensure_ascii=False, indent=2))
+            return
+        from app.chat.llm import OllamaLLM
         retriever = make_retriever(args.retriever)
         scores = evaluate(RagPipeline(retriever, OllamaLLM()), items, args.split, args.limit)
         report = {"summary": summarize(scores), "control_blind_answer": control_pass_rate(retriever, items, args.split),
