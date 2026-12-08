@@ -185,21 +185,23 @@ def main(argv=None) -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--review", type=int, metavar="N", help="also write N answers to grade by hand")
     ap.add_argument("--retriever", choices=["stub", "hybrid"], default="stub")
+    ap.add_argument("--queries", type=Path, default=QUERIES, help="query file to build the dataset from")
+    ap.add_argument("--dataset", type=Path, default=DATASET, help="dataset file to write (--build) or read (--run)")
     args = ap.parse_args(argv)
     if args.build:
-        items = build_dataset()
-        DATASET.write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items) + "\n", encoding="utf-8")
-        print(f"wrote {len(items)} items to {DATASET}")
+        items = build_dataset(args.queries)
+        args.dataset.write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items) + "\n", encoding="utf-8")
+        print(f"wrote {len(items)} items to {args.dataset}")
     if args.run:
         from app.chat.demo import make_retriever
         from app.chat.llm import OllamaLLM
         from app.chat.rag_pipeline import RagPipeline
-        items = [json.loads(l) for l in DATASET.read_text(encoding="utf-8").splitlines() if l.strip()]
+        items = [json.loads(l) for l in args.dataset.read_text(encoding="utf-8").splitlines() if l.strip()]
         retriever = make_retriever(args.retriever)
         scores = evaluate(RagPipeline(retriever, OllamaLLM()), items, args.split, args.limit)
         report = {"summary": summarize(scores), "control_blind_answer": control_pass_rate(retriever, items, args.split),
                   "items": scores}
-        REPORTS.mkdir(exist_ok=True)
+        REPORTS.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y%m%d_%H%M%S")
         if args.review:
             write_review_csv(scores, items, REPORTS / f"review_{stamp}.csv", args.review)

@@ -201,3 +201,20 @@ def test_control_baseline_answers_blindly_so_a_real_model_must_beat_it():
     items = [item(id="a"), item(id="b", expected_urls=[OTHER]), item(id="c", expect="refuse", expected_urls=[])]
     c = control_pass_rate(OneChunkRetriever(URL), items)
     assert c["answer_pass_rate"] == 0.5 and c["refuse_pass_rate"] == 0.0
+
+
+def test_build_can_use_another_query_file_and_dataset_path(tmp_path, capsys):
+    """Lets us score the exact queries the retrieval team used (docs/retrieval_eval_queries_expanded.jsonl)."""
+    import json
+    from app.chat import evaluation as ev
+    q = tmp_path / "q.jsonl"
+    q.write_text(json.dumps({
+        "query_id": "x1", "query": "What is DEY?", "language": "en", "split": "development",
+        "answerability": "answerable", "expected_answer_conditions": ["A program."],
+        "expected_recommendation_urls": ["https://www.nti.sci.eg/dey.html"], "expected_apply_urls": [],
+        "evidence_sets": []}) + "\n", encoding="utf-8")
+    out = tmp_path / "gen.jsonl"
+    ev.main(["--build", "--queries", str(q), "--dataset", str(out)])
+    ids = [json.loads(l)["id"] for l in out.read_text(encoding="utf-8").splitlines()]
+    assert ids[0] == "x1" and len(ids) == 1 + len(ev.MANUAL_QUESTIONS)
+    assert ev.DATASET.read_text(encoding="utf-8").count("\n") != len(ids)  # default file untouched
