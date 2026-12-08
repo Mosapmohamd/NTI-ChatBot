@@ -96,7 +96,8 @@ def score_item(item: dict, resp: ChatResponse, chunks: list[RetrievedChunk], lat
     cited = {normalize_url(c.url) for c in resp.citations}
     retrieved = {normalize_url(c.url) for c in chunks}
     out = {"id": item["id"], "expect": item["expect"], "lang": item["lang"], "split": item["split"],
-           "source": item["source"], "refused": resp.refused, "answer": resp.answer,
+           "source": item["source"], "refused": resp.refused,
+           "top_score": round(max((c.score for c in chunks), default=0.0), 4), "answer": resp.answer,
            "citations": sorted(cited), "latency_s": latency_s, "passed": None,
            "false_refusal": item["expect"] == "answer" and resp.refused,
            "retrieved_expected": bool(expected & retrieved) if expected else None,
@@ -132,6 +133,13 @@ def _rate(values: list) -> float | None:
     return round(sum(values) / len(values), 4) if values else None
 
 
+def _spread(values: list[float]) -> dict:
+    v = sorted(values)
+    if not v:
+        return {}
+    return {"min": v[0], "p10": v[int(0.1 * (len(v) - 1))], "median": round(statistics.median(v), 4), "max": v[-1]}
+
+
 def summarize(scores: list[dict]) -> dict:
     ans = [s for s in scores if s["expect"] == "answer"]
     ref = [s for s in scores if s["expect"] == "refuse"]
@@ -147,6 +155,8 @@ def summarize(scores: list[dict]) -> dict:
                    "needs_review_count": sum(bool(s.get("needs_review")) for s in ans)},
         "refuse": {"count": len(ref), "pass_rate": _rate([s["passed"] for s in ref])},
         "diagnostic": {"count": sum(s["expect"] == "diagnostic" for s in scores)},
+        "top_score": {g: _spread([s["top_score"] for s in rows if "top_score" in s])
+                      for g, rows in (("answer", ans), ("refuse", ref))},
         "by_lang": {lg: {"answer_pass_rate": _rate([s["passed"] for s in ans if s["lang"] == lg])}
                     for lg in sorted({s["lang"] for s in scores})},
         "latency_p50_s": statistics.median(lat) if lat else None,

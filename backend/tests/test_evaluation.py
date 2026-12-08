@@ -239,3 +239,22 @@ def test_control_only_run_needs_no_llm_and_reports_gate_behaviour(tmp_path, monk
     ev.main(["--run", "--control-only", "--dataset", str(ds), "--retriever", "hybrid"])
     out = json.loads(capsys.readouterr().out)
     assert out["summary"]["answer"]["count"] == 1 and "false_refusal_rate" in out["summary"]["answer"]
+
+
+def test_top_score_is_recorded_and_summarised_per_group():
+    """To choose MIN_SCORE from data: how high do answerable vs out-of-scope questions score?"""
+    from app.chat import evaluation as ev
+    from app.contract import ChatResponse, RetrievedChunk
+
+    def sc(expect, top):
+        item = {"id": "i", "expect": expect, "lang": "en", "split": "development", "source": "t",
+                "expected_urls": [], "facts": []}
+        chunks = [RetrievedChunk(text="t", url="https://www.nti.sci.eg/a.html", title="T", score=s, kind="page")
+                  for s in (top, top / 2)]
+        resp = ChatResponse(answer="x", citations=[], refused=True, language="en", message_id="m")
+        return ev.score_item(item, resp, chunks, 0.1)
+
+    rows = [sc("answer", 0.8), sc("answer", 0.6), sc("refuse", 0.5), sc("refuse", 0.3)]
+    assert rows[0]["top_score"] == 0.8
+    s = ev.summarize(rows)["top_score"]
+    assert s["answer"]["min"] == 0.6 and s["refuse"]["max"] == 0.5 and s["refuse"]["median"] == 0.4
