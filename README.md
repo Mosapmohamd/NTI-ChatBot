@@ -458,3 +458,48 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
 - Manual 11-query quality trace & candidate expansion queries: `docs/retrieval_quality_samples.json`, `docs/proposed_eval_queries.jsonl`
 
 
+
+## Core Speech Recognition (ASR)
+
+This module provides the core audio preprocessing and speech recognition functionality for the chatbot.
+
+### Features
+
+- Audio input validation and loading.
+- Audio conversion to mono.
+- Audio resampling to 16 kHz.
+- Support for common audio formats: WAV, MP3, M4A, FLAC, OGG, OPUS, WEBM, and AAC.
+- Speech recognition using the Arabic dialectal Whisper checkpoint.
+- Support for Arabic, English, and automatic language selection.
+
+### Model
+
+- **Model:** `oddadmix/whisper-large-v3-turbo-arabic-dialectal`
+- **Task:** Automatic Speech Recognition (ASR)
+- **Target sample rate:** 16,000 Hz
+- **Supported language options:** Arabic (`ar`), English (`en`), and automatic (`auto`).
+
+### Module Structure
+
+```text
+backend/app/speech/
+├── __init__.py
+├── audio_preprocessing.py
+└── speech_recognition.py
+```
+
+- `audio_preprocessing.py`: Validates audio inputs, loads audio, converts stereo to mono, and resamples audio to the target sample rate.
+- `speech_recognition.py`: Loads the ASR model and provides transcription functionality.
+
+### Testing
+
+Unit tests cover audio validation, preprocessing, resampling, language validation, and transcription behavior using mocked model components.
+
+Run the tests from the project root:
+
+```bash
+python -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py -v
+```
+
+**Latest test results:** 20 passed.
+
