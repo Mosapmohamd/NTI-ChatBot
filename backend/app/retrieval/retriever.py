@@ -869,6 +869,17 @@ class Retriever:
                 timings_ms={"query_processing_ms": round(qp_ms, 3), "total_ms": round(total_ms, 3)},
             )
 
+        if processed.needs_clarification:
+            total_ms = (perf_counter() - t0) * 1000.0
+            return RetrievalResponse(
+                query=processed,
+                mode=active_mode,  # type: ignore[arg-type]
+                result_status="needs_clarification",
+                sparse_source=self._sparse_index.source if self._sparse_index else None,
+                latency_ms=total_ms,
+                timings_ms={"query_processing_ms": round(qp_ms, 3), "total_ms": round(total_ms, 3)},
+            )
+
         errors: list[str] = []
         degraded = False
         dense_raw: list[dict[str, Any]] = []

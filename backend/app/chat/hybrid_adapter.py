@@ -17,9 +17,24 @@ class HybridRetrieverAdapter:
 
     def retrieve(self, query: str, top_k: int = 5) -> list[RetrievedChunk]:
         resp = self.retriever.retrieve(query, top_k=top_k)
-        return [RetrievedChunk(text=h.text, url=h.url, title=h.title, kind=h.kind,
-                               score=h.dense_score if h.dense_score is not None else 0.0)
-                for h in resp.hits]
+        chunks = []
+        for hit in resp.hits:
+            adjacent = [
+                f"[Adjacent {snippet.relation} chunk]\n{snippet.text}"
+                for snippet in (getattr(hit, "adjacent_chunks", None) or ())
+                if snippet.text.strip()
+            ]
+            text = "\n\n".join([hit.text, *adjacent])
+            chunks.append(
+                RetrievedChunk(
+                    text=text,
+                    url=hit.url,
+                    title=hit.title,
+                    kind=hit.kind,
+                    score=hit.dense_score if hit.dense_score is not None else 0.0,
+                )
+            )
+        return chunks
 
 
 def build_hybrid_retriever() -> HybridRetrieverAdapter:

@@ -41,6 +41,20 @@ def test_faq_kind_is_kept():
     assert HybridRetrieverAdapter(FakeRetriever([_hit(0.5, kind="faq")])).retrieve("q", 5)[0].kind == "faq"
 
 
+def test_adjacent_chunks_are_included_as_context_for_generation():
+    hit = _hit(0.5, text="Main details.")
+    hit.adjacent_chunks = [
+        NS(relation="next", text="Additional requirements.", chunk_index=2),
+        NS(relation="previous", text="  ", chunk_index=0),
+    ]
+
+    result = HybridRetrieverAdapter(FakeRetriever([hit])).retrieve("q", 5)[0]
+
+    assert "Main details." in result.text
+    assert "[Adjacent next chunk]\nAdditional requirements." in result.text
+    assert "Adjacent previous" not in result.text
+
+
 def test_no_hits_gives_empty_list():
     assert HybridRetrieverAdapter(FakeRetriever([])).retrieve("q", 5) == []
 

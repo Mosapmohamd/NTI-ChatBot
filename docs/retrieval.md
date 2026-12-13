@@ -47,7 +47,7 @@ Retriever  (backend/app/retrieval/retriever.py)
 3. **Controlled Query Rewriting (`_maybe_rewrite`)**:
    - Clear, self-contained queries are **never rewritten**.
    - Follow-ups (e.g., `"طب والسن؟"`, `"هل البرنامج ده للخريجين؟"`) resolve verified initiative/track entities from `conversation_context` when present, or route through an optional `QueryRewriter` protocol (`llm_rewriter`).
-   - If `conversation_context` is unavailable, `needs_clarification=True` is set and no facts are fabricated.
+   - If `conversation_context` is unavailable, `needs_clarification=True` is set and retrieval stops before dense or sparse search, preventing unrelated hits from answering the unresolved follow-up.
 4. **Controlled Bilingual Query Expansion (`_controlled_expand`)**:
    - Driven by `DEFAULT_EXPANSION_LEXICON` (configurable, capped at `max_expansion_terms=14`).
    - Bridges the Arabic-query / English-document gap in the NTI corpus (1,093 of 1,128 chunks are English) on `sparse_query`, while keeping `dense_query` clean and retaining the primary query as `retrieval_queries[0]`.
@@ -86,7 +86,7 @@ with `rrf_k = 60` (configurable) and separate thresholds per mode (`DENSE_MIN_SC
 ### Ranking, Deduplication & Error Handling
 - Deduplicates by `chunk_id` and normalized whitespace text.
 - Configurable `MAX_CHUNKS_PER_RECORD` (default `2`) prevents a single long document from dominating Top-K while keeping distinct tracks/records.
-- Optional `ENABLE_ADJACENT_EXPANSION` (default `False`) attaches `previous_chunk_id`/`next_chunk_id` snippets from the same `record_id` without altering primary ranks or URLs.
+- Optional `ENABLE_ADJACENT_EXPANSION` (default `False`) attaches `previous_chunk_id`/`next_chunk_id` snippets from the same `record_id` without altering primary ranks or URLs; the hybrid chat adapter passes those snippets to generation as context under the retrieved chunk's citation.
 - Empty queries return immediately; unavailable Qdrant connections degrade gracefully to sparse results in `hybrid` mode (`degraded=True`) and fail safely in `dense` mode when `fail_open=True`.
 
 ---
@@ -185,6 +185,7 @@ python -m backend.app.retrieval.evaluate --backend hash --top-k 5
   - `RetrievalHit` preserves full chunk `text`, `rank` (1-based), `score`, `dense_score`, `sparse_score`, `fusion_score`, `retrieval_method`, and all Qdrant payload provenance (`chunk_id`, `record_id`, `doc_id`, `parent_id`, `track_id`, `page_url`, `source_page_url`, `apply_url`, `heading_path`, `dataset_version`, `chunk_index`, `chunk_count`, `previous_chunk_id`, `next_chunk_id`, `registration_status`, `scraped_at`, `metadata`), plus structural fields (`source_file`, `source_span`, `table_header_repeated`, `semantic_break_before`, `shared_modules`) when present in payload.
   - *Upstream Qdrant payload limitation:* `vector_store.py` (`PAYLOAD_FIELDS`) does not currently index `source_file`, `source_span`, `table_header_repeated`, `semantic_break_before`, or `shared_modules` into Qdrant payloads, so those remain `None`/empty on live Qdrant hits unless Member 1 later expands `PAYLOAD_FIELDS`.
   - `contract.RetrievedChunk` exposes only `(text, url, title, score, kind)` and omits operational fields (`registration_status`, `scraped_at`, `apply_url`, `source_page_url`, `dense_score`). Use `response.to_retrieved_chunks()` only at legacy `RetrievedChunk` boundaries unless the team approves extending `contract.py`.
+- **Generation grounding:** The generator filters non-allowed domains before sending sources to the model, treats source text as untrusted reference material, and refuses the complete response if it contains an invalid citation marker. The hybrid adapter includes any attached adjacent snippets in the cited context.
 - **Score threshold & sufficiency policy:** `RetrievalResponse.result_status` distinguishes `"ok"`, `"empty_query"`, `"needs_clarification"`, `"no_results"`, `"degraded_partial"`, and `"degraded_empty"`. **Never** evaluate `config.MIN_SCORE = 0.35` against `hit.score` in `hybrid` mode (`RRF <= 0.0328`) or `sparse` mode. Gate low-confidence dense matches on `hit.dense_score` (`below_dense_threshold`), and prompt the LLM to abstain (`refused=True` with NTI Contact Us link) whenever retrieved chunks do not directly answer the question.
 
 ---

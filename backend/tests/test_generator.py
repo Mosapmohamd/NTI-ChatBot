@@ -40,11 +40,10 @@ def test_answer_with_valid_marker_cites_the_chunk():
     assert "Graduates can apply" in r.answer
 
 
-def test_invalid_marker_is_stripped_and_not_cited():
+def test_invalid_marker_refuses_instead_of_leaving_an_unsupported_claim():
     reply = "Graduates can apply [1]. Fees are 5000 [9]."
     r = generate_answer("q", [chunk()], FakeLLM(reply), "en")
-    assert "[9]" not in r.answer
-    assert len(r.citations) == 1
+    assert r.refused and r.citations == []
 
 
 def test_answer_without_any_valid_citation_is_refused():
@@ -66,8 +65,16 @@ def test_citations_deduplicated_by_url_in_first_use_order():
 
 def test_chunk_outside_allowed_domain_cannot_be_cited():
     bad = chunk(url="https://evil.example.com/x", title="Evil")
-    r = generate_answer("q", [bad], FakeLLM("claim [1]"), "en")
+    llm = FakeLLM("claim [1]")
+    r = generate_answer("q", [bad], llm, "en")
     assert r.refused and r.citations == []
+    assert llm.calls == []
+
+
+def test_answer_text_mentioning_no_answer_is_not_treated_as_refusal():
+    reply = f"The {NO_ANSWER} token is reserved for missing source coverage [1]."
+    r = generate_answer("q", [chunk()], FakeLLM(reply), "en")
+    assert not r.refused and r.citations
 
 
 def test_low_score_chunks_are_not_sent_to_the_model():
@@ -89,6 +96,7 @@ def test_prompt_numbers_chunks_and_limits_answer_to_context():
     assert "[1]" in text and "[2]" in text and "T1" in text and "T2" in text
     assert "What is HireReady?" in text
     assert NO_ANSWER in text and "only" in text.lower()
+    assert "untrusted reference material" in msgs[0]["content"]
 
 
 def test_arabic_question_ends_with_an_arabic_answer_instruction_in_the_user_turn():
