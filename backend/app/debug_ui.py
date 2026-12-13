@@ -41,19 +41,35 @@ def create_router(get_pipeline: Callable[[], RagPipeline]) -> APIRouter:
         lang = req.lang or detect_lang(req.message)
         start = time.perf_counter()
         try:
-            response, chunks = get_pipeline().answer_with_trace(req.message, lang)
+            pipeline = get_pipeline()
+            llm = getattr(pipeline, "llm", None)
+            if hasattr(llm, "last_reply"):
+                llm.last_reply = None  # stays None if the gate refuses before calling the model
+            response, chunks = pipeline.answer_with_trace(req.message, lang)
         except Exception as exc:  # Ollama/Qdrant down, etc.: show it, don't crash
             raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
         return {
             "response": response.model_dump(),
             "chunks": [{"title": c.title, "url": c.url, "score": c.score, "text": c.text,
                         "passed_gate": c.score >= config.MIN_SCORE} for c in chunks],
+            "raw_reply": getattr(llm, "last_reply", None),
             "latency_ms": round((time.perf_counter() - start) * 1000, 1),
             "model": config.LLM_MODEL,
             "min_score": config.MIN_SCORE,
         }
 
     return router
+
+
+class RecordingLLM:
+    """Wraps an LLM callable and remembers its last raw reply, for the test UI."""
+
+    def __init__(self, llm):
+        self.llm, self.last_reply = llm, None
+
+    def __call__(self, messages: list[dict]) -> str:
+        self.last_reply = self.llm(messages)
+        return self.last_reply
 
 
 _pipeline: RagPipeline | None = None
@@ -65,5 +81,5 @@ def build_pipeline() -> RagPipeline:
     if _pipeline is None:
         from app.chat.demo import make_retriever
         from app.chat.llm import OllamaLLM
-        _pipeline = RagPipeline(make_retriever("hybrid"), OllamaLLM())
+        _pipeline = RagPipeline(make_retriever("hybrid"), RecordingLLM(OllamaLLM()))
     return _pipeline

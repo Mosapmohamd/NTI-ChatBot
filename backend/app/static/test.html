@@ -38,6 +38,7 @@ async function ask(){
  const x=d.response;
  let h="<div id='answer' dir='auto' class='"+(x.refused?"refused":"")+"'>"+(x.refused?"<div class='banner'>REFUSED</div>":"")+esc(x.answer)+"</div>";
  if(x.citations.length)h+="<div class='meta'>Citations: "+x.citations.map((c,i)=>"["+(i+1)+"] <a href='"+esc(c.url)+"' target='_blank' rel='noopener'>"+esc(c.title)+"</a>").join(" · ")+"</div>";
+ h+="<details><summary>Raw model reply</summary><pre dir='auto'>"+(d.raw_reply===null?"(model was not called)":esc(d.raw_reply))+"</pre></details>";
  h+="<details open><summary>What the model saw ("+d.chunks.length+" chunks, gate "+d.min_score+")</summary>";
  d.chunks.forEach((c,i)=>{h+="<div class='chunk "+(c.passed_gate?"":"fail")+"'><b>["+(i+1)+"] "+esc(c.title)+"</b> · score "+c.score.toFixed(3)+" · "+(c.passed_gate?"passed":"below gate")+"<br><a href='"+esc(c.url)+"' target='_blank' rel='noopener'>"+esc(c.url)+"</a><pre dir='auto'>"+esc(c.text.slice(0,400))+"</pre></div>"});
  h+="</details><div class='meta'>"+d.latency_ms+" ms · model "+esc(d.model)+"</div>";

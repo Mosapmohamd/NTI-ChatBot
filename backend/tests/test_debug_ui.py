@@ -78,3 +78,34 @@ def test_routes_present_with_debug_ui(monkeypatch):
     from app.main import create_app
     monkeypatch.setenv("DEBUG_UI", "1")
     assert TestClient(create_app()).get("/test").status_code == 200
+
+
+class RecordingFake(FakePipeline):
+    def __init__(self, reply, **kw):
+        super().__init__(**kw)
+        self.llm = type("L", (), {"last_reply": None})()
+        self._reply = reply
+
+    def answer_with_trace(self, question, lang):
+        if self._reply is not None:
+            self.llm.last_reply = self._reply
+        return super().answer_with_trace(question, lang)
+
+
+def test_raw_reply_is_returned_when_llm_recorded_it():
+    p = RecordingFake("65000 [1,3]", chunks=[chunk(0.7)])
+    body = make_client(p).post("/debug/chat", json={"message": "hello"}).json()
+    assert body["raw_reply"] == "65000 [1,3]"
+
+
+def test_raw_reply_is_null_when_llm_was_not_called():
+    p = RecordingFake(None, chunks=[chunk(0.1)])
+    body = make_client(p).post("/debug/chat", json={"message": "hello"}).json()
+    assert body["raw_reply"] is None
+
+
+def test_recording_llm_keeps_last_reply():
+    from app.debug_ui import RecordingLLM
+    llm = RecordingLLM(lambda messages: "hi [1]")
+    assert llm([{"role": "user", "content": "x"}]) == "hi [1]"
+    assert llm.last_reply == "hi [1]"
