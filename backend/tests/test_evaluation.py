@@ -221,7 +221,7 @@ def test_build_can_use_another_query_file_and_dataset_path(tmp_path, capsys):
 
 
 def test_control_only_run_needs_no_llm_and_reports_gate_behaviour(tmp_path, monkeypatch, capsys):
-    """Qwen-free check of retriever + adapter + MIN_SCORE gate on a whole dataset."""
+    """LLM-free check of retriever + adapter + MIN_SCORE gate on a whole dataset."""
     import json
     from app.chat import demo, evaluation as ev
     from app.contract import RetrievedChunk
