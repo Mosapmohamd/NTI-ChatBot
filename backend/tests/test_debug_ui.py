@@ -63,3 +63,18 @@ def test_test_page_served():
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/html")
     assert "/debug/chat" in r.text and 'id="samples"' in r.text
+
+
+def test_routes_absent_without_debug_ui(monkeypatch):
+    from app.main import create_app
+    monkeypatch.delenv("DEBUG_UI", raising=False)
+    c = TestClient(create_app())
+    assert c.get("/test").status_code == 404
+    assert c.post("/debug/chat", json={"message": "hi"}).status_code == 404
+    assert c.get("/health").status_code == 200
+
+
+def test_routes_present_with_debug_ui(monkeypatch):
+    from app.main import create_app
+    monkeypatch.setenv("DEBUG_UI", "1")
+    assert TestClient(create_app()).get("/test").status_code == 200

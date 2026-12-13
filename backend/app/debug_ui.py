@@ -54,3 +54,16 @@ def create_router(get_pipeline: Callable[[], RagPipeline]) -> APIRouter:
         }
 
     return router
+
+
+_pipeline: RagPipeline | None = None
+
+
+def build_pipeline() -> RagPipeline:
+    """Hybrid retriever + Ollama, built on first request (needs Qdrant and Ollama running)."""
+    global _pipeline
+    if _pipeline is None:
+        from app.chat.demo import make_retriever
+        from app.chat.llm import OllamaLLM
+        _pipeline = RagPipeline(make_retriever("hybrid"), OllamaLLM())
+    return _pipeline
