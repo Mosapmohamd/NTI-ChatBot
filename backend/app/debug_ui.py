@@ -4,12 +4,17 @@ import time
 from collections.abc import Callable
 from typing import Literal
 
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, field_validator
 
 from app import config
 from app.chat.demo import detect_lang
 from app.chat.rag_pipeline import RagPipeline
+
+_PAGE = Path(__file__).parent / "static" / "test.html"
 
 
 class DebugChatRequest(BaseModel):
@@ -26,6 +31,10 @@ class DebugChatRequest(BaseModel):
 
 def create_router(get_pipeline: Callable[[], RagPipeline]) -> APIRouter:
     router = APIRouter()
+
+    @router.get("/test", response_class=HTMLResponse)
+    def test_page() -> str:
+        return _PAGE.read_text(encoding="utf-8")
 
     @router.post("/debug/chat")
     def debug_chat(req: DebugChatRequest) -> dict:

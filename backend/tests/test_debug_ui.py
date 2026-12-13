@@ -56,3 +56,10 @@ def test_pipeline_error_returns_502_with_detail():
         "/debug/chat", json={"message": "hello"})
     assert r.status_code == 502
     assert "ollama down" in r.json()["detail"]
+
+
+def test_test_page_served():
+    r = make_client(FakePipeline()).get("/test")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "/debug/chat" in r.text and 'id="samples"' in r.text
