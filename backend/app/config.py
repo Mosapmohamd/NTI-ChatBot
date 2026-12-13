@@ -28,7 +28,7 @@ ALLOWED_SOURCE_DOMAIN: str = os.environ.get("ALLOWED_SOURCE_DOMAIN", "nti.sci.eg
 CONTACT_URL: str = os.environ.get("CONTACT_URL", "https://www.nti.sci.eg/contact_us.html")
 # Local LLM served by Ollama (Task D1 picks the final model).
 OLLAMA_URL: str = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-LLM_MODEL: str = os.environ.get("LLM_MODEL", "qwen3:4b")
+LLM_MODEL: str = os.environ.get("LLM_MODEL", "gemma3-gpu:latest")
 
 # Retrieval and query-processing defaults (Member 3).
 RETRIEVAL_MODE: str = os.environ.get("RETRIEVAL_MODE", "hybrid").strip().lower()
