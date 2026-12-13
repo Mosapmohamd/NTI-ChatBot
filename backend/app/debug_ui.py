@@ -1,0 +1,47 @@
+"""Internal test UI: /debug/chat shows what the model saw. Mounted only when DEBUG_UI=1."""
+
+import time
+from collections.abc import Callable
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, field_validator
+
+from app import config
+from app.chat.demo import detect_lang
+from app.chat.rag_pipeline import RagPipeline
+
+
+class DebugChatRequest(BaseModel):
+    message: str
+    lang: Literal["ar", "en"] | None = None
+
+    @field_validator("message")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("message must not be blank")
+        return v.strip()
+
+
+def create_router(get_pipeline: Callable[[], RagPipeline]) -> APIRouter:
+    router = APIRouter()
+
+    @router.post("/debug/chat")
+    def debug_chat(req: DebugChatRequest) -> dict:
+        lang = req.lang or detect_lang(req.message)
+        start = time.perf_counter()
+        try:
+            response, chunks = get_pipeline().answer_with_trace(req.message, lang)
+        except Exception as exc:  # Ollama/Qdrant down, etc.: show it, don't crash
+            raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
+        return {
+            "response": response.model_dump(),
+            "chunks": [{"title": c.title, "url": c.url, "score": c.score, "text": c.text,
+                        "passed_gate": c.score >= config.MIN_SCORE} for c in chunks],
+            "latency_ms": round((time.perf_counter() - start) * 1000, 1),
+            "model": config.LLM_MODEL,
+            "min_score": config.MIN_SCORE,
+        }
+
+    return router
