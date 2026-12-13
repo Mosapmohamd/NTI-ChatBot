@@ -503,3 +503,16 @@ python -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_r
 
 **Latest test results:** 20 passed.
 
+
+## Test UI (internal)
+
+A page to try the chatbot and see which chunks the model was given. Needs Qdrant (indexed) and Ollama running.
+
+```
+cd backend
+set DEBUG_UI=1
+set EMBEDDING_DEVICE=cpu
+uvicorn app.main:app
+```
+
+Open http://localhost:8000/test. The routes do not exist unless `DEBUG_UI=1`.

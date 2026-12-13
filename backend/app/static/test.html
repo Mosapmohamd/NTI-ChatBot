@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>NTI chatbot tester</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 12px;color:#1a1a1a}
+textarea{width:100%;height:70px;font:inherit;padding:8px;box-sizing:border-box}
+button{font:inherit;padding:6px 12px;cursor:pointer}
+#samples button{margin:2px;background:#eef}
+#answer{border:1px solid #ccc;border-radius:6px;padding:12px;margin-top:12px;white-space:pre-wrap}
+.refused{background:#fdecea;border-color:#d33!important}
+.banner{color:#b00;font-weight:600;margin-bottom:6px}
+.chunk{border-left:4px solid #2a2;padding:4px 8px;margin:6px 0;font-size:13px}
+.chunk.fail{border-color:#d33;opacity:.7}
+.meta{color:#666;font-size:13px;margin-top:8px}
+pre{white-space:pre-wrap;margin:4px 0}
+</style></head><body>
+<h2>NTI chatbot tester</h2>
+<div id="samples"></div>
+<textarea id="q" dir="auto" placeholder="Ask a question..."></textarea>
+<button id="ask">Ask</button>
+<div id="out"></div>
+<script>
+const samples=["What are the requirements to apply to NTI?","ايه شروط التقديم في المعهد؟",
+"Who can apply to the DEY Career Launch program?","ايه البرامج المتاحة في المعهد؟",
+"What is the weather in Cairo today?","مين رئيس الجمهورية؟"];
+const $=id=>document.getElementById(id);
+samples.forEach(s=>{const b=document.createElement("button");b.textContent=s;
+ b.onclick=()=>{$("q").value=s;ask()};$("samples").appendChild(b)});
+$("ask").onclick=ask;
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+async function ask(){
+ const message=$("q").value.trim(); if(!message)return;
+ $("out").innerHTML="<p>Thinking...</p>";
+ let r,d;
+ try{r=await fetch("/debug/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});d=await r.json();}
+ catch(e){$("out").innerHTML="<p class='banner'>Request failed: "+esc(e)+"</p>";return}
+ if(!r.ok){$("out").innerHTML="<p class='banner'>Error "+r.status+": "+esc(typeof d.detail==="string"?d.detail:JSON.stringify(d.detail))+"</p>";return}
+ const x=d.response;
+ let h="<div id='answer' dir='auto' class='"+(x.refused?"refused":"")+"'>"+(x.refused?"<div class='banner'>REFUSED</div>":"")+esc(x.answer)+"</div>";
+ if(x.citations.length)h+="<div class='meta'>Citations: "+x.citations.map((c,i)=>"["+(i+1)+"] <a href='"+esc(c.url)+"' target='_blank' rel='noopener'>"+esc(c.title)+"</a>").join(" · ")+"</div>";
+ h+="<details open><summary>What the model saw ("+d.chunks.length+" chunks, gate "+d.min_score+")</summary>";
+ d.chunks.forEach((c,i)=>{h+="<div class='chunk "+(c.passed_gate?"":"fail")+"'><b>["+(i+1)+"] "+esc(c.title)+"</b> · score "+c.score.toFixed(3)+" · "+(c.passed_gate?"passed":"below gate")+"<br><a href='"+esc(c.url)+"' target='_blank' rel='noopener'>"+esc(c.url)+"</a><pre dir='auto'>"+esc(c.text.slice(0,400))+"</pre></div>"});
+ h+="</details><div class='meta'>"+d.latency_ms+" ms · model "+esc(d.model)+"</div>";
+ $("out").innerHTML=h;
+}
+</script></body></html>
