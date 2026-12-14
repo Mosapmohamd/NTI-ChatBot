@@ -213,9 +213,9 @@ def main(argv=None) -> None:
             print(json.dumps({"summary": summarize(evaluate(blind, items, args.split, args.limit))},
                              ensure_ascii=False, indent=2))
             return
-        from app.chat.llm import OllamaLLM
+        from app.chat.llm import make_llm
         retriever = make_retriever(args.retriever)
-        scores = evaluate(RagPipeline(retriever, OllamaLLM()), items, args.split, args.limit)
+        scores = evaluate(RagPipeline(retriever, make_llm()), items, args.split, args.limit)
         report = {"summary": summarize(scores), "control_blind_answer": control_pass_rate(retriever, items, args.split),
                   "items": scores}
         REPORTS.mkdir(parents=True, exist_ok=True)

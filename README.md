@@ -544,3 +544,12 @@ All NTI branch addresses are in one long chunk (`NTI Contact and Locations`). Th
 the model read it correctly, but the cleaner solution is to split that page into one chunk per branch
 in the chunking step.
 
+
+## LLM settings (.env)
+
+Copy `.env.example` to `.env` (it is git-ignored) and fill it in. The backend reads it automatically.
+
+- `GROQ_API_KEY` set: answers come from Groq, model `GROQ_MODEL`.
+- `GROQ_API_KEY` empty or missing: answers come from local Ollama, model `LLM_MODEL`.
+
+Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never commit a real key.

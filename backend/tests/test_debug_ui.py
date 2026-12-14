@@ -109,3 +109,17 @@ def test_recording_llm_keeps_last_reply():
     llm = RecordingLLM(lambda messages: "hi [1]")
     assert llm([{"role": "user", "content": "x"}]) == "hi [1]"
     assert llm.last_reply == "hi [1]"
+
+
+def test_model_shown_is_the_one_the_llm_actually_uses():
+    p = RecordingFake("x [1]", chunks=[chunk(0.7)])
+    p.llm.model = "qwen/qwen3.8-27b"
+    body = make_client(p).post("/debug/chat", json={"message": "hello"}).json()
+    assert body["model"] == "qwen/qwen3.8-27b"
+
+
+def test_recording_llm_exposes_the_wrapped_model():
+    from app.debug_ui import RecordingLLM
+    inner = lambda m: "x"
+    inner.model = "gemma3:4b"
+    assert RecordingLLM(inner).model == "gemma3:4b"

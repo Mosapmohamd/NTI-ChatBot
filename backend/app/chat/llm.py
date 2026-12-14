@@ -1,5 +1,8 @@
-"""Local LLM client (Ollama). Deterministic: temperature 0, no streaming."""
+"""LLM clients: Groq (cloud) when GROQ_API_KEY is set, otherwise Ollama (local).
 
+Deterministic: temperature 0, no streaming."""
+
+import os
 import re
 
 import httpx
@@ -21,3 +24,28 @@ class OllamaLLM:
             "think": False, "options": {"temperature": 0, "num_ctx": 8192}})
         r.raise_for_status()
         return _THINK.sub("", r.json()["message"]["content"]).strip()
+
+
+class GroqLLM:
+    """Groq's OpenAI-compatible chat API."""
+
+    def __init__(self, api_key: str, model: str, base_url: str = "https://api.groq.com/openai/v1",
+                 client: httpx.Client | None = None, timeout: float = 120.0):
+        self.model, self.base_url = model, base_url.rstrip("/")
+        self._headers = {"Authorization": f"Bearer {api_key}"}
+        self.client = client or httpx.Client(timeout=timeout)
+
+    def __call__(self, messages: list[dict]) -> str:
+        r = self.client.post(f"{self.base_url}/chat/completions", headers=self._headers, json={
+            "model": self.model, "messages": messages, "temperature": 0, "stream": False})
+        r.raise_for_status()
+        return _THINK.sub("", r.json()["choices"][0]["message"]["content"]).strip()
+
+
+def make_llm(timeout: float = 600.0):
+    """Groq if GROQ_API_KEY is set (in .env or the environment), else local Ollama."""
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    if key:
+        return GroqLLM(key, os.environ.get("GROQ_MODEL", "").strip() or "qwen/qwen3.8-27b",
+                       os.environ.get("GROQ_BASE_URL", "").strip() or "https://api.groq.com/openai/v1")
+    return OllamaLLM(timeout=timeout)

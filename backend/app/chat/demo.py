@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from app.chat.llm import OllamaLLM
+from app.chat.llm import make_llm
 from app.chat.rag_pipeline import RagPipeline
 from app.chat.stub_retriever import KeywordRetriever
 
@@ -35,7 +35,7 @@ def main(argv=None, pipeline=None) -> None:
     ap.add_argument("--lang", choices=["ar", "en"])
     ap.add_argument("--retriever", choices=["stub", "hybrid"], default="stub")
     args = ap.parse_args(argv)
-    pipeline = pipeline or RagPipeline(make_retriever(args.retriever), OllamaLLM())
+    pipeline = pipeline or RagPipeline(make_retriever(args.retriever), make_llm())
     resp = pipeline.answer(args.question, args.lang or detect_lang(args.question))
     sys.stdout.reconfigure(encoding="utf-8")
     print(resp.model_dump_json(indent=2))

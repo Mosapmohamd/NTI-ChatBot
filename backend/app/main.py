@@ -2,6 +2,8 @@ import os
 
 from fastapi import FastAPI
 
+from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
+
 
 def create_app() -> FastAPI:
     app = FastAPI(title="NTI Chatbot")

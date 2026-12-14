@@ -54,7 +54,7 @@ def create_router(get_pipeline: Callable[[], RagPipeline]) -> APIRouter:
                         "passed_gate": c.score >= config.MIN_SCORE} for c in chunks],
             "raw_reply": getattr(llm, "last_reply", None),
             "latency_ms": round((time.perf_counter() - start) * 1000, 1),
-            "model": config.LLM_MODEL,
+            "model": getattr(llm, "model", None) or config.LLM_MODEL,
             "min_score": config.MIN_SCORE,
         }
 
@@ -66,6 +66,10 @@ class RecordingLLM:
 
     def __init__(self, llm):
         self.llm, self.last_reply = llm, None
+
+    @property
+    def model(self):
+        return getattr(self.llm, "model", None)
 
     def __call__(self, messages: list[dict]) -> str:
         self.last_reply = self.llm(messages)
@@ -80,6 +84,6 @@ def build_pipeline() -> RagPipeline:
     global _pipeline
     if _pipeline is None:
         from app.chat.demo import make_retriever
-        from app.chat.llm import OllamaLLM
-        _pipeline = RagPipeline(make_retriever("hybrid"), RecordingLLM(OllamaLLM()))
+        from app.chat.llm import make_llm
+        _pipeline = RagPipeline(make_retriever("hybrid"), RecordingLLM(make_llm()))
     return _pipeline

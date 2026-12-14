@@ -47,8 +47,8 @@ def main(argv=None) -> None:
     retriever = make_retriever(args.retriever)
     pipeline = None
     if not args.retrieval_only:
-        from app.chat.llm import OllamaLLM
-        pipeline = RagPipeline(retriever, OllamaLLM(timeout=600))
+        from app.chat.llm import make_llm
+        pipeline = RagPipeline(retriever, make_llm(timeout=600))
 
     print(f"{len(questions)} unique questions -> {out}")
     refused_n = 0
