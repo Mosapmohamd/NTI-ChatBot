@@ -67,3 +67,33 @@ def test_main_writes_utf8_json_file(tmp_path):
     assert data["total_lines"] == 2 and data["unique_questions"] == 2
     assert data["results"][0]["question"] == "ايه الشروط؟"
     assert "ايه الشروط" in out.read_text(encoding="utf-8")  # not \u-escaped
+
+
+def test_http_pipeline_runs_questions_through_a_running_server():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.chat.batch_run import HttpPipeline
+    from app.debug_ui import create_router
+    from tests.test_debug_ui import RecordingFake
+
+    app = FastAPI()
+    app.include_router(create_router(lambda: RecordingFake(
+        "65000 [1]", chunks=[RetrievedChunk(text="t", url="https://nti.sci.eg/a", title="A", score=0.7)])))
+    rows = run_batch(HttpPipeline(TestClient(app)), ["hi"])
+    assert rows[0]["error"] is None and rows[0]["answer"] == "ok [1]"
+    assert rows[0]["raw_reply"] == "65000 [1]" and rows[0]["chunks"][0]["score"] == 0.7
+
+
+def test_http_pipeline_reports_server_errors():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.chat.batch_run import HttpPipeline
+    from app.debug_ui import create_router
+    from tests.test_debug_ui import FakePipeline
+
+    app = FastAPI()
+    app.include_router(create_router(lambda: FakePipeline(exc=RuntimeError("ollama down"))))
+    rows = run_batch(HttpPipeline(TestClient(app)), ["hi"])
+    assert "502" in rows[0]["error"] and "ollama down" in rows[0]["error"]

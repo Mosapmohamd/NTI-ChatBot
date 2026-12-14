@@ -3,7 +3,8 @@
     cd backend
     python -m app.chat.batch_run ../evals/questions_500.txt --out ../evals/reports/batch_results.json
 
-Needs Qdrant (indexed) and Ollama running. Identical questions are run once (temperature is 0, so
+Needs Qdrant (indexed) and Ollama running. With --url it uses the running test UI instead, so the
+models are not loaded a second time (use this when the machine is short on RAM). Identical questions are run once (temperature is 0, so
 the answer would be the same) and counted in `count`; use --no-dedupe to run every line.
 """
 
@@ -12,13 +13,33 @@ import json
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 from app.chat.demo import detect_lang
+from app.contract import ChatResponse, RetrievedChunk
 
 
 def load_questions(path) -> list[str]:
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     return [ln.strip() for ln in lines if ln.strip()]
+
+
+class HttpPipeline:
+    """Talks to an already running test UI (/debug/chat) instead of loading the models again."""
+
+    def __init__(self, client):
+        self.client = client
+        self.llm = SimpleNamespace(last_reply=None)
+
+    def answer_with_trace(self, question: str, lang: str):
+        r = self.client.post("/debug/chat", json={"message": question, "lang": lang})
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+        d = r.json()
+        self.llm.last_reply = d.get("raw_reply")
+        chunks = [RetrievedChunk(text=c["text"], url=c["url"], title=c["title"], score=c["score"])
+                  for c in d["chunks"]]
+        return ChatResponse(**d["response"]), chunks
 
 
 def _run_one(pipeline, question: str) -> dict:
@@ -63,12 +84,16 @@ def main(argv=None, pipeline=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("questions", help="text file, one question per line")
     ap.add_argument("--out", default="batch_results.json")
+    ap.add_argument("--url", help="use a running test UI, e.g. http://localhost:8000 (loads no models here)")
     ap.add_argument("--no-dedupe", action="store_true")
     ap.add_argument("--limit", type=int, help="only the first N questions (after dedupe)")
     args = ap.parse_args(argv)
 
     questions = load_questions(args.questions)
-    if pipeline is None:
+    if pipeline is None and args.url:
+        import httpx
+        pipeline = HttpPipeline(httpx.Client(base_url=args.url, timeout=300))
+    elif pipeline is None:
         from app.debug_ui import build_pipeline
         pipeline = build_pipeline()
 
