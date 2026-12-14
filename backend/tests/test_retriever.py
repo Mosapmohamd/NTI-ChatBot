@@ -11,7 +11,7 @@ import pytest
 from app.contract import RetrievedChunk
 from app.retrieval.embedding import HashEmbedder
 from app.retrieval.query_processor import MetadataFilters, QueryProcessor
-from app.retrieval.retriever import BM25SparseIndex, Retriever, matches_filters
+from app.retrieval.retriever import BM25SparseIndex, RetrievalHit, Retriever, matches_filters
 from app.retrieval.vector_store import DEFAULT_CHUNKS, load_chunks, to_payload
 
 
@@ -986,3 +986,26 @@ def test_expanded_benchmark_integrity_and_evaluation_reporting(tmp_path: Path):
 
 
 
+
+
+# ---------------------------------------------------------------------------
+# Diversify by URL (broad questions should show several pages, not 2 chunks of one)
+# ---------------------------------------------------------------------------
+def _hit(i, url):
+    return RetrievalHit(chunk_id=f"c{i}", record_id=f"r{i}", text=f"text {i}", title=f"T{i}", url=url, score=0.5,
+                        retrieval_method="hybrid")
+
+
+def test_diversify_urls_prefers_one_chunk_per_page_then_fills():
+    r = _make_retriever(diversify_urls=True)
+    cands = [_hit(1, "u/a"), _hit(2, "u/a"), _hit(3, "u/b"), _hit(4, "u/c"), _hit(5, "u/a")]
+    assert [h.chunk_id for h in r._select_results(cands, top_k=3)] == ["c1", "c3", "c4"]
+    # not enough distinct pages: the skipped chunks fill the remaining slots in rank order
+    assert [h.chunk_id for h in r._select_results(cands, top_k=5)] == ["c1", "c3", "c4", "c2", "c5"]
+    assert [h.rank for h in r._select_results(cands, top_k=3)] == [1, 2, 3]
+
+
+def test_diversify_urls_off_keeps_rank_order():
+    r = _make_retriever(diversify_urls=False)
+    cands = [_hit(1, "u/a"), _hit(2, "u/a"), _hit(3, "u/b")]
+    assert [h.chunk_id for h in r._select_results(cands, top_k=3)] == ["c1", "c2", "c3"]

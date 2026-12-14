@@ -72,6 +72,8 @@ BM25_B: float = _float("BM25_B", 0.75)
 
 # Result selection and query-processing toggles.
 MAX_CHUNKS_PER_RECORD: int = _int("MAX_CHUNKS_PER_RECORD", 2)
+# Prefer one chunk per page in the final results so broad questions show several programs.
+DIVERSIFY_URLS: bool = _bool("DIVERSIFY_URLS", False)
 ENABLE_QUERY_EXPANSION: bool = _bool("ENABLE_QUERY_EXPANSION", True)
 ENABLE_QUERY_REWRITING: bool = _bool("ENABLE_QUERY_REWRITING", True)
 ENABLE_AUTO_FILTERS: bool = _bool("ENABLE_AUTO_FILTERS", True)

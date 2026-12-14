@@ -145,3 +145,10 @@ def test_no_answer_with_punctuation_is_still_a_refusal(reply):
 def test_prompt_asks_for_separate_citations_and_an_eligibility_rule(lang):
     system = build_messages("q", [chunk()], lang)[0]["content"]
     assert "[1][2]" in system and "Audience" in system
+
+def test_prompt_tells_the_model_to_answer_broad_questions_program_by_program():
+    from app.chat.generator import build_messages
+    en = build_messages("q", [], "en")[0]["content"]
+    ar = build_messages("q", [], "ar")[0]["content"]
+    assert "program by program" in en and "ask which" in en
+    assert "برنامج برنامج" in ar and "اسأل" in ar

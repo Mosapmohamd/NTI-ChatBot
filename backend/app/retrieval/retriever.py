@@ -583,6 +583,7 @@ class Retriever:
         sparse_min_score: float | None = None,
         hybrid_min_score: float | None = None,
         max_chunks_per_record: int | None = None,
+        diversify_urls: bool | None = None,
         expand_adjacent: bool | None = None,
         fail_open: bool = True,
         sparse_source: SparseSource = "auto",
@@ -619,6 +620,7 @@ class Retriever:
             if max_chunks_per_record is None
             else max_chunks_per_record
         )
+        self.diversify_urls = config.DIVERSIFY_URLS if diversify_urls is None else diversify_urls
         self.expand_adjacent = (
             config.ENABLE_ADJACENT_EXPANSION if expand_adjacent is None else expand_adjacent
         )
@@ -1108,11 +1110,27 @@ class Retriever:
         return fused
 
     def _select_results(self, candidates: list[RetrievalHit], *, top_k: int) -> list[RetrievalHit]:
-        """Deduplicate chunks/identical texts and enforce optional per-record cap."""
+        """Deduplicate chunks/identical texts and enforce optional per-record cap.
+
+        With diversify_urls, a page's second and later chunks are held back while other pages
+        can still fill the slots; they only fill leftover slots, in rank order.
+        """
         selected: list[RetrievalHit] = []
+        deferred: list[RetrievalHit] = []
         seen_chunk_ids: set[str] = set()
         seen_texts: set[str] = set()
+        seen_urls: set[str] = set()
         per_record_counts: Counter[str] = Counter()
+
+        def take(hit: RetrievalHit, norm_text: str) -> None:
+            if hit.chunk_id:
+                seen_chunk_ids.add(hit.chunk_id)
+            if norm_text:
+                seen_texts.add(norm_text)
+            if hit.record_id:
+                per_record_counts[hit.record_id] += 1
+            hit.rank = len(selected) + 1
+            selected.append(hit)
 
         for hit in candidates:
             if hit.chunk_id and hit.chunk_id in seen_chunk_ids:
@@ -1125,17 +1143,25 @@ class Retriever:
                 if per_record_counts[hit.record_id] >= self.max_chunks_per_record:
                     continue
 
-            if hit.chunk_id:
-                seen_chunk_ids.add(hit.chunk_id)
-            if norm_text:
-                seen_texts.add(norm_text)
-            if hit.record_id:
-                per_record_counts[hit.record_id] += 1
+            if self.diversify_urls and hit.url in seen_urls:
+                deferred.append(hit)
+                continue
 
-            hit.rank = len(selected) + 1
-            selected.append(hit)
+            seen_urls.add(hit.url)
+            take(hit, norm_text)
             if len(selected) >= top_k:
                 break
+
+        for hit in deferred:
+            if len(selected) >= top_k:
+                break
+            norm_text = " ".join(hit.text.split())
+            if hit.chunk_id and hit.chunk_id in seen_chunk_ids:
+                continue
+            if self.max_chunks_per_record and hit.record_id:
+                if per_record_counts[hit.record_id] >= self.max_chunks_per_record:
+                    continue
+            take(hit, norm_text)
 
         return selected
 
