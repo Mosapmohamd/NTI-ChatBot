@@ -7,8 +7,9 @@ from app.chat.rag_pipeline import RagPipeline
 from app.contract import RetrievedChunk
 
 
-def _hit(dense, text="t", url="https://www.nti.sci.eg/a.html", kind="page", rrf=0.03):
-    return NS(text=text, url=url, title="T", kind=kind, dense_score=dense, score=rrf)
+def _hit(dense, text="t", url="https://www.nti.sci.eg/a.html", kind="page", rrf=0.03, sparse_rank=None, **extra):
+    return NS(text=text, url=url, title="T", kind=kind, dense_score=dense, score=rrf,
+              sparse_rank=sparse_rank, **extra)
 
 
 class FakeRetriever:
@@ -23,11 +24,26 @@ class FakeRetriever:
 def test_score_is_the_dense_cosine_not_the_rrf_score():
     out = HybridRetrieverAdapter(FakeRetriever([_hit(0.62, rrf=0.0328)])).retrieve("q", 5)
     assert out == [RetrievedChunk(text="t", url="https://www.nti.sci.eg/a.html", title="T", score=0.62, kind="page")]
+    # no metadata on the hit -> no header, text unchanged
 
 
-def test_hit_found_only_by_bm25_gets_zero_so_it_cannot_pass_the_gate():
-    out = HybridRetrieverAdapter(FakeRetriever([_hit(None)])).retrieve("q", 5)
-    assert out[0].score == 0.0
+def test_weak_bm25_only_hit_gets_zero_so_it_cannot_pass_the_gate():
+    out = HybridRetrieverAdapter(FakeRetriever([_hit(None), _hit(None, sparse_rank=9)])).retrieve("q", 5)
+    assert [c.score for c in out] == [0.0, 0.0]
+
+
+def test_top_ranked_bm25_only_hit_passes_the_gate():
+    from app.config import MIN_SCORE
+    out = HybridRetrieverAdapter(FakeRetriever([_hit(None, sparse_rank=2)])).retrieve("q", 5)
+    assert out[0].score == MIN_SCORE
+
+
+def test_metadata_header_is_prefixed_so_the_model_sees_the_audience():
+    hit = _hit(0.5, text="Body.", initiative="Huawei ETA", track_name="Agentic AI Developer",
+               section_type="course", metadata={"audience_type": ["graduates"]})
+    text = HybridRetrieverAdapter(FakeRetriever([hit])).retrieve("q", 5)[0].text
+    assert text.startswith("[Program: Huawei ETA | Track: Agentic AI Developer | Section: course | Audience: graduates]")
+    assert text.endswith("Body.")
 
 
 def test_top_k_and_order_are_passed_through():

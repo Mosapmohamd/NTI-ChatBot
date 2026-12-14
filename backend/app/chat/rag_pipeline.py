@@ -9,7 +9,7 @@ from app.contract import ChatResponse, RetrievedChunk
 
 
 class Retriever(Protocol):
-    def retrieve(self, query: str, top_k: int = 5) -> list[RetrievedChunk]: ...
+    def retrieve(self, query: str, top_k: int = 6) -> list[RetrievedChunk]: ...
 
 
 Reranker = Callable[[str, list[RetrievedChunk]], list[RetrievedChunk]]
@@ -17,7 +17,7 @@ Reranker = Callable[[str, list[RetrievedChunk]], list[RetrievedChunk]]
 
 class RagPipeline:
     def __init__(self, retriever: Retriever, llm: LLM, reranker: Reranker | None = None,
-                 top_k: int = 5):
+                 top_k: int = 6):
         self.retriever, self.llm, self.reranker, self.top_k = retriever, llm, reranker, top_k
 
     def answer_with_trace(self, question: str, lang: str) -> tuple[ChatResponse, list[RetrievedChunk]]:

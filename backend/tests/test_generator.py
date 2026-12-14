@@ -121,3 +121,27 @@ def test_no_answer_is_reserved_for_sources_that_do_not_cover_the_topic():
         system = build_messages("q", [chunk()], lang)[0]["content"]
         assert NO_ANSWER in system
         assert ("any of the sources" in system) if lang == "en" else ("أي من المصادر" in system)
+
+
+@pytest.mark.parametrize("reply", ["Address [1, 2].", "Address [1,2].", "Address [1، 2].", "Address [1-2]."])
+def test_grouped_citation_markers_are_accepted_and_normalised(reply):
+    r = generate_answer("q", [chunk(url=URL_A, title="A"), chunk(url=URL_B, title="B")], FakeLLM(reply), "en")
+    assert not r.refused
+    assert [c.url for c in r.citations] == [URL_A, URL_B]
+    assert r.answer == "Address [1][2]."
+
+
+def test_grouped_marker_with_one_out_of_range_number_is_refused():
+    r = generate_answer("q", [chunk()], FakeLLM("claim [1, 5]."), "en")
+    assert r.refused
+
+
+@pytest.mark.parametrize("reply", [NO_ANSWER + ".", " " + NO_ANSWER + "\n", "`" + NO_ANSWER + "`"])
+def test_no_answer_with_punctuation_is_still_a_refusal(reply):
+    assert generate_answer("q", [chunk()], FakeLLM(reply), "en").refused
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_prompt_asks_for_separate_citations_and_an_eligibility_rule(lang):
+    system = build_messages("q", [chunk()], lang)[0]["content"]
+    assert "[1][2]" in system and "Audience" in system
