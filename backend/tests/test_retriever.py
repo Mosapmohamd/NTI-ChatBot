@@ -390,6 +390,22 @@ def test_empty_and_no_result_queries():
     assert no_res.hits == []
 
 
+def test_unresolved_followup_returns_before_searching():
+    retriever = _make_retriever()
+
+    def unexpected_search(*args, **kwargs):
+        raise AssertionError("retrieval should not run before an ambiguous follow-up is clarified")
+
+    retriever._embedder.embed_query = unexpected_search
+    retriever._sparse_index.search = unexpected_search
+    response = retriever.retrieve("طب والسن؟", mode="hybrid")
+
+    assert response.result_status == "needs_clarification"
+    assert response.query.needs_clarification is True
+    assert response.hits == []
+    assert response.dense_candidate_count == response.sparse_candidate_count == 0
+
+
 def test_duplicate_chunk_and_per_record_cap_and_adjacent_expansion():
     payloads = _sample_payloads()
     # Add an exact text duplicate under another chunk_id to verify dedup

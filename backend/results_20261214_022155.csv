@@ -1,0 +1,58 @@
+﻿#,question,refused,answer,citations,top_score,passed_gate,top_chunks,latency_s,error
+1,Questions,,,,0.0,False,,80.6,"HTTPStatusError: Server error '500 Internal Server Error' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500"
+2,· TXT,False,"Here's a breakdown of the information from the provided sources, answering your question:
+
+1. **MEAN Stack: Web Developer Career Accelerator** [1] is targeted at graduates and students with HTML, CSS, and basic JS knowledge. It includes content on establishing a web development career, freelancing, project management, and creating a portfolio.
+
+2. **Graphic Design** [2][7] courses focus on Adobe Illustrator, covering topics like creating documents, using tools, vector vs. pixel, and various design techniques. The NTI Summer Training/Internship program also utilizes Adobe Illustrator.
+
+3. **Information Technology** [3] is a category of programs offered by NTI, but the registration for the “Upskilling Programs” track is closed.
+
+4. **Graphic Design** [4] is a foundational course for graphic design, requiring basic computer literacy and aiming to build skills for a professional career.
+
+5. **MEAN Stack: Web Developer Career Accelerator** [5] targets graduates and students with basic computer literacy and focuses on developing skills for a digital freelancer role.
+
+6. **Graphics Design: Adobe Illustrator** [6] is a module that provides the foundations for graphic design, covering Illustrator basics and techniques.
+
+7. **Big Data Essentials** [8] requires no prerequisites and covers topics like Linux, SQL, Python, and an introduction to Big Data.",https://www.nti.sci.eg/dey/coursescr.php?catID=403 ; https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=508 ; https://www.nti.sci.eg/dey/coursesev.php?catID=204,0.468,True,MEAN Stack: Web Developer Career Accelerator (0.47) | Graphic Design (0.47) | Information Technology (0.46) | Graphic Design (0.46),117.9,
+3,كام قيمة البدل الشهري اللي بيتصرف في هاير ريدي؟,False,"بناءً على المصادر المقدمة:
+
+* **هل سيتم توفير حوافز مالية خلال فترة التدريب؟** نعم، سيتم توفير بدل شهري طوال فترة التدريب في الموقع (3 أشهر) [1].
+* **ما هي تفاصيل المنحة الدراسية لمدة 4 أشهر، مثل متطلبات الحضور والمدة وما إذا كانت عبر الإنترنت أو خارجها؟** تتبع المبادرة نظام عمل لمدة 5 أيام في الأسبوع، مع 7 ساعات عمل في اليوم. تُعقد جلسات التدريب في الصباح، ويجب حضور الحضور في مقر المؤسسة طوال فترة المبادرة. كما تقدم المؤسسة وسائل نقل مناسبة (مجانية) من أي مكان في القاهرة إلى الموقع خلال المبادرة [2].
+* **ما هي مدة وحدة التدريب؟** وحدة التدريب تستغرق 3 أشهر في مقر المؤسسة، بالإضافة إلى شهر واحد من التدريب العملي في أحد الشركات الداعمة لوحدة التدريب [7].
+* **هل يمكنني التقديم إذا استفدت سابقًا من المنح الدراسية التي قدمتها المؤسسة (منحة لمدة 6 أشهر أو منحة لمدة 3 أشهر)؟** لا، يمكنك الاستفادة من مبادرات ""HireReady"" و ""Digital Egypt Youth"" مرة واحدة فقط [5].
+* **ما هي المتطلبات الأساسية لقبول المنحة الدراسية؟** الالتزام بساعات التدريب المجدولة (7 ساعات تدريبية يوميًا)، والالتزام بنسبة الحضور الدنيا البالغة 75٪، والسلوك المناسب والأخلاق المهنية مع الجميع خلال فترة التدريب في المبادرة، والحفاظ على المواد الأكاديمية وتجنب نشرها على المنصات الإلكترونية (حقوق الملكية الفكرية)، ودقة جميع المعلومات المذكورة في الإقرار، وتقديم إقرار موقع جديد لكل دورة تدريبية يسجل فيها المتدرب. [8].
+* **من يحق له التقديم؟** خريجو الجامعات المصرية البالغ من العمر ما يصل إلى خمس سنوات من التخرج من كليات الهندسة (الاتصالات والإلكترونيات وهندسة الحاسوب) أو كليات العلوم (علوم الحاسوب والإحصاء والرياضيات) أو كليات الحاسوب والمعلومات أو كليات الحاسوب والذكاء الاصطناعي أو كليات الحاسوب وعلوم البيانات [6].",https://www.nti.sci.eg/dey/HireReady.html ; https://www.nti.sci.eg/dey/courses4m.php?catID=306,0.453,True,"Will financial incentives be provided during the training period? (0.45) | Can you provide details about the 4-month scholarship, such as attendance requirements, duration, and whether it is online or offline? (0.40) | Part 2: Career development - Duration: 126 Hours. (0.39) | About the initiative (0.39)",105.2,
+4,How many hours a week is each course in the evening upskilling scholarship?,False,"The various training modules offer multiple courses, each taught over a period of 12 hours per week [1]. The Career Development programs (level 1, 2, and 3) each have 3 modules, with each module lasting 48 hours [3][4][5]. The Mobile RF Planning Engineering course has a technical part duration of 48 hours [8].",https://www.nti.sci.eg/dey/specialized_programs.html ; https://www.nti.sci.eg/dey/coursesev.php?catID=207 ; https://www.nti.sci.eg/dey/coursesev.php?catID=206,0.617,True,What is the duration of the training unit? (0.62) | Are working individuals allowed to enroll in the scholarship program? (0.61) | Career Development (level 1) (0.57) | Career Development (level 2) (0.57),34.9,
+5,How many credit hours does the NTI postgraduate diploma add up to?,False,The NTI Postgraduate Diploma adds up to 30 credit hours. [4] This is achieved through the Professional Diploma in Engineering (30 credit hours) and the Engineering Diploma (30 credit hours). [2][4],https://www.nti.sci.eg/dip/ ; https://www.nti.sci.eg/dip/dipEng.html,0.679,True,Professional Diploma in Engineering (0.68) | Engineering Diploma (0.67) | NTI Postgraduate Diploma (0.66) | NTI Postgraduate Diploma (0.65),33.2,
+6,ما هي مصاريف كلية الهندسة جامعة القاهرة؟,True,لم أجد هذه المعلومة في المصادر الرسمية للمعهد. من فضلك تواصل معنا: https://www.nti.sci.eg/contact_us.html,,0.538,True,NTI Postgraduate Diploma (0.53) | شروط الالتحاق وإجراءات التسجيل في مبادرة وظيفة تك (0.41) | NTI ProGIG Laptop Initiative (0.37) | NTI Postgraduate Diploma (0.54),31.6,
+7,فين مكان كرياتيفا في قنا؟,False,مركز إبداع مصر الرقمية - جامعة جنوب الوادي - بوابة الطلاب رقم 7 - بجوار مدرجات كلية التربية و مبنى التعليم المفتوح - قنا [1][4],https://www.nti.sci.eg/contact_us.html ; https://www.nti.sci.eg/dey/creativa.html,0.388,True,NTI Contact and Locations (0.39) | NTI ProGIG Laptop Initiative (0.34) | Digital Egypt Youth (DEY)- Creativa Innovation Hubs (0.37) | شروط الالتحاق وإجراءات التسجيل في مبادرة وظيفة تك (0.35),33.9,
+8,طريقة عمل المكرونة البشاميل,True,لم أجد هذه المعلومة في المصادر الرسمية للمعهد. من فضلك تواصل معنا: https://www.nti.sci.eg/contact_us.html,,0.383,True,"شروط الالتحاق وإجراءات التسجيل في مبادرة وظيفة تك (0.35) | Web Development using PHP, MySQL and Laravel (Part I) (0.38) | محددات تمويل أجهزة الحاسب الآلي المحمول (0.35) | Web Development using PHP, MySQL and Laravel (Part I) (0.38)",32.1,
+9,مين كسب كاس العالم,True,لم أجد هذه المعلومة في المصادر الرسمية للمعهد. من فضلك تواصل معنا: https://www.nti.sci.eg/contact_us.html,,0.316,False,NTI-Huawei Egyptian Talents Academy (ETA) (0.32) | Governorate: Giza (Cairo University) (0.30) | Industry Partners (0.30) | NTI-Huawei Egyptian Talents Academy (ETA) (0.29),1.8,
+10,فين في قنا,True,لم أجد هذه المعلومة في المصادر الرسمية للمعهد. من فضلك تواصل معنا: https://www.nti.sci.eg/contact_us.html,,0.416,True,NTI ProGIG Laptop Initiative (0.38) | NTI Contact and Locations (0.42) | NTI ProGIG Laptop Initiative (0.33) | شروط الالتحاق وإجراءات التسجيل في مبادرة وظيفة تك (0.35),37.3,
+11,عايزه اقدم ف ال nti,False,"الأشخاص المؤهلون للتقديم هم:
+
+* الطلاب والخريجون والموظفون [2]
+* الأفراد الحاصلون على مؤهل مناسب أو في دراستهم النهائية في إحدى الجامعات المصرية [3]
+* أي شخص لم ي 졸업 للتو لأكثر من خمس سنوات [1]
+
+لا [2]",https://www.nti.sci.eg/eta/ ; https://www.nti.sci.eg/dey/specialized_programs.html ; https://www.nti.sci.eg/dey/HireReady.html,0.433,True,Who is eligible to apply for the scholarship? (0.37) | Who is eligible to apply for the offered scholarship? (0.36) | Who is eligible to apply for the offered scholarship? (0.35) | Software Engineering (0.35),33.1,
+12,where is the NTI branch in Mansoura?,False,The NTI branch in Mansoura is located in Dakahlia (Mansoura) [1][7].,https://www.nti.sci.eg/eta/courseshuloc.php?centerID=4 ; https://www.nti.sci.eg/eta/cathuloc.php,0.501,True,Governorate: Dakahlia (Mansoura) (0.50) | Digital Egypt Youth (DEY) – Creativa Innovation Hubs (0.44) | NTI – National Telecommunication Institute (0.43) | NTI – National Telecommunication Institute (0.41),33.6,
+13,فين مقر المعهد في مدينة نصر؟,True,لم أجد هذه المعلومة في المصادر الرسمية للمعهد. من فضلك تواصل معنا: https://www.nti.sci.eg/contact_us.html,,0.458,True,NTI Contact and Locations (0.46) | NTI Postgraduate Diploma (0.40) | How to Create Diploma Account (0.39) | NTI – National Telecommunication Institute (0.44),45.7,
+14,I graduated from the AI department and want to be an Agentic AI engineer,False,"You are eligible to apply for the Agentic AI Developer track within the Digital Egypt Youth (DEY) – HireReady program [1]. This program is designed for graduates of the following departments: Engineers (Communications and Electronics Department, Computer Engineering Department), Engineering of Science (Computer Science, Statistics and Mathematics), Computing and Informatics, Computing and Artificial Intelligence, and Computing and Data Science [1]. The program focuses on building intelligent autonomous agents that can reason, plan, use tools, access memory, and perform multi-step tasks, utilizing LLMs and other AI technologies [2].",https://www.nti.sci.eg/dey/courses4m.php?catID=306,0.668,True,Agentic AI Developer (0.67) | Agentic AI Developer (0.65) | AI For Business (0.58) | RTOS and Automotive (0.53),46.1,
+15,سلام يا عم,False,"بناءً على المصادر المقدمة:
+
+1. **NTI ProGIG Laptop Initiative:** [1] - لا يوجد تفاصيل محددة حول أهلية التقديم.
+2. **Networks, Security and Virtualization (DEY - Upskilling Programs):** [2][4] - هذه البرامج تستهدف الطلاب والخريجين والموظفين. تشمل المسارات التالية:
+ * CCNA v7
+ * FortiGate Security
+ * Sophos Firewall Engineer
+ * Python for Data Analysis
+ * Ethical Hacking
+ * HCIA Datacom v1
+ * HCIP Datacom Core Technology v1
+ * HCIP Datacom Advanced Routing and Switching Technology V1.0
+ * لا يوجد أهلية محددة، الوصول يتم عن طريق البريد الإلكتروني و رقم الهوية الوطنية فقط [3].
+3. **Advanced VoIP and Collaboration Networks (DEY - HireReady):** [6][7] - هذه البرامج تستهدف الخريجين. تغطي مواضيع مثل Avaya Aura Communications Manager و Avaya Aura System Manager و Avaya Aura Session Manager.
+4. **NTI International Academies:** [8] - تغطي مجموعة متنوعة من الدورات التدريبية التي تركز على العلامات التجارية مثل Cisco و Huawei و Fortinet و IBM و Splunk و Tejas و EC-Council و Koinoia و Sophos. لا يوجد تفاصيل حول أهلية التقديم.",https://www.nti.sci.eg/ProGIG/ ; https://www.nti.sci.eg/dey/coursesev.php?catID=201 ; https://www.nti.sci.eg/dey/specialized_programs.html ; https://www.nti.sci.eg/dey/courses4m.php?catID=302 ; https://www.nti.sci.eg/vendor_academies.html,0.441,True,"NTI ProGIG Laptop Initiative (0.44) | Networks, Security and Virtualization (0.41) | What should I do if I forget the password? (0.41) | Networks, Security and Virtualization (0.41)",77.7,

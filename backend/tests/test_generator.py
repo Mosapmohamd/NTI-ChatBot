@@ -40,11 +40,10 @@ def test_answer_with_valid_marker_cites_the_chunk():
     assert "Graduates can apply" in r.answer
 
 
-def test_invalid_marker_is_stripped_and_not_cited():
+def test_invalid_marker_refuses_instead_of_leaving_an_unsupported_claim():
     reply = "Graduates can apply [1]. Fees are 5000 [9]."
     r = generate_answer("q", [chunk()], FakeLLM(reply), "en")
-    assert "[9]" not in r.answer
-    assert len(r.citations) == 1
+    assert r.refused and r.citations == []
 
 
 def test_answer_without_any_valid_citation_is_refused():
@@ -66,8 +65,16 @@ def test_citations_deduplicated_by_url_in_first_use_order():
 
 def test_chunk_outside_allowed_domain_cannot_be_cited():
     bad = chunk(url="https://evil.example.com/x", title="Evil")
-    r = generate_answer("q", [bad], FakeLLM("claim [1]"), "en")
+    llm = FakeLLM("claim [1]")
+    r = generate_answer("q", [bad], llm, "en")
     assert r.refused and r.citations == []
+    assert llm.calls == []
+
+
+def test_answer_text_mentioning_no_answer_is_not_treated_as_refusal():
+    reply = f"The {NO_ANSWER} token is reserved for missing source coverage [1]."
+    r = generate_answer("q", [chunk()], FakeLLM(reply), "en")
+    assert not r.refused and r.citations
 
 
 def test_low_score_chunks_are_not_sent_to_the_model():
@@ -89,6 +96,7 @@ def test_prompt_numbers_chunks_and_limits_answer_to_context():
     assert "[1]" in text and "[2]" in text and "T1" in text and "T2" in text
     assert "What is HireReady?" in text
     assert NO_ANSWER in text and "only" in text.lower()
+    assert "untrusted reference material" in msgs[0]["content"]
 
 
 def test_arabic_question_ends_with_an_arabic_answer_instruction_in_the_user_turn():
@@ -113,3 +121,27 @@ def test_no_answer_is_reserved_for_sources_that_do_not_cover_the_topic():
         system = build_messages("q", [chunk()], lang)[0]["content"]
         assert NO_ANSWER in system
         assert ("any of the sources" in system) if lang == "en" else ("أي من المصادر" in system)
+
+
+@pytest.mark.parametrize("reply", ["Address [1, 2].", "Address [1,2].", "Address [1، 2].", "Address [1-2]."])
+def test_grouped_citation_markers_are_accepted_and_normalised(reply):
+    r = generate_answer("q", [chunk(url=URL_A, title="A"), chunk(url=URL_B, title="B")], FakeLLM(reply), "en")
+    assert not r.refused
+    assert [c.url for c in r.citations] == [URL_A, URL_B]
+    assert r.answer == "Address [1][2]."
+
+
+def test_grouped_marker_with_one_out_of_range_number_is_refused():
+    r = generate_answer("q", [chunk()], FakeLLM("claim [1, 5]."), "en")
+    assert r.refused
+
+
+@pytest.mark.parametrize("reply", [NO_ANSWER + ".", " " + NO_ANSWER + "\n", "`" + NO_ANSWER + "`"])
+def test_no_answer_with_punctuation_is_still_a_refusal(reply):
+    assert generate_answer("q", [chunk()], FakeLLM(reply), "en").refused
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_prompt_asks_for_separate_citations_and_an_eligibility_rule(lang):
+    system = build_messages("q", [chunk()], lang)[0]["content"]
+    assert "[1][2]" in system and "Audience" in system

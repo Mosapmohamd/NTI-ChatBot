@@ -516,3 +516,31 @@ uvicorn app.main:app
 ```
 
 Open http://localhost:8000/test. The routes do not exist unless `DEBUG_UI=1`.
+
+
+## Fixing false refusals ("I don't know" when the answer is in the data)
+
+The bot was refusing or mis-answering questions whose answers were in the NTI data
+(for example the Qena branch address, or whether the Agentic AI track is open to students).
+Retrieval was finding the right chunks. The problems were in how chunks were scored,
+shown to the model, and how the model's reply was validated.
+
+### Problems and fixes
+
+| File | Problem | Fix |
+|---|---|---|
+| `backend/app/chat/generator.py` (`_MARKER`) | The citation regex only matched `[1]`. The model often writes `[1, 2]`, so no citation was found and a correct answer was turned into a refusal. This is why the Qena question was refused even though the model answered it. | The regex now accepts `[1, 2]`, `[1,2]`, `[1،2]` and `[1-2]`. They are normalised to `[1][2]`, and an out-of-range number still causes a refusal. |
+| `backend/app/chat/generator.py` (`reply == NO_ANSWER`) | Exact string match. A reply like `NO_ANSWER.` skipped the refusal check and then failed on the missing citation. | The reply is stripped of spaces, dots, quotes and backticks before comparing. |
+| `backend/app/chat/generator.py` (`_SYSTEM` prompts, en and ar) | The model was not told how to cite, how to read long source lists, or how to answer eligibility questions. | Added three rules: cite as `[1][2]`, search long lists (many branches or governorates) for the exact item, and for "who can apply" questions answer from the Audience and say no if another group is eligible. |
+| `backend/app/chat/hybrid_adapter.py` (chunk text) | The model only saw `title + text`. The audience metadata (students / graduates) was never sent, so it guessed "yes" for Agentic AI, which is graduates only. | Each chunk now starts with a header such as `[Program: … \| Track: … \| Section: … \| Audience: graduates]`. |
+| `backend/app/chat/hybrid_adapter.py` (score) | A chunk found only by BM25 got score `0.0` and was dropped by the `MIN_SCORE` gate, even when it was an exact keyword match (a branch name). | A BM25-only hit ranked in the top 3 now gets `MIN_SCORE` and passes the gate. Weaker BM25-only hits are still dropped. |
+| `backend/app/chat/hybrid_adapter.py` (`build_hybrid_retriever`) | The dense search only looked at 20 candidates, so the right chunk could fall outside them. | `dense_top_k=100`, `sparse_top_k=30`. |
+| `backend/app/chat/rag_pipeline.py` | Only 5 chunks reached the model, so supporting chunks (for example the eligibility one) were often cut. | Default `top_k` raised from 5 to 8. On a slow CPU this makes the prompt longer, so lower it if responses time out. |
+| `backend/tests/test_generator.py`, `backend/tests/test_hybrid_adapter.py` | No coverage for these cases. | Added tests for grouped citations, `NO_ANSWER.`, the metadata header and the BM25-only pass. Updated the old test that expected every BM25-only hit to score 0. |
+
+### Known limitation
+
+All NTI branch addresses are in one long chunk (`NTI Contact and Locations`). The fixes above let
+the model read it correctly, but the cleaner solution is to split that page into one chunk per branch
+in the chunking step.
+
