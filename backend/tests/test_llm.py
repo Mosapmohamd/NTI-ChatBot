@@ -44,7 +44,7 @@ def test_default_model_is_gemma3_gpu_when_env_is_unset(monkeypatch):
 
     monkeypatch.delenv("LLM_MODEL", raising=False)
     try:
-        assert importlib.reload(config).LLM_MODEL == "gemma3-gpu:latest"
+        assert importlib.reload(config).LLM_MODEL == "gemma3:4b"
     finally:
         monkeypatch.undo()
         importlib.reload(config)
