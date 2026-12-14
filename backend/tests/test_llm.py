@@ -105,3 +105,18 @@ def test_make_llm_falls_back_to_ollama_when_key_missing_or_blank(monkeypatch):
         else:
             monkeypatch.setenv("GROQ_API_KEY", value)
         assert isinstance(make_llm(), OllamaLLM)
+
+
+def test_groq_empty_reply_is_an_error_not_a_silent_refusal():
+    import pytest
+    body = {"choices": [{"finish_reason": "length", "message": {"content": "", "reasoning": "thinking..."}}]}
+    with pytest.raises(RuntimeError) as e:
+        make_groq(lambda req: httpx.Response(200, json=body))([])
+    assert "empty" in str(e.value) and "length" in str(e.value)
+
+
+def test_groq_reply_that_is_only_a_think_block_is_also_an_error():
+    import pytest
+    body = {"choices": [{"finish_reason": "stop", "message": {"content": "<think>only thoughts</think>"}}]}
+    with pytest.raises(RuntimeError):
+        make_groq(lambda req: httpx.Response(200, json=body))([])

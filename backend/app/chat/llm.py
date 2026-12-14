@@ -39,7 +39,12 @@ class GroqLLM:
         r = self.client.post(f"{self.base_url}/chat/completions", headers=self._headers, json={
             "model": self.model, "messages": messages, "temperature": 0, "stream": False})
         r.raise_for_status()
-        return _THINK.sub("", r.json()["choices"][0]["message"]["content"]).strip()
+        choice = r.json()["choices"][0]
+        text = _THINK.sub("", choice["message"].get("content") or "").strip()
+        if not text:  # an empty reply would otherwise look like a normal refusal
+            raise RuntimeError(f"Groq returned an empty reply (finish_reason={choice.get('finish_reason')}, "
+                               f"model={self.model})")
+        return text
 
 
 def make_llm(timeout: float = 600.0):
