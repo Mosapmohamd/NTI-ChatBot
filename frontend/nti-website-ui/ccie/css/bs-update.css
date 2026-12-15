@@ -1,0 +1,49 @@
+*, *:focus {
+	box-shadow: none !important;
+	outline-style: none !important;
+}
+
+#sec-nav .navbar>.container{
+	flex-direction: row-reverse;
+}
+
+#sec-nav li.nav-item {
+	margin-left: 20px;
+	border-bottom: thin solid #ccc;
+	padding: 10px 0;
+}
+
+.accordion-button:not(.collapsed){
+	background-color: #00345b !important;
+	color: #fff !important;
+}
+
+.accordion-button:not(.collapsed)::after {
+	color: #fff !important;
+
+}
+
+@media(min-width: 576px) {
+}
+	
+@media(min-width: 768px) {
+	
+}
+
+@media(min-width: 992px) {
+	.navbar>.container{
+		flex-direction: row !important;
+	}
+#sec-nav li.nav-item {
+	margin-left: 0 !important;
+	border-bottom-style: none;
+	padding: 0 !important;
+}
+	
+}
+    
+@media(min-width: 1200px) {
+}
+
+@media(min-width: 1400px) {
+}
