@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | NTI chatbot demo</title>
+<link rel="stylesheet" href="/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/all.min.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/dey/css/dey.css">
+<link rel="stylesheet" href="/demo-refinements.css">
+<link rel="stylesheet" href="/demo-forms.css">
+<script defer src="/demo-forms.js"></script>
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 64x64" href="/favicon.ico?v=satellite-large"></head>
+<body>
+<div include-html="/fixedMenu.html" id="fixedMenuBlock"></div>
+<div include-html="/navbar.html" id="header_file" class="sticky-top"></div>
+<div class="BannerImg EME-Banner"><span>Capacity Building</span></div>
+<div include-html="/dey/includes/activeUsers.php" id="ActiveUserBlock"></div>
+<main class="container emeTracks" data-kind="Sign in">
+<h1>User Sign In</h1>
+<div class="container signinform my-5 demo-sign-in">
+<form data-demo-form>
+<img src="/dey/images/Male.png" class="intensive" alt="">
+<div class="form-floating mb-3">
+<input id="demo-email" class="form-control" value="applicant@example.test" placeholder="Email" readonly>
+<label for="demo-email">Email Address or Mobile Number</label>
+</div>
+<div class="form-floating">
+<input id="demo-id" class="form-control" value="DEMO ID" placeholder="ID" readonly>
+<label for="demo-id">National ID</label>
+</div>
+<p id="track" hidden></p>
+<div class="text-end py-4"><button class="btn btn-primary" type="submit">Sign In</button></div>
+</form>
+<p id="result" role="status" hidden></p>
+<div class="text-center pt-3"><span>Need an account? <a href="/dey/help.html">Create new account (profile)</a></span></div>
+</div>
+</main>
+<div include-html="/footer.html" id="footer_file"></div>
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="/js/index.js"></script>
+<script src="/js/jquery-3.6.0.min.js"></script>
+<script src="/js/include-html.min.js"></script>
+<script src="/demo-chatbot.js" defer></script>
+<script defer src="/demo-accessibility.js?v=6"></script></body>
+</html>

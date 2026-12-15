@@ -1,0 +1,526 @@
+(() => {
+(() => {
+  if (document.getElementById("nti-chat-preview")) return;
+  const style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "/ask-nti-chat-hd.css?v=5";
+  if (!document.querySelector('link[href^="/ask-nti-chat-hd.css"]')) document.head.append(style);
+  document.body.insertAdjacentHTML("beforeend", "<aside class=\"nti-chat-preview\" id=\"nti-chat-preview\" aria-label=\"Ask NTI\" hidden>\n<header><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span><strong>Ask NTI</strong><button type=\"button\" id=\"nti-chat-reset\" aria-label=\"محادثة جديدة\" title=\"محادثة جديدة\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf2ea;</span></button><button type=\"button\" id=\"nti-chat-close\" aria-label=\"تصغير Ask NTI\" title=\"تصغير\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf068;</span></button></header>\n<div class=\"chat-body\"><p>أقدر أساعدك إزاي؟</p>\n<div class=\"chat-suggestions\"><button type=\"button\" data-nti-control=\"browse\" data-nti-choice=\"browse\">إيه البرامج والمسارات التدريبية المتاحة؟</button><button type=\"button\">إيه الفرق بين HireReady - Upskilling - Creativa؟</button><button type=\"button\">إيه شروط التقديم في برامج HireReady؟</button><button type=\"button\">مقرات المعهد</button></div>\n<div id=\"nti-chat-history\" aria-label=\"Conversation\"></div><p hidden role=\"status\" id=\"nti-chat-status\" dir=\"auto\"></p><ul id=\"nti-chat-sources\" hidden></ul></div>\n<form id=\"nti-chat-form\" data-demo-form><input aria-label=\"اكتب سؤالك\" placeholder=\"اكتب سؤالك هنا\" dir=\"auto\" required maxlength=\"500\"><button type=\"button\" id=\"nti-chat-mic\" aria-label=\"استخدم الميكروفون\" title=\"استخدم الميكروفون\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf130;</span></button><button type=\"submit\" hidden aria-label=\"إرسال\" title=\"إرسال\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf062;</span></button><button type=\"button\" id=\"nti-chat-stop\" aria-label=\"إيقاف الرد\" title=\"إيقاف الرد\" hidden><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf0c8;</span></button></form>\n</aside>\n<button type=\"button\" class=\"nti-chat-reopen\" id=\"nti-chat-reopen\" aria-controls=\"nti-chat-preview\" aria-expanded=\"false\"><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span>Ask NTI</button>");
+})();
+
+  const byId = id => document.getElementById('nti-chat-' + id);
+  const panel = document.getElementById('nti-chat-preview');
+  const launcher = byId('reopen');
+  const form = byId('form');
+  const input = form.querySelector('input');
+  const send = form.querySelector('[type=submit]');
+  const stop = byId('stop');
+  const mic = byId('mic');
+  const history = byId('history');
+  const status = byId('status');
+  const scrollArea = panel.querySelector('.chat-body');
+  function syncSend() { send.hidden = Boolean(active) || !input.value.trim(); }
+  input.addEventListener('input', syncSend);
+  const storageKey = 'ask-nti-session-v2';
+  const previousStorageKey = 'ask-nti-session-v1';
+  let turns = [];
+  let selection = '';
+  let conversationState = null;
+  let active;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (saved) {
+      turns = Array.isArray(saved.turns) ? saved.turns : [];
+      conversationState = saved.conversationState ?? null;
+      selection = typeof saved.selection === 'string' ? saved.selection : '';
+    } else {
+      const previous = JSON.parse(sessionStorage.getItem(previousStorageKey));
+      // Keep old messages, but discard controls and context that may have been copied to the wrong reply.
+      if (Array.isArray(previous?.turns)) {
+        turns = previous.turns.map(({question, answer, sources}) => ({question, answer, sources}));
+      }
+    }
+  } catch {}
+  byId('sources').remove();
+
+  function save() {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({turns: turns.slice(-25), selection, conversationState}));
+    } catch {}
+  }
+
+  let closingTimer;
+  function toggle(open) {
+    clearTimeout(closingTimer);
+    panel.classList.toggle('nti-chat-closing', !open);
+    launcher.hidden = open;
+    launcher.setAttribute('aria-expanded', String(open));
+    panel.inert = !open;
+    if (open) {
+      panel.hidden = false;
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+      const focusTarget = matchMedia('(pointer: coarse)').matches ? byId('close') : input;
+      focusTarget.focus({preventScroll: true});
+    } else {
+      launcher.focus({preventScroll: true});
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) panel.hidden = true;
+      else closingTimer = setTimeout(() => { panel.hidden = true; }, 170);
+    }
+  }
+
+  launcher.onclick = () => toggle(true);
+  byId('close').onclick = () => toggle(false);
+  panel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); toggle(false); } });
+
+  if (new URLSearchParams(location.search).get('ask') === 'open') toggle(true);
+
+  function format(container, text, sources = [], verifiedContacts = []) {
+    const used = new Set();
+    const emails = new Set((Array.isArray(verifiedContacts) ? verifiedContacts : [])
+      .filter(x=>typeof x==='string' && /^[a-z0-9._%+\-]+@nti\.sci\.eg$/i.test(x)).map(x=>x.toLowerCase()));
+    function appendText(node, text) {
+      const tokens=/[a-z0-9._%+\\-]+@nti\\.sci\\.eg\\b|[A-Za-z][A-Za-z0-9+#._-]*/gi;
+      let start=0;
+      for(const match of text.matchAll(tokens)){
+        const value=match[0];
+        if(value.includes('@')&&!emails.has(value.toLowerCase()))continue;
+        node.append(document.createTextNode(text.slice(start,match.index)));
+        if(value.includes('@')){
+          const link=document.createElement('a');
+          link.href='mailto:'+value; link.textContent=value; link.dir='ltr';
+          node.append(link);
+        }else{
+          const isolated=document.createElement('bdi');
+          isolated.dir='ltr'; isolated.className='nti-chat-ltr';
+          isolated.textContent=value;
+          node.append(isolated);
+        }
+        start=match.index+value.length;
+      }
+      node.append(document.createTextNode(text.slice(start)));
+    }
+    function appendBidiText(node,text){
+      appendText(node,String(text??''));
+    }
+    const titles = new Map();
+    for (const source of sources) {
+      const url = sourceUrl(source?.url);
+      const title = source?.inline_title;
+      if (typeof title !== "string" || !title || !url || !/^#track-[1-9]\d*$/.test(url.hash)) continue;
+      const key = title.toLowerCase();
+      titles.set(key, titles.has(key) && titles.get(key)?.href !== url.href ? null : url);
+    }
+    const escape = s => s.replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
+    const names = [...titles].filter(([,url])=>url).map(([title])=>title).sort((a,b)=>b.length-a.length);
+    const inline = names.length ? new RegExp("(?<![\\p{L}\\p{N}])(?:" + names.map(escape).join("|") + ")(?![\\p{L}\\p{N}])","giu") : null;
+    container.replaceChildren();
+    let list;
+    for (const line of text.split('\n').map(line => line.trim()).filter(Boolean)) {
+      const item = /^(?:([-*•])|(\d+)\.)\s+(.+)/.exec(line);
+      const tag = item ? (item[2] ? 'OL' : 'UL') : 'P';
+      if (item && list?.tagName !== tag) {
+        list = document.createElement(tag);
+        list.dir = /[\u0590-\u08ff]/u.test(item[3]) ? 'rtl' : 'ltr';
+        if (item[2]) list.start = Number(item[2]);
+        container.append(list);
+      }
+      const node = document.createElement(item ? 'li' : 'p');
+      node.dir = 'auto';
+      const rendered = (item ? item[3] : line.replace(/^#{1,6}\s+/, '')).replace(/\*\*([^*]+)\*\*/g, '$1');
+      function appendPlain(value) {
+        let offset = 0;
+        if (inline) for (const hit of value.matchAll(inline)) {
+          const url = titles.get(hit[0].toLowerCase());
+          if (!url) continue;
+          appendText(node, value.slice(offset,hit.index));
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.className = 'nti-chat-inline-track';
+          appendText(link,hit[0]);
+          node.append(link);
+          used.add(sourceKey(url));
+          offset = hit.index + hit[0].length;
+        }
+        appendText(node, value.slice(offset));
+      }
+      const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+      let offset = 0;
+      for (const hit of rendered.matchAll(markdownLink)) {
+        appendPlain(rendered.slice(offset,hit.index));
+        const url = sourceUrl(hit[2]);
+        if (url) {
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.className = 'nti-chat-inline-link';
+          appendText(link,hit[1]);
+          node.append(link);
+          used.add(sourceKey(url));
+        } else appendText(node,hit[1]);
+        offset = hit.index + hit[0].length;
+      }
+      appendPlain(rendered.slice(offset));
+      if (item) list.append(node);
+      else {
+        list = null;
+        container.append(node);
+      }
+    }
+    return used;
+  }
+
+
+  function sourceUrl(value) {
+    if (typeof value !== 'string' || !value) return null;
+    try {
+      const url = new URL(value, location.origin);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
+      return (
+        url.origin === location.origin ||
+        url.hostname === 'nti.sci.eg' ||
+        url.hostname.endsWith('.nti.sci.eg')
+      ) ? url : null;
+    } catch { return null; }
+  }
+
+  function sourceKey(url) {
+    if (!url) return '';
+    const path=url.pathname.replace(/\/index\.html?$/i,'/').replace(/\/+$/,'')||'/';
+    return path+url.search+url.hash;
+  }
+
+  function appendBidiText(node,text) {
+    const value=String(text??'');
+    const pattern=/[A-Za-z][A-Za-z0-9+#._-]*/g;
+    let start=0;
+    for(const match of value.matchAll(pattern)){
+      node.append(document.createTextNode(value.slice(start,match.index)));
+      const isolated=document.createElement('bdi');
+      isolated.dir='ltr'; isolated.className='nti-chat-ltr'; isolated.textContent=match[0];
+      node.append(isolated);
+      start=match.index+match[0].length;
+    }
+    node.append(document.createTextNode(value.slice(start)));
+  }
+
+  function renderTrackList(container, data) {
+    if (typeof data?.intro !== 'string' || typeof data?.note !== 'string' ||
+        !Array.isArray(data.groups) || !data.groups.length) return false;
+    const children = [];
+    function paragraph(line) {
+      const p = document.createElement('p');
+      p.dir = 'auto';
+      appendBidiText(p,line);
+      children.push(p);
+    }
+    paragraph(data.intro);
+    for (const group of data.groups) {
+      if (typeof group?.name !== 'string' || !Array.isArray(group.tracks) || !group.tracks.length) return false;
+      const heading = document.createElement('p');
+      heading.className = 'nti-chat-track-group-title';
+      heading.dir = 'auto';
+      heading.textContent = group.name;
+      const list = document.createElement('ul');
+      list.className = 'nti-chat-track-list';
+      list.setAttribute('aria-label', group.name);
+      for (const track of group.tracks) {
+        const url = sourceUrl(track?.url);
+        if (typeof track?.title !== 'string' || (track.url && (!url || !/^#track-[1-9]\d*$/.test(url.hash)))) return false;
+        const item = document.createElement('li');
+        item.dir = 'auto';
+        if (url) {
+          const link = document.createElement('a');
+          link.href = url.href;
+          appendBidiText(link,track.title);
+          item.append(link);
+        } else appendBidiText(item,track.title);
+        list.append(item);
+      }
+      children.push(heading, list);
+    }
+    paragraph(data.note);
+    container.replaceChildren(...children);
+    return true;
+  }
+
+  function render() {
+    history.replaceChildren();
+    for (const [index, turn] of turns.entries()) {
+      const question = document.createElement('p');
+      question.className = 'nti-chat-user-message';
+      question.dir = 'auto';
+      question.textContent = turn.question;
+      const reply = document.createElement('div');
+      reply.className = 'nti-chat-reply';
+      reply.dir = 'auto';
+      const inlineTrackLinks = renderTrackList(reply, turn.trackList);
+      const usedLinks = inlineTrackLinks ? new Set() : format(reply, turn.answer || '', turn.sources, turn.contacts);
+      if (active && index === turns.length - 1 && !turn.answer) {
+        reply.classList.add('nti-chat-typing');
+        reply.setAttribute('aria-label', 'NTI Assistant is typing');
+        for (let dot = 0; dot < 3; dot++) {
+          const indicator = document.createElement('span');
+          indicator.setAttribute('aria-hidden', 'true');
+          reply.append(indicator);
+        }
+      }
+      const inlineUrls=inlineTrackLinks?new Set(turn.trackList.groups.flatMap(g=>g.tracks.map(t=>{const url=sourceUrl(t.url);return url?sourceKey(url):null;})).filter(Boolean)):usedLinks;
+      if (turn.sources?.length) {
+        const links = document.createElement('ul');
+        links.className = 'nti-chat-source-links';
+        links.setAttribute('aria-label', 'Sources');
+        for (const source of turn.sources) {
+          const link = document.createElement('a');
+          const url = sourceUrl(source?.url);
+          if (!url || inlineUrls.has(sourceKey(url))) continue;
+          link.href = url.href;
+          link.textContent = source.title;
+          const item = document.createElement('li');
+          item.append(link);
+          links.append(item);
+        }
+        if (links.childElementCount) reply.append(links);
+      }
+      if (Array.isArray(turn.cards) && turn.cards.length) {
+        const cards = document.createElement('div');
+        cards.className = 'nti-chat-program-cards';
+        for (const card of turn.cards) {
+          if (!card || typeof card !== 'object') continue;
+          const article = document.createElement('article');
+          article.className = 'nti-chat-program-card';
+          const heading = document.createElement('strong');
+          heading.textContent = card.name_ar || card.name_en || 'تفاصيل البرنامج';
+          article.append(heading);
+          if (card.name_en && card.name_ar) {
+            const englishName = document.createElement('p');
+            englishName.className = 'nti-chat-program-en';
+            englishName.textContent = card.name_en;
+            article.append(englishName);
+          }
+          if (Array.isArray(card.conditions) && card.conditions.length) {
+            const conditions = document.createElement('ul');
+            for (const condition of card.conditions) {
+              const item = document.createElement('li');
+              item.textContent = String(condition);
+              conditions.append(item);
+            }
+            article.append(conditions);
+          }
+          const applyUrl = sourceUrl(card.apply_url);
+          if (applyUrl) {
+            const link = document.createElement('a');
+            link.href = applyUrl.href;
+            link.textContent = 'رابط التقديم';
+            article.append(link);
+          }
+          cards.append(article);
+        }
+        if (cards.childElementCount) reply.append(cards);
+      }
+      const visibleChoices = (turn.choices ?? []).filter(choice => turn.browseTracks === true || choice?.kind === 'clarification' || choice?.id?.startsWith('account-'));
+      if (index === turns.length - 1 && visibleChoices.length) {
+        const options = document.createElement('div');
+        options.className = 'nti-chat-choices';
+        for (const choice of visibleChoices) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = choice.title;
+          button.disabled = Boolean(active);
+          button.onclick = () => ask(choice.question ?? '', choice.title, choice.id, turn.browseTracks === true || choice.control === 'browse', choice.control || '');
+          options.append(button);
+        }
+        reply.append(options);
+      }
+      history.append(question, reply);
+    }
+  }
+
+  function scrollToTurn() {
+    scrollArea.scrollTop = scrollArea.scrollHeight;
+  }
+
+  async function readStream(response, turn) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let replySelection = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      buffer += done ? decoder.decode() + '\n' : decoder.decode(value, {stream: true});
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        const event = JSON.parse(payload);
+        if (event.error) throw new Error('Stream failed');
+        if (event.sources) turn.sources = event.sources;
+        if (typeof event.selection === 'string') replySelection = event.selection;
+        if (Array.isArray(event.choices) && event.choices.every(item => typeof item?.title === 'string' && typeof item?.id === 'string')) turn.choices = event.choices;
+        const delta = event.response ?? event.choices?.[0]?.delta?.content;
+        if (typeof delta === 'string') turn.answer += delta;
+      }
+      const nearBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight < 48;
+      render();
+      if (nearBottom) scrollToTurn();
+      if (done) break;
+    }
+    if (!turn.answer.trim()) throw new Error('Empty stream');
+    return replySelection;
+  }
+
+  const cfg = window.NTI_CHAT_CONFIG || {};
+  const apiBase = String(cfg.API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+  const apiEndpoint = String(cfg.CHAT_ENDPOINT || "/chat");
+  const requestTimeout = Number(cfg.REQUEST_TIMEOUT_MS) || 60000;
+  const sessionKey = "nti-fastapi-session-id";
+  let sessionId = sessionStorage.getItem(sessionKey);
+  if (!sessionId) {
+    sessionId = window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+    sessionStorage.setItem(sessionKey, sessionId);
+  }
+
+  async function ask(question, label = question, choice, browseTracks = false, control = '') {
+    if (active || !label) return;
+    const request = new AbortController();
+    active = request;
+    const turn = {question: label, answer: '', controlInput:Boolean(control || choice)};
+    turns.push(turn);
+    if (turns.length > 25) turns.shift();
+    send.disabled = true;
+    syncSend();
+    stop.hidden = false;
+    status.hidden = false;
+    status.classList.add('nti-chat-processing');
+    status.textContent = 'Waiting for reply…';
+    render();
+    scrollToTurn();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      request.abort();
+    }, requestTimeout);
+    try {
+      if (!apiBase) throw new Error('لم يتم ضبط عنوان FastAPI في إعدادات الشات.');
+      const endpoint = apiEndpoint.startsWith('/') ? apiEndpoint : '/' + apiEndpoint;
+      const response = await fetch(apiBase + endpoint, {
+        method: 'POST',
+        signal: request.signal,
+        headers: {'Content-Type':'application/json','Accept':'application/json'},
+        body: JSON.stringify({
+          session_id: sessionId,
+          message: question,
+          lang: /[\u0600-\u06ff]/u.test(question) ? 'ar' : 'en'
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail = result.detail ?? result.message ?? result.error;
+        throw new Error(typeof detail === 'string' ? detail : ('HTTP ' + response.status));
+      }
+      // The team backend's current test endpoint wraps ChatResponse in { response: ... }.
+      // Keep compatibility with the future/public endpoint that returns ChatResponse directly.
+      const chatResult = result.response && typeof result.response === 'object'
+        ? result.response
+        : result;
+      if (typeof chatResult.answer !== 'string') {
+        throw new Error('استجابة FastAPI لا تحتوي على answer داخل ChatResponse.');
+      }
+      turn.answer = chatResult.answer;
+      turn.sources = Array.isArray(chatResult.citations) ? chatResult.citations : [];
+      turn.cards = Array.isArray(chatResult.cards) ? chatResult.cards : [];
+      turn.refused = Boolean(chatResult.refused);
+      turn.profileMissing = Array.isArray(chatResult.profile_missing) ? chatResult.profile_missing : [];
+    } catch (error) {
+      turn.answer = timedOut
+        ? 'انتهت مهلة الاتصال. حاول مرة أخرى.'
+        : request.signal.aborted
+          ? 'تم إيقاف الرد.'
+          : ('تعذر الاتصال بخدمة المحادثة: ' + (error?.message || 'خطأ غير معروف') + '. تأكد أن FastAPI يعمل وأن CORS يسمح بعنوان الموقع.');
+      turn.sources = [];
+      turn.cards = [];
+    } finally {
+      clearTimeout(timeoutId);
+      if (active === request) {
+        active = undefined;
+        send.disabled = false;
+        syncSend();
+        stop.hidden = true;
+        status.hidden = true;
+        save();
+        render();
+        scrollToTurn();
+      }
+    }
+  }
+
+  stop.onclick = () => active?.abort();
+  byId('reset').onclick = () => {
+    active?.abort();
+    active = undefined;
+    turns = [];
+    sessionId = window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+    sessionStorage.setItem(sessionKey, sessionId);
+    selection = '';
+    conversationState = null;
+    send.disabled = false;
+    stop.hidden = true;
+    status.hidden = true;
+    input.value = '';
+    syncSend();
+    save();
+    render();
+    input.focus();
+  };
+
+  panel.querySelectorAll('.chat-suggestions button').forEach(button => {
+    const control=button.dataset?.ntiControl??''; const id=button.dataset?.ntiChoice??'';
+    button.onclick=()=>ask(button.textContent,button.textContent,id,control==='browse',control);
+  });
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (active || !input.value.trim()) return;
+    const question = input.value.trim();
+    input.value = '';
+    ask(question);
+  };
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    let listening = false;
+    recognition.lang = /^ar\b/.test(navigator.language) ? 'ar-EG' : 'en-US';
+    recognition.onstart = () => {
+      listening = true;
+      mic.setAttribute('aria-pressed', 'true');
+      mic.setAttribute('aria-label', 'Stop listening');
+    };
+    recognition.onend = () => {
+      listening = false;
+      mic.setAttribute('aria-pressed', 'false');
+      mic.setAttribute('aria-label', 'Use microphone');
+    };
+    recognition.onresult = event => {
+      input.value = event.results[0][0].transcript.slice(0, 500);
+      syncSend();
+      input.focus();
+    };
+    recognition.onerror = () => {
+      if (active) return;
+      status.hidden = false;
+      status.classList.remove('nti-chat-processing');
+      status.textContent = 'Microphone unavailable. You can type your question.';
+    };
+    mic.onclick = () => {
+      try { if (listening) recognition.stop(); else recognition.start(); } catch {}
+    };
+  } else {
+    mic.disabled = true;
+    mic.title = 'Voice input is unavailable in this browser';
+    mic.setAttribute('aria-label', mic.title);
+  }
+  syncSend();
+  save();
+  render();
+})();
+

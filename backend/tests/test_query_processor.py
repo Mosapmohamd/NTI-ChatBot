@@ -234,3 +234,219 @@ def test_empty_query_handling():
     assert res.is_empty is True
     assert res.language == "unknown"
     assert res.retrieval_queries == []
+
+
+def test_it_followup_detection_excludes_standalone_questions_and_it_acronym():
+    qp = QueryProcessor()
+
+    # Complete questions containing lowercase "it" or uppercase "IT" must NOT abort retrieval
+    for query in (
+        "Does the American University in Cairo offer a cybersecurity master's degree, and what does it cost?",
+        "Where is NTI located and how can I reach it?",
+        "What is IT at NTI?",
+        "Does NTI offer courses in IT?",
+    ):
+        res = qp.process(query)
+        assert res.needs_clarification is False, query
+        assert "unresolved_followup_without_context" not in res.warnings
+
+    # Genuine short deictic "it"/"its" follow-ups without context still trigger clarification
+    for short_fu in ("Is it free?", "How long is it?", "What are its requirements?"):
+        res = qp.process(short_fu)
+        assert res.needs_clarification is True, short_fu
+        assert "unresolved_followup_without_context" in res.warnings
+
+
+def test_audience_comparison_and_initiative_filtration():
+    qp = QueryProcessor()
+
+    # Either/or audience comparison on a generic program must NOT restrict hard audience
+    r_dey = qp.process("is digital egypt youth for graduates or students?")
+    assert r_dey.filters.audience is None
+    assert r_dey.filters.soft_preferences.get("audience_comparison") is True
+    assert set(r_dey.filters.soft_preferences.get("mentioned_audience", [])) == {
+        "graduates",
+        "students",
+    }
+
+    # Audience comparison on a specific initiative MUST keep initiative_id while leaving audience=None
+    for q_hr in (
+        "is HireReady for students or graduates?",
+        "Compare HireReady for students vs graduates",
+        "هل HireReady للطلاب ولا للخريجين؟",
+    ):
+        r_hr = qp.process(q_hr)
+        assert r_hr.filters.initiative_id == "dey-hireready", q_hr
+        assert r_hr.filters.audience is None, q_hr
+        assert r_hr.filters.soft_preferences.get("audience_comparison") is True, q_hr
+        assert set(r_hr.filters.soft_preferences.get("mentioned_audience", [])) == {
+            "students",
+            "graduates",
+        }
+
+    # Single-initiative eligibility yes/no check must not hard-filter out HireReady's graduate chunks
+    r_hr_stud = qp.process("is HireReady for students?")
+    assert r_hr_stud.filters.initiative_id == "dey-hireready"
+    assert r_hr_stud.filters.audience is None
+    assert "students" in r_hr_stud.filters.soft_preferences.get("mentioned_audience", [])
+
+    # Explicit program search phrasing keeps hard audience filtration
+    r_prog = qp.process("programs for fresh graduates")
+    assert r_prog.filters.audience == "graduates"
+
+
+def test_location_expansion_punctuation_and_creativa_branch_filter():
+    qp = QueryProcessor()
+
+    # Trailing punctuation must not break multi-word Arabic campus expansions
+    r_sv = qp.process("فين فرع القرية الذكية؟")
+    assert "Smart" in r_sv.expanded_terms and "Village" in r_sv.expanded_terms
+
+    r_nc = qp.process("فين فرع العاصمة الإدارية؟")
+    assert "New" in r_nc.expanded_terms and "Capital" in r_nc.expanded_terms
+
+    # Cairo location queries expand to verified Cairo-area campuses for sparse retrieval
+    r_cairo = qp.process("where are the NTI in cairo ")
+    for term in ("location", "address", "Nasr", "City", "New", "Capital", "Smart", "Village"):
+        assert term in r_cairo.expanded_terms
+
+    # Creativa physical branch/location lookups must NOT exclude nti-contact via dey-creativa filter
+    for q_loc in ("Where are NTI Creativa branches?", "فين فروع كرياتيفا؟"):
+        r_loc = qp.process(q_loc)
+        assert r_loc.filters.initiative_id is None, q_loc
+        assert "dey-creativa" in r_loc.filters.soft_preferences.get("mentioned_initiatives", [])
+        assert "Creativa" in r_loc.sparse_query
+
+    # Non-location Creativa attendance query still keeps initiative_id="dey-creativa"
+    r_att = qp.process("الدراسة في Creativa في المقر ولا أونلاين؟")
+    assert r_att.filters.initiative_id == "dey-creativa"
+
+
+def test_all_corpus_locations_canonicalization_and_expansion():
+    qp = QueryProcessor()
+
+    cases = [
+        ("فين فرع المعهد في اسكندرية؟", ["Alexandria"], ("Alexandria",)),
+        ("فين فرع كرياتيفا في بني سويف؟", ["Beni Suef"], ("Bani", "sweif")),
+        ("فين فرع المنوفية أو شبين الكوم؟", ["Monufia"], ("Menoufia",)),
+        ("فين فرع دمياط أو رأس البر؟", ["Damietta"], ("Damietta", "Ras", "El-Bar")),
+        ("فين فرع العريش في شمال سيناء؟", ["North Sinai"], ("North", "Sinai", "Arish")),
+        ("فين فرع البحيرة دمنهور؟", ["Beheira", "Damanhour"], ("Beheira", "Damanhour")),
+        ("فين فرع الاسماعيلية؟", ["Ismailia"], ("Ismailia",)),
+        ("فين فرع أسيوط أو سوهاج أو قنا؟", ["Asyut", "Sohag", "Qena"], ("Asyut", "Sohag", "Qena")),
+        ("فين فرع الوادي الجديد؟", ["New Valley"], ("New", "Valley")),
+    ]
+    for query, expected_locs, expected_terms in cases:
+        res = qp.process(query)
+        locs = res.filters.soft_preferences.get("locations", [])
+        for loc in expected_locs:
+            assert loc in locs, (query, locs)
+        for term in expected_terms:
+            assert term in res.sparse_query, (query, res.sparse_query)
+
+    # "جامعة القاهرة" (Cairo University) maps to Giza without falsely adding Cairo
+    r_cu = qp.process("فين فرع جامعة القاهرة؟")
+    assert r_cu.filters.soft_preferences.get("locations") == ["Giza"]
+
+
+def test_split_summer_training_query_q105_vs_ambiguous_ccna_q123():
+    qp = QueryProcessor()
+
+    r_q105 = qp.process("تدريب Network Infrastructure الصيفي مدته كام ساعة؟")
+    assert r_q105.filters.initiative_id == "nti-summer-training"
+    assert r_q105.needs_clarification is False
+
+    r_q123 = qp.process("كورس CCNA مدته قد إيه؟")
+    assert r_q123.needs_clarification is True
+
+
+def test_cross_lingual_msa_general_nti_expansions():
+    qp = QueryProcessor()
+
+    r_isdt = qp.process("ما الخدمات التي يقدمها مركز نظم المعلومات والتحول الرقمي بالمعهد القومي للاتصالات؟")
+    for t in ("Information", "Systems", "Digital", "Transformation", "ISDT"):
+        assert t in r_isdt.sparse_query
+
+    r_pub = qp.process("أين يمكن الاطلاع على الأبحاث والمنشورات العلمية الصادرة عن المعهد القومي للاتصالات؟")
+    for t in ("research", "publications", "journals"):
+        assert t in r_pub.sparse_query
+
+    r_dept = qp.process("كم عدد الأقسام العلمية في المعهد القومي للاتصالات وما دور قسم تخطيط الشبكات؟")
+    for t in ("scientific", "departments", "Network", "Planning"):
+        assert t in r_dept.sparse_query
+
+
+def test_phase23_intent_classification_and_decomposition():
+    qp = QueryProcessor()
+
+    # Specific factual queries (including narrow queries containing "all" or "tracks")
+    for spec_q in (
+        "What is the address of the Nasr City branch?",
+        "What is the registration deadline for HireReady?",
+        "What is the deadline for all HireReady tracks?",
+        "Are all HireReady tracks free?",
+    ):
+        res = qp.process(spec_q)
+        assert res.intent == "specific_fact", (spec_q, res.intent)
+        assert len(res.subqueries) == 1
+
+    # Broad organizational discovery
+    for broad_q in (
+        "What programs does NTI offer?",
+        "nti programs",
+        "nti tracks",
+        "إيه البرامج والمسارات التدريبية المتاحة؟",
+        "مقرات المعهد",
+        "مقرات المعهد في القاهرة؟",
+    ):
+        res = qp.process(broad_q)
+        assert res.intent == "broad_discovery", (broad_q, res.intent)
+        assert len(res.subqueries) >= 2
+
+    # Exhaustive / complete-list queries
+    for list_q in (
+        "What are all the eligibility requirements for HireReady?",
+        "إيه شروط التقديم في برامج HireReady؟",
+        "List all NTI locations",
+    ):
+        res = qp.process(list_q)
+        assert res.intent == "complete_list", (list_q, res.intent)
+        assert len(res.subqueries) >= 2
+
+    # Comparison queries
+    cmp_res = qp.process("What is the difference between HireReady and Evening Upskilling?")
+    assert cmp_res.intent == "comparison"
+    assert len(cmp_res.subqueries) >= 2
+
+    # Follow-up vs ambiguous clarification
+    amb = qp.process("What about its requirements?")
+    assert amb.intent == "ambiguous_clarification"
+    fu = qp.process(
+        "What about its requirements?",
+        conversation_context=[{"role": "user", "content": "Tell me about HireReady"}],
+    )
+    assert fu.intent == "followup"
+
+
+def test_phase23_intent_boundary_regressions():
+    qp = QueryProcessor()
+
+    # Arabic word "للموظفين" contains substring "فين" — must NOT trigger location lookup
+    emp_q = qp.process("هل مسموح للموظفين يقدموا في Career Launch؟")
+    assert emp_q.intent == "specific_fact"
+    assert not emp_q.filters.soft_preferences.get("location_lookup_cue")
+
+    # Colloquial "فين تفاصيل تراك ..." asks for track syllabus/details, not physical branches
+    track_find = qp.process("فين تفاصيل تراك Agentic AI Developer؟")
+    assert track_find.intent == "specific_fact"
+    assert track_find.decomposition_reason != "multi_location_decomposition"
+
+    # Multi-adjective "all available training categories" must classify as complete_list
+    cats_q = qp.process("What are all available training categories?")
+    assert cats_q.intent == "complete_list"
+
+    # Mentioning a prior initiative in an eligibility question is specific_fact, not comparison
+    prior_q = qp.process("أنا استفدت قبل كده من HireReady، أقدر أقدم في Career Launch؟")
+    assert prior_q.intent == "specific_fact"
+
+

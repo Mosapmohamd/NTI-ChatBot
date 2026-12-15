@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTI - National Telecommunication Institute</title>
+    <link rel="stylesheet" href="/css/animate.min.css">
+    <link rel="stylesheet" href="/css/all.min.css">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/dip/css/dey.css">
+    <link rel="stylesheet" href="/dip/css/dip.css">
+    <link href="/dip/css/popover.css" rel="stylesheet" type="text/css">
+    <script src="/js/index.js"></script>
+  <link rel="stylesheet" href="/demo-refinements.css">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 64x64" href="/favicon.ico?v=satellite-large"></head>
+  <body>
+      <input type="hidden" id="menuItem" value="2">
+      <div id="popover-filter">
+          <div id="popover-main">
+              <div id="popover-cont">
+                  <h2>Loading...</h2>
+              </div>
+              <div id="popover-menu">
+                  <a href="javascript:;" id="CloseBtn">Close</a>
+              </div>
+          </div>
+      </div>
+      
+      <!-- start fixedMenu -->
+      <div include-html="/fixedMenu.html" id="fixedMenuBlock"></div>
+      <!-- end fixedMenu -->
+      
+      <!-- start nav -->
+      <div include-html="/navbar.html" id="header_file" class="sticky-top"></div>
+      <!-- end nav -->
+      
+      <!-- Stat slider -->
+      <div class="BannerImg dip-Banner">
+          <span></span>
+      </div>
+      <!-- end slider -->
+      
+      <!-- Start Active Users -->
+      <div include-html="/dip/includes/activeUsers.php" id="ActiveUserBlock"></div>
+      <!--  End Active Users -->
+      
+      <div class="container mt-4">
+          <h1>Engineering Diploma</h1>
+      </div>
+      
+      <!-- start summer Menu -->
+      <div include-html="/dip/dipEngMenu.html" id="summerMenu"></div>
+ 
+      <div class="container summerMods mt-5 pb-5">
+          <h3>Program Courses</h3>
+          <div class="ms-lg-5">
+              <div class="courseLinks">
+                  <a href="javascript:;" data-target="1">
+                      <div><img src="/dey/images/linkchain3.png" alt="">Advanced Wireless Telecommunications Networks</div>
+                  </a>
+                  <a href="javascript:;" data-target="2">
+                      <div><img src="/dey/images/linkchain3.png" alt="">Networking and Infrastructure Technology</div>
+                  </a>
+                  <a href="javascript:;" data-target="3">
+                      <div><img src="/dey/images/linkchain3.png" alt="">Cybersecurity</div>
+                  </a>
+                  <a href="javascript:;" data-target="4">
+                      <div><img src="/dey/images/linkchain3.png" alt="">Embedded Systems</div>
+                  </a>
+              </div>
+          </div>
+      </div>
+      
+      <div include-html="/footer.html" id="footer_file"></div>
+      <script src="/js/bootstrap.bundle.min.js"></script>
+      <script src="/js/index.js"></script>
+      <script src="/js/jquery-3.6.0.min.js"></script>
+      <script src="/js/include-html.min.js"></script>
+      <script src="/dip/js/popup.js"></script>
+      <script src="/dip/js/activeMenu.js"></script>
+
+
+    <script src="/demo-chatbot.js" defer></script><script defer src="/demo-accessibility.js?v=6"></script></body>
+</html>

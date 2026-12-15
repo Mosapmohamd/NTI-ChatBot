@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NTI - National Telecommunication Institute</title>
+    <link rel="stylesheet" href="/css/all.min.css" />
+    <link rel="stylesheet" href="/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+        <link rel="stylesheet" href="/pcbfab/css/pcb.css">
+        <link rel="stylesheet" href="/pcbfab/css/reg.css">
+		<script src="/pcbfab/js/jquery.min.js"></script>
+  <link rel="stylesheet" href="/demo-refinements.css">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 64x64" href="/favicon.ico?v=satellite-large"></head>
+  <body>
+    <!-- start fixedMenu -->
+    <div include-html="/fixedMenu.html" id="fixedMenuBlock"></div>
+    <!-- end fixedMenu -->
+
+    <!-- start nav -->
+    <div
+      include-html="/navbar.html"
+      id="header_file"
+      class="sticky-top"
+    ></div>
+    <!-- end nav -->
+
+    <!-- Stat slider -->
+        <div class="BannerImg pcb-Banner">
+            <span>
+                PCB Design and Fabrication Lab
+            </span>
+        </div>
+    <!-- end slider -->
+
+    <!-- Start Active Users -->
+            <div include-html="/pcbfab/includes/activeUsers.php" id="ActiveUserBlock"></div>
+    <!--  End Active Users -->
+
+    <!-- Start diploma -->
+
+    <div class="container diploma_content eme">
+      <div class="row">
+        <div class="col-12">
+          <h1 class="my-5">
+            About PCB Design and Fabrication Lab
+          </h1>
+
+          <div class="row pb-5">
+            <div class="col-12 col-md-8 pt-xl-3">
+              <p>
+                NTI has a highly equipped PCB design and fabrication Lab, which typically involves designing, and manufacturing a printed circuit board (PCB). PCB Lab acts as a service provider and offers a range of options for designing, prototyping, and manufacturing PCBs for its customers either university students, researchers, entrepreneurs, or SMEs.
+
+
+              </p>
+              <p>
+                NTI offers PCB design services for high-quality single/double side 2-layer PCBs and also provides antenna fabrication and measurement service (S-Parameter up to 20 GHz).
+
+
+              </p>
+            </div>
+            <div class="col-md-4">
+              <img
+                src="/pcbfab/images/pcb.jpg"
+                alt=""
+                class="mw-100"
+              />
+            </div>
+              
+              
+              
+              <div class="mt-5">
+                  <h1>Services</h1>
+              </div>
+              <div class="col-md-6">
+                <ul>
+                      <li>High quality PCB manufacturing.</li>
+                      <li>High speed multi layer PCB Fab.</li>
+                      <li>Printed antenna Fab ( Different substrates).</li>
+                      <li>Complete assembly and soldering.</li>
+                  </ul>
+
+              </div>
+              <div class="col-md-6">
+                   <ul>
+                      <li>S-parameter measurements.</li>
+                      <li>Drill, panel and cutout drawings.</li>
+                      <li>Fast delivery.</li>
+                      <li>Affordable prices!</li>
+                  </ul>
+              </div>
+              <div>
+                 
+                <p class="px-5 pt-4">After placing your order successfully, you will be contacted within 24 Hours on working days by one of our engineers (via E-mail or on your registered Mobile number) to discuss the details of your order.</p>
+              </div>
+              <div class="mt-5"><h1>PCB Calculator</h1></div>
+              <div class="col-lg-8 ps-xl-5">
+                  <form name="reg1" method="POST" id="reg1" autocomplete="off" class="mb-4">
+                      <div class="row">
+                         
+                          <div class="col-lg-6">
+                              <label for="sect" class="form-label">Sector *</label>
+                    <select name="sect" class="form-select" id="sect">
+                        <option value="-1" selected="selected">----- Select -----</option>
+                        <option value="private-sector">Private Sector</option>
+                        <option value="student">Student</option>
+                    </select>                              
+                              <div class="val" id="dsector"></div>
+                          </div>
+                          
+                          <div class="col-lg-3">
+                              <label for="width" class="form-label">Width (cm) *</label>
+                              <input class="form-control" name="width" type="number" id="width" min="1" >
+                              <div class="val" id="dwidth"></div>
+                          </div>
+                    
+                    
+            <div class="col-lg-3">
+                <label for="length" class="form-label">Length (cm) *</label>
+                <input name="length" type="number" min="1" class="form-control" id="length">
+                <div class="val" id="dlength"></div>      
+			</div>
+                          
+                          
+                          
+
+            <div class="col-lg-6">
+                <label for="quantity" class="form-label">Quantity *</label>
+                <input name="quantity" type="number" min="1" class="form-control" id="quantity">
+                <div class="val" id="dquantity"></div>      
+			</div>
+                
+            <div class="col-lg-6">
+                <label for="layers" class="form-label">Layers *</label>
+                <select name="layers" class="form-select" id="layers">
+                        <option value="-1" selected="selected">----- Select -----</option>
+                        <option value="single-layer">Single Layer</option>
+                        <option value="double-layer">double Layer</option>
+                </select>  
+                <div class="val" id="dlayers"></div>      
+			</div>
+                
+            <div>
+                <label for="total" class="form-label">Total</label>
+                <input name="total" type="text" class="form-control text-center" id="total" value=" ---- " readonly="">
+                <div class="val" id="dtotal"></div>      
+			</div>
+                
+                
+       
+                    </div>        
+                      
+
+                    
+    </form>
+              </div>
+              
+              
+              
+              
+
+            <div class="col-10 col-lg-3 offset-1 d-flex align-content-center flex-wrap  pe-xl-5">
+              <!-- start Button trigger modal -->
+                 <a class="btn btn-primary w-100 py-2 mb-2" id="reset"><i class="far fa-times-circle"></i> &nbsp;&nbsp;Reset Calculator</a>   
+              <a href="/demo-forms/pcbfab-PCBCreateAccount.html" class="btn btn-primary w-100 py-2 mb-2"><i class="fa-solid fa-user-plus"></i> &nbsp;&nbsp;Create Account</a>
+                <a class="btn btn-primary w-100 py-2" href="/pcbfab/signin.php"><i class="fa-solid fa-user-lock"></i>&nbsp;&nbsp;Sign In</a>          
+
+            </div>
+
+
+            <!-- start footer -->
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- end diploma -->
+
+    <!-- start footer -->
+    <div include-html="/footer.html" id="footer_file"></div>
+    <!-- end footer -->
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/index.js"></script>
+    <script src="/js/jquery-3.6.0.min.js"></script>
+    <script src="/js/include-html.min.js"></script>
+      <script src="/pcbfab/js/script.js"></script>
+      <script>
+        document.getElementById("reset").addEventListener("click", function(){
+             document.getElementById("reg1").reset();
+        });
+      </script>
+  <script src="/demo-chatbot.js" defer></script><script defer src="/demo-accessibility.js?v=6"></script></body>
+</html>

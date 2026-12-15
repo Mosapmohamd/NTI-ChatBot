@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NTI Assistant · Pipeline &amp; Architecture</title>
+<style>
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#172b3b;background:#f4f7fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb}main{max-width:1440px;margin:auto;padding:30px 24px 64px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:27px;letter-spacing:-.5px;margin:0 0 7px;font-weight:760}.sub{color:#687c8e;margin:0;font-size:14px;line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap}a.button{display:inline-flex;align-items:center;text-decoration:none;border:1px solid #d5e0eb;border-radius:9px;padding:10px 14px;background:#fff;color:#24445f;font-size:13px;font-weight:650}
+a.primary{background:#0d6efd;border-color:#0d6efd;color:#fff}
+.note{display:flex;align-items:center;gap:9px;background:#eef5fc;border:1px solid #dbe8f5;border-radius:11px;padding:12px 14px;color:#385a78;font-size:12px;margin:18px 0 20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 15px}.tab{border:1px solid #d5e0eb;border-radius:9px;padding:10px 15px;background:#fff;color:#36536b;font-weight:650;cursor:pointer}.tab.active{background:#0d6efd;color:#fff;border-color:#0d6efd}
+.panel{background:#fff;border:1px solid #e1e8f0;border-radius:15px;box-shadow:0 2px 8px #1c35500a;padding:18px}
+.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{padding:15px;border:1px solid #e1e8f0;background:#fff;border-radius:13px}.stat small{display:block;color:#728496;font-size:11px;margin-bottom:8px}.stat strong{font-size:14px}
+.section-title{font-size:16px;margin:0 0 5px}.section-desc{font-size:12px;color:#728496;margin:0 0 16px;line-height:1.6}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stage{position:relative;text-align:left;border:1px solid #dfe8f0;border-radius:12px;padding:13px;background:#fff;color:#20394f;cursor:pointer;min-height:112px;transition:border-color .15s,box-shadow .15s}
+.stage:hover,.stage.selected{border-color:#0d6efd;box-shadow:0 0 0 3px #0d6efd14}.stage .num{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:7px;background:#edf4fc;color:#0d5ca8;font-size:11px;font-weight:750;margin-bottom:9px}
+.stage b{display:block;font-size:13px;margin-bottom:5px}.stage small{display:block;font-size:11px;line-height:1.5;color:#718396}
+.connector{display:none}
+.detail{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}.detail-card{border:1px solid #e1e8f0;border-radius:12px;padding:15px;background:#fbfcfe}.detail-card h3{font-size:13px;margin:0 0 10px}.detail-card p,.detail-card li{font-size:12px;color:#526a7e;line-height:1.7}.detail-card ul{padding-left:19px;margin:0}
+.routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.route{border:1px solid #dfe8f0;border-radius:12px;padding:15px;background:#fff;min-height:130px}.route .tag{font-size:10px;font-weight:700;color:#0d5ca8;letter-spacing:.3px}.route h3{font-size:14px;margin:8px 0 6px}.route p{font-size:11px;line-height:1.6;color:#718396;margin:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}.node{border:1px solid #dbe5ee;border-radius:9px;background:#f8fafc;padding:10px 12px;font-size:12px;font-weight:650;color:#31516d}.arrow{color:#9aabba}
+.layers{display:grid;grid-template-columns:1fr;gap:8px}.layer{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:13px 15px;border:1px solid #e1e8f0;border-radius:10px;background:#fff}.layer b{font-size:12px;color:#244965}.layer span{font-size:12px;color:#607589;line-height:1.6}
+.hidden{display:none!important}.muted{color:#758697}.foot{font-size:11px;color:#8191a0;margin-top:15px}
+@media(max-width:1000px){.pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}.routes{grid-template-columns:repeat(2,minmax(0,1fr))}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main{padding:20px 13px 45px}h1{font-size:22px}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{grid-template-columns:1fr}.routes{grid-template-columns:1fr}.layer{grid-template-columns:1fr;gap:5px}.stage{min-height:105px;padding:11px}}
+</style></head>
+<body><main>
+<header><div><h1>NTI Assistant <span style="color:#0d6efd">/ Pipeline &amp; Architecture</span></h1><p class="sub">A system-level view of request orchestration, evidence retrieval, response validation, and observability.</p></div><nav class="actions"><a class="button" href="/">Ask NTI</a><a class="button primary" href="/tracing.html">Open Observability</a></nav></header>
+<div class="note"><strong>Architecture view</strong><span>This page documents the configured pipeline. It is not a live request trace; runtime timings, model calls, and retrieval counts are shown only in Observability.</span></div>
+<div class="overview"><div class="stat"><small>Pipeline version</small><strong>reliability-performance-v3</strong></div><div class="stat"><small>Execution environment</small><strong>Cloudflare Worker</strong></div><div class="stat"><small>Evidence policy</small><strong>Official NTI sources</strong></div><div class="stat"><small>Operational telemetry</small><strong>Observability dashboard</strong></div></div>
+<nav class="tabs"><button class="tab active" data-view="pipeline">Request pipeline</button><button class="tab" data-view="architecture">System architecture</button></nav>
+<section id="pipeline-view">
+<div class="panel"><h2 class="section-title">Request lifecycle</h2><p class="section-desc">Select any stage to inspect its responsibility, inputs, and outputs. Stages are ordered as configured; individual requests may skip stages when a deterministic route applies.</p>
+<div class="pipeline" id="pipeline"></div>
+<div class="detail"><article class="detail-card"><h3 id="detail-title">1 · Input &amp; validation</h3><p id="detail-purpose">Receives a user turn and validates the request envelope.</p></article><article class="detail-card"><h3>Inputs and outputs</h3><ul id="detail-io"></ul></article></div></div>
+<div class="panel" style="margin-top:14px"><h2 class="section-title">Semantic routing branches</h2><p class="section-desc">The resolved intent selects a domain-specific retrieval or workflow path. The branches converge on evidence validation.</p>
+<div class="routes">
+<div class="route"><span class="tag">CATALOG</span><h3>Programs &amp; tracks</h3><p>Program directory, track discovery, scoped catalog search, and audience/funding filters.</p></div>
+<div class="route"><span class="tag">KNOWLEDGE RAG</span><h3>NTI knowledge</h3><p>Hybrid retrieval over indexed official pages, ranking, source-aware evidence selection.</p></div>
+<div class="route"><span class="tag">DIRECTORY</span><h3>Locations &amp; services</h3><p>Structured location directory and official service/facility evidence retrieval.</p></div>
+<div class="route"><span class="tag">WORKFLOWS</span><h3>Applications &amp; eligibility</h3><p>Published eligibility facts, application steps, account links, and registration caveats.</p></div>
+</div>
+</div></section>
+<section id="architecture-view" class="hidden">
+<div class="panel"><h2 class="section-title">Logical system architecture</h2><p class="section-desc">Separation of presentation, orchestration, domain data, evidence controls, and operational telemetry.</p>
+<div class="layers">
+<div class="layer"><b>1 · Experience layer</b><span>NTI website chatbot widget · conversation state · source links · interactive choices · accessibility and voice controls.</span></div>
+<div class="layer"><b>2 · API &amp; runtime layer</b><span>Cloudflare Pages Functions / Worker · request validation · CORS boundary · session parsing · response assembly.</span></div>
+<div class="layer"><b>3 · Understanding &amp; routing</b><span>Input normalization · conversation continuity · intent/scope resolution · deterministic fast paths · semantic planner for ambiguous or compound requests.</span></div>
+<div class="layer"><b>4 · Domain services</b><span>Program/track catalog · structured location directory · application and eligibility rules · official service directory · institutional facts.</span></div>
+<div class="layer"><b>5 · Retrieval &amp; evidence</b><span>Hybrid retrieval · scoped filtering · reranking/evidence selection · source URL validation · evidence packing and claim checks.</span></div>
+<div class="layer"><b>6 · Generation &amp; response</b><span>Grounded generation · citation/source mapping · insufficient-evidence handling · response composition and safe fallbacks.</span></div>
+<div class="layer"><b>7 · Observability</b><span>Request traces · stage timings · retrieval diagnostics · model-call counters · failure dispositions · protected admin endpoints.</span></div>
+</div>
+<div class="flow" aria-label="High-level request flow"><span class="node">Widget</span><span class="arrow">→</span><span class="node">Cloudflare API</span><span class="arrow">→</span><span class="node">Intent Router</span><span class="arrow">→</span><span class="node">Domain / RAG</span><span class="arrow">→</span><span class="node">Evidence Gate</span><span class="arrow">→</span><span class="node">Grounded Response</span><span class="arrow">→</span><span class="node">Trace Store</span></div>
+</div></section>
+<p class="foot">Design note: deterministic directory operations bypass the language-model planner when the intent and scope are unambiguous. Retrieval-backed answers must retain official evidence; missing evidence must not be replaced with invented facts.</p>
+</main>
+<script>
+const stages=[
+{title:"Input & validation",short:"Request body, method, origin, size",purpose:"Accepts the chat turn, validates the HTTP method and request origin, parses the JSON envelope, and enforces the question-size limit.",inputs:["POST /api/ask","question or message","serialized conversation state"],outputs:["Validated input","Request ID","Request timing metadata"]},
+{title:"Normalization & context",short:"Language, greeting, history boundary",purpose:"Normalizes the current turn, identifies the response language, parses bounded conversation state, and decides whether the previous topic remains relevant.",inputs:["Validated question","Previous turns and selections"],outputs:["Normalized question","Language","Resolved conversation context"]},
+{title:"Intent & scope resolution",short:"Catalog, service, location, eligibility",purpose:"Resolves the user’s intent and entity scope. Clear greetings, directory operations, and explicit selections use deterministic paths; ambiguous and compound requests can use semantic planning.",inputs:["Normalized question","Context and known entities"],outputs:["Intent flags","Program/track scope","Candidate execution plan"]},
+{title:"Domain routing",short:"Choose one or more domain tools",purpose:"Selects the appropriate domain operation: catalog, knowledge retrieval, locations, official services, applications, or eligibility. Unrelated domains should not be blended into one answer.",inputs:["Resolved intent","Scope and workflow state"],outputs:["Tool actions","Scoped targets","Follow-up state"]},
+{title:"Retrieval & ranking",short:"Official corpus, catalog, structured facts",purpose:"Fetches evidence from the selected source. Retrieval results are filtered and ranked against the request; structured directories are used for facts they own.",inputs:["Tool query","Entity scope","Official corpus/index"],outputs:["Candidate passages","Structured facts","Source URLs"]},
+{title:"Evidence validation",short:"Source, claim, scope, freshness",purpose:"Checks that proposed claims are supported by the selected evidence, remain in the correct entity scope, and do not invent details or current availability.",inputs:["Evidence cards","Draft claims","User question"],outputs:["Accepted claims","Rejected claims","Insufficient-evidence decision"]},
+{title:"Grounded generation",short:"Concise answer and source attribution",purpose:"Produces a concise response from accepted evidence, preserves the requested language, and returns a safe insufficient-evidence response when evidence is missing.",inputs:["Question","Validated evidence"],outputs:["Answer","Citations/source links","Disposition"]},
+{title:"Response & observability",short:"UI payload, trace, feedback",purpose:"Assembles the chat response, interactive choices, sources, and bounded trace metadata for operational diagnosis.",inputs:["Answer and disposition","State transition","Stage metadata"],outputs:["Chat response","Request trace","Metrics and diagnostics"]}
+];
+const $=id=>document.getElementById(id);
+function renderStages(){const root=$("pipeline");stages.forEach((s,i)=>{const b=document.createElement("button");b.className="stage"+(i===0?" selected":"");b.type="button";b.innerHTML='<span class="num">'+String(i+1).padStart(2,"0")+'</span><b>'+s.title+'</b><small>'+s.short+'</small>';b.addEventListener("click",()=>{root.querySelectorAll(".stage").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("detail-title").textContent=(i+1)+" · "+s.title;$("detail-purpose").textContent=s.purpose;$("detail-io").replaceChildren(...[...s.inputs.map(x=>"Input · "+x),...s.outputs.map(x=>"Output · "+x)].map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));});root.appendChild(b);});root.querySelector(".stage").click();}
+document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===button));$("pipeline-view").classList.toggle("hidden",button.dataset.view!=="pipeline");$("architecture-view").classList.toggle("hidden",button.dataset.view!=="architecture");}));
+renderStages();
+</script>  <script defer src="/demo-accessibility.js?v=8"></script>
+</body></html>

@@ -1,0 +1,35 @@
+:root {
+  --nti-ink: #172f47;
+  --nti-blue: #0d6efd;
+  --nti-blue-dark: #123e65;
+  --nti-teal: #097483;
+  --nti-line: #d7e3eb;
+  --nti-pale: #f2f8fc;
+  --nti-focus: #087da3;
+}
+
+.navbar {
+  border-top-color: #1b75bb;
+  box-shadow: 0 2px 8px #123e651a;
+}
+
+.navbar a { color: var(--nti-ink); }
+.navbar .dropdown-menu { background-color: #1b75bb !important; }
+.navbar .dropdown-menu li a { color: #fff; }
+.navbar .dropdown-menu li a:hover,
+.navbar .dropdown-menu li a:focus-visible { background-color: #f8f9fa; color: #212529; }
+
+:where(.navbar) :where(a, button):focus-visible {
+  outline: 3px solid var(--nti-focus);
+  outline-offset: 2px;
+}
+.navbar .dropdown-menu a:focus-visible { outline-color: #a3e8f5; outline-offset: -3px; }
+
+.btn-primary {
+  --bs-btn-bg: #0d6efd;
+  --bs-btn-border-color: #0d6efd;
+  --bs-btn-hover-bg: #0b5ed7;
+  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-active-bg: #0a58ca;
+  --bs-btn-active-border-color: #0a53be;
+}

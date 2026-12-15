@@ -12,6 +12,8 @@ Each chunk is prefixed with a one-line header (program, track, section, audience
 model sees the metadata, e.g. that a track is for graduates only.
 """
 
+from typing import Any
+
 from app.config import MIN_SCORE
 from app.contract import RetrievedChunk
 
@@ -35,36 +37,98 @@ def _header(hit) -> str:
     audience = meta.get("audience_type") if isinstance(meta, dict) else None
     if isinstance(audience, (list, tuple, set)):
         audience = ", ".join(str(a) for a in audience)
-    parts = [("Program", getattr(hit, "initiative", None)), ("Track", getattr(hit, "track_name", None)),
-             ("Section", getattr(hit, "section_type", None)), ("Audience", audience)]
+    scraped = getattr(hit, "scraped_at", None)
+    scraped_date = str(scraped).split("T", 1)[0] if scraped else None
+    parts = [
+        ("Program", getattr(hit, "initiative", None)),
+        ("Track", getattr(hit, "track_name", None)),
+        ("Section", getattr(hit, "section_type", None)),
+        ("Audience", audience),
+        ("Code", getattr(hit, "track_code", None)),
+        ("Status", getattr(hit, "registration_status", None)),
+        ("Apply", getattr(hit, "apply_url", None)),
+        ("Updated", scraped_date),
+    ]
     body = " | ".join(f"{k}: {v}" for k, v in parts if v)
     return f"[{body}]" if body else ""
+
+
+def _hit_context(hit) -> dict[str, Any]:
+    return {
+        "chunk_id": getattr(hit, "chunk_id", None),
+        "record_id": getattr(hit, "record_id", None),
+        "initiative": getattr(hit, "initiative", None),
+        "initiative_id": getattr(hit, "initiative_id", None),
+        "track_name": getattr(hit, "track_name", None),
+        "track_code": getattr(hit, "track_code", None),
+        "section_type": getattr(hit, "section_type", None),
+        "registration_status": getattr(hit, "registration_status", None),
+        "apply_url": getattr(hit, "apply_url", None),
+        "scraped_at": getattr(hit, "scraped_at", None),
+        "retrieval_method": getattr(hit, "retrieval_method", None),
+        "dense_score": getattr(hit, "dense_score", None),
+        "sparse_score": getattr(hit, "sparse_score", None),
+        "sparse_rank": getattr(hit, "sparse_rank", None),
+        "fusion_score": getattr(hit, "fusion_score", None),
+        "metadata": dict(getattr(hit, "metadata", None) or {}),
+    }
+
+
+def _to_retrieved_chunk(hit) -> RetrievedChunk:
+    adjacent = [
+        f"[Adjacent {snippet.relation} chunk]\n{snippet.text}"
+        for snippet in (getattr(hit, "adjacent_chunks", None) or ())
+        if snippet.text.strip()
+    ]
+    header = _header(hit)
+    text = "\n\n".join(p for p in (header, hit.text, *adjacent) if p)
+    return RetrievedChunk(
+        text=text,
+        url=hit.url,
+        title=hit.title,
+        kind=hit.kind,
+        score=_score(hit),
+    )
 
 
 class HybridRetrieverAdapter:
     def __init__(self, retriever):
         self.retriever = retriever
+        self.last_response = None
+
+    def retrieve_with_context(self, query: str, top_k: int = 5) -> tuple[list[RetrievedChunk], dict[str, Any]]:
+        import inspect
+        try:
+            sig = inspect.signature(self.retriever.retrieve)
+            supports_adaptive = "adaptive_k" in sig.parameters
+        except (TypeError, ValueError):
+            supports_adaptive = False
+        if supports_adaptive:
+            resp = self.retriever.retrieve(query, top_k=top_k, adaptive_k=(top_k >= 5))
+        else:
+            resp = self.retriever.retrieve(query, top_k=top_k)
+        self.last_response = resp
+        hits = list(getattr(resp, "hits", None) or [])
+        chunks = [_to_retrieved_chunk(hit) for hit in hits]
+        q_obj = getattr(resp, "query", None)
+        context = {
+            "result_status": getattr(resp, "result_status", "ok"),
+            "mode": getattr(resp, "mode", "hybrid"),
+            "intent": getattr(q_obj, "intent", "specific_fact"),
+            "degraded": bool(getattr(resp, "degraded", False)),
+            "errors": list(getattr(resp, "errors", None) or []),
+            "max_dense_score": getattr(resp, "max_dense_score", None),
+            "below_dense_threshold": bool(getattr(resp, "below_dense_threshold", False)),
+            "query_locations": list(
+                (getattr(getattr(q_obj, "filters", None), "soft_preferences", None) or {}).get("locations") or []
+            ),
+            "coverage_diagnostics": dict(getattr(resp, "coverage_diagnostics", None) or {}),
+            "hit_details": [_hit_context(hit) for hit in hits],
+        }
+        return chunks, context
 
     def retrieve(self, query: str, top_k: int = 5) -> list[RetrievedChunk]:
-        resp = self.retriever.retrieve(query, top_k=top_k)
-        chunks = []
-        for hit in resp.hits:
-            adjacent = [
-                f"[Adjacent {snippet.relation} chunk]\n{snippet.text}"
-                for snippet in (getattr(hit, "adjacent_chunks", None) or ())
-                if snippet.text.strip()
-            ]
-            header = _header(hit)
-            text = "\n\n".join(p for p in (header, hit.text, *adjacent) if p)
-            chunks.append(
-                RetrievedChunk(
-                    text=text,
-                    url=hit.url,
-                    title=hit.title,
-                    kind=hit.kind,
-                    score=_score(hit),
-                )
-            )
+        chunks, _ = self.retrieve_with_context(query, top_k=top_k)
         return chunks
 
 

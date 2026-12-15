@@ -299,6 +299,7 @@ def run_evaluation(
     rrf_k: int = 60,
     auto_filters: bool = True,
     dense_min_score: float = 0.0,
+    max_chunks_per_record: int = 0,
     live_qdrant: bool = False,
     vector_store: Any | None = None,
     embedder: Embedder | None = None,
@@ -322,7 +323,7 @@ def run_evaluation(
         sparse_top_k=sparse_top_k,
         rrf_k=rrf_k,
         dense_min_score=dense_min_score,
-        max_chunks_per_record=0,  # Evaluate raw ranking without artificial per-record cap
+        max_chunks_per_record=max_chunks_per_record,
         live_qdrant=live_qdrant,
         cache_queries=True,
         vector_store=vector_store,
@@ -479,6 +480,7 @@ def run_evaluation(
             "rrf_k": rrf_k,
             "auto_filters": auto_filters,
             "dense_min_score": dense_min_score,
+            "max_chunks_per_record": max_chunks_per_record,
             "bm25_k1": config.BM25_K1,
             "bm25_b": config.BM25_B,
         },
@@ -639,6 +641,12 @@ def main() -> None:
     parser.add_argument("--sparse-top-k", type=int, default=20)
     parser.add_argument("--rrf-k", type=int, default=60)
     parser.add_argument("--dense-min-score", type=float, default=0.0)
+    parser.add_argument(
+        "--max-chunks-per-record",
+        type=int,
+        default=0,
+        help="Per-record result cap during evaluation (default: 0 = uncapped; runtime uses config.MAX_CHUNKS_PER_RECORD).",
+    )
     parser.add_argument("--no-auto-filters", action="store_true")
     parser.add_argument(
         "--live-qdrant",
@@ -669,6 +677,7 @@ def main() -> None:
             sparse_top_k=args.sparse_top_k,
             rrf_k=args.rrf_k,
             dense_min_score=args.dense_min_score,
+            max_chunks_per_record=args.max_chunks_per_record,
             auto_filters=not args.no_auto_filters,
             live_qdrant=args.live_qdrant,
         )

@@ -1,0 +1,92 @@
+.subtitle {
+        font-size: 1.8rem !important;
+    border-bottom: thin dashed #0ea2bd;
+    padding-bottom: 16px;
+    margin-right: 40px;
+
+}
+.summerMods h2 {
+    color: #fff;
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    background-color: #0ea2bd;
+    padding: 10px 20px;
+    border-radius: 10px;
+}
+.summerMods h3 {
+    color: #0ea2bd;
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+}
+.summerMods li {
+    margin-bottom: 10px;
+}
+
+i {
+   /* margin-right: 10px; */
+}
+
+.logo {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20px;
+}
+.logo img{
+	max-width: 40%;
+}
+
+.justify {
+	text-align: justify;
+}
+
+@media(min-width: 576px) {
+    
+ }
+ @media(min-width: 768px) {
+	 .logo {
+		 justify-content: flex-end;
+	 }
+	.logo img{
+		max-width: 25%;
+	}
+	.logo img:last-of-type{
+		margin-left: 40px;
+	}
+     
+ }
+ @media(min-width: 992px) {
+     .summerTabs {
+         max-width: 800px;
+        margin-left: auto;
+     }
+     
+     .card_about {
+         height: 330px !important;
+     }
+	 .logo {
+		 display: flex;
+		 flex-wrap: wrap;
+		 align-items: center;
+}
+.logo img{
+	max-width: 100%;
+}
+}
+
+ @media(min-width: 1200px) {
+     .card_about {
+          height: 250px !important;
+     }
+	 
+
+
+
+ }
+
+ @media(min-width: 1400px) {
+          .card_about {
+          height: 300px !important;
+     }
+
+ }

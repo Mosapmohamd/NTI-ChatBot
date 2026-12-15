@@ -1,0 +1,159 @@
+
+#popover-filter {
+	position: fixed;
+	background-color: rgba(0,0,0,0.8);
+	width: 100%;
+	left:0;
+	top: 0;
+	height: 100vh;
+	z-index: 100000;
+	justify-content: center;
+	align-items: center;
+	display: none;
+    font-size: 14px;
+}
+
+#popover-main {
+	box-sizing: border-box;
+	width: 96%;
+	height: 85vh;
+	background-color: #FFF;
+	margin-bottom: 6px;
+	padding: 20px;
+	-webkit-box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);
+	-moz-box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);
+	-o-box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);
+	box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);
+	position: relative;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	border-radius: 12px;
+	background-image: url("../../images/bg-body.png")
+	}
+
+#popover-menu {
+	width: 100%;
+	min-height: 50px;
+	display: flex;
+	justify-content: flex-end;
+	align-items: flex-end;
+}
+
+#popover-menu a {
+	border:thin dashed #C92B68;
+	border-radius: 25px;
+	padding: 5px 20px;
+	color: #C92B68;
+	font-size: 14px;
+	transition: 0.4s all ease;
+}	
+
+#popover-menu a:hover {
+	background-color: #C92B68;
+	color: #FFF;
+	transition: 0.6s all ease;
+}
+#popover-cont {
+	overflow: auto;
+	flex-grow: 1;
+	padding-right: 15px;
+}
+
+#popover-cont h1, #popover-cont h2{
+	color:#C92B68;
+	font-size: 24px;
+	font-weight: 400;
+	border-bottom: thin dashed #C92B68;
+	padding-bottom: 5px;
+	margin-bottom: 20px;
+	
+}
+
+#popover-cont h2{
+	margin-top: 20px;
+	border: none;
+	font-weight: 400;
+	font-size: 18px;
+    line-height: 1.6;
+}
+
+#popover-cont h3{
+	color:#458861;
+	font-size: 18px;
+	font-weight: 400;
+	padding-bottom: 5px;
+	margin-bottom: 10px;
+	margin-top: 15px;
+}
+
+#popover-cont p, #popover-cont ul, #popover-cont ol{
+	font-size: 17px;
+	margin-bottom: 15px;
+	line-height: 1.8;
+}
+
+
+.popup-sep{
+
+	border-bottom: thin dotted #C92B68;
+	margin: 30px 10px;
+}
+
+#popover-cont::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track */
+#popover-cont::-webkit-scrollbar-track {
+  background: #0000090; 
+}
+
+/* Handle */
+#popover-cont::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 20px;
+}
+
+/* Handle on hover */
+#popover-cont::-webkit-scrollbar-thumb:hover {
+  background: #555; 
+}
+
+
+
+
+@media(min-width: 576px) {
+    
+ }
+ @media(min-width: 768px) {
+ }
+ @media(min-width: 992px) {
+     #popover-filter {
+         font-size: 16px;
+     }
+     
+}
+ @media(min-width: 1200px) {
+         #popover-main {
+        width: 80%;
+        	height: 90vh;
+
+     } 
+     #popover-cont h2,
+     #popover-cont h3{
+         padding-left: 20px;
+     }
+     
+     #popover-cont p {
+         margin: 16px 10px 16px 40px;
+     }
+     #popover-cont ul {
+         margin: 16px 10px 16px 40px;
+     }
+
+    
+ }
+
+ @media(min-width: 1400px) {
+ }

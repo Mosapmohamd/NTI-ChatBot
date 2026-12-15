@@ -1,0 +1,80 @@
+.diploma_content li::before {
+    content: "" !important;
+}
+
+.diploma_content li {
+    list-style-type: disc !important;
+    text-align: justify;
+}
+
+.diploma_content li ul li {
+    list-style-type: circle !important;
+    text-align: justify;
+}
+
+.diploma_content ul{
+    list-style-type: circle !important;
+
+}
+
+.detailsdropdown .faq ol {
+    color: #178fa5 !important;
+    list-style-type: decimal !important;
+}
+
+.detailsdropdown .faq ol li{
+    color: #178fa5 !important;
+    list-style-type: decimal !important;
+}
+
+.faq ol,
+.faq ol li{
+    margin-bottom: 5px !important;
+}
+
+.faq blockquote{
+    margin-bottom: 5px !important;
+    line-height: 2 !important;
+    border-bottom: thin dashed #bbb;
+    padding-bottom: 20px !important;
+}
+
+.faq blockquote:last-of-type{
+    border-bottom-style: none !important;
+}
+
+.faq blockquote ul,
+.faq blockquote ul li{
+    margin-bottom: 0 !important;
+    margin-top: 0 !important;
+}
+
+.mulskilled-Banner
+ {
+    background-image: url(/images/banner/6-month-m.png);
+    margin-bottom: 0 !important;
+}
+
+.no-shadow {
+    box-shadow: none !important;
+}
+
+
+@media(min-width: 768px) {
+    .diploma_content ul{
+        margin-left: 30px !important;
+    }
+    .diploma_content ul ul{
+        margin-left: 20px !important;
+    }
+    
+    .mlp {
+        margin-left: 30px !important;
+    }
+    .mulskilled-Banner
+     {
+        background-image: url(/images/banner/6-month.png);
+        margin-bottom: 0 !important;
+    }
+    
+}

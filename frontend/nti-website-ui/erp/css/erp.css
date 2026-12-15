@@ -1,0 +1,55 @@
+.eta-Banner {
+  background-image: url("../images/Odoo-banner.png");
+  margin-bottom: 0 !important;
+}
+
+.detailsdropdown p {
+    margin-top: 0 !important;
+    padding-left: 20px !important;
+}
+
+.modal-header {
+    margin-bottom: 35px !important;
+}
+
+.modal-body h5{
+    color: #C92B68 !important;
+    margin-left: 20px !important;
+
+    font-weight: 400  !important;
+    font-size: 16px  !important;
+}
+.modal-body ul{
+    margin-left: 25px !important;
+}
+
+.modal-body li{
+    margin: 2px 0px;
+    line-height: normal !important;
+    list-style-type:circle !important;
+}
+.diploma_content li::before {
+    content: "" !important;
+    font-size: 0 !important;
+    margin-right: 0 !important;
+}
+
+.modal-footer button {
+    width: auto !important;
+    padding: 5px 50px;
+    margin: 10px 20px 10px auto !important;
+    outline-style: none !important; 
+    border-style: none !important;
+    border-radius: 35px !important;
+}
+
+.eme h2 {
+	font-size: 1.2rem !important;
+	    color: #0ea2bd !important;
+}
+
+@media all and (max-width: 767px) {
+  .eta-Banner {
+  	background-image: url("../images/Odoo-banner.png");
+  }
+}
