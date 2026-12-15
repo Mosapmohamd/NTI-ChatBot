@@ -1,0 +1,3476 @@
+[
+  {
+    "name": "Analog IC Design",
+    "categoryPath": "/dey/courses4m.php?catID=301",
+    "dataTarget": "5005",
+    "trackCode": "E005",
+    "modulePath": "/dey/pages/modules/5005.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital-Twin Engineering",
+    "categoryPath": "/dey/courses4m.php?catID=301",
+    "dataTarget": "5009",
+    "trackCode": "E009",
+    "modulePath": "/dey/pages/modules/5009.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Core Data Network Infrastructure",
+    "categoryPath": "/dey/courses4m.php?catID=302",
+    "dataTarget": "5102",
+    "trackCode": "N002",
+    "modulePath": "/dey/pages/modules/5102.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Solutions Architect",
+    "categoryPath": "/dey/courses4m.php?catID=302",
+    "dataTarget": "5510",
+    "trackCode": "I010",
+    "modulePath": "/dey/pages/modules/5510.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Advanced VoIP and Collaboration Networks",
+    "categoryPath": "/dey/courses4m.php?catID=302",
+    "dataTarget": "5107",
+    "trackCode": "N004",
+    "modulePath": "/dey/pages/modules/5107.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "NOC (Network Operations Center) Automation Engineer",
+    "categoryPath": "/dey/courses4m.php?catID=302",
+    "dataTarget": "5106",
+    "trackCode": "N006",
+    "modulePath": "/dey/pages/modules/5106.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Professional Security Administrator",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5206",
+    "trackCode": "S006",
+    "modulePath": "/dey/pages/modules/5206.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Blue Team Cyber Security",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5209",
+    "trackCode": "S009",
+    "modulePath": "/dey/pages/modules/5209.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Governance, Risk, and Compliance (GRC) Analyst",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5212",
+    "trackCode": "S012",
+    "modulePath": "/dey/pages/modules/5212.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "SecOps: Threat Hunting and Incident Response",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5213",
+    "trackCode": "S013",
+    "modulePath": "/dey/pages/modules/5213.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud DevOps Accelerator",
+    "categoryPath": "/dey/courses4m.php?catID=304",
+    "dataTarget": "5301",
+    "trackCode": "D001",
+    "modulePath": "/dey/pages/modules/5301.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Professional DevSecOps Engineer",
+    "categoryPath": "/dey/courses4m.php?catID=304",
+    "dataTarget": "5304",
+    "trackCode": "D004",
+    "modulePath": "/dey/pages/modules/5304.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "M-NOVA: Mobile Network Planning, Optimization, Virtualization and Automation",
+    "categoryPath": "/dey/courses4m.php?catID=305",
+    "dataTarget": "5408",
+    "trackCode": "W003",
+    "modulePath": "/dey/pages/modules/5408.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Next-Generation Telecom Engineer",
+    "categoryPath": "/dey/courses4m.php?catID=305",
+    "dataTarget": "5404",
+    "trackCode": "W004",
+    "modulePath": "/dey/pages/modules/5404.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI-Powered Mobile Networks",
+    "categoryPath": "/dey/courses4m.php?catID=305",
+    "dataTarget": "5405",
+    "trackCode": "W005",
+    "modulePath": "/dey/pages/modules/5405.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Service Oriented Architecture (SOA) and Microservices",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5505",
+    "trackCode": "I005",
+    "modulePath": "/dey/pages/modules/5505.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Software Testing Engineer",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5511",
+    "trackCode": "I011",
+    "modulePath": "/dey/pages/modules/5511.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Agentic AI Developer",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5517",
+    "trackCode": "I017",
+    "modulePath": "/dey/pages/modules/5517.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Odoo ERP Specialist",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5519",
+    "trackCode": "I019",
+    "modulePath": "/dey/pages/modules/5519.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Computer Vision and LLM Engineering",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5522",
+    "trackCode": "I020",
+    "modulePath": "/dey/pages/modules/5522.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "AIOps Engineer",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5521",
+    "trackCode": "I021",
+    "modulePath": "/dey/pages/modules/5521.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Enterprise Java Developer",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5214",
+    "trackCode": "S014",
+    "modulePath": "/dey/pages/modules/5214.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Big Data Engineering",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5509",
+    "trackCode": "I009",
+    "modulePath": "/dey/pages/modules/5509.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI in Data Analysis",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5215",
+    "trackCode": "S015",
+    "modulePath": "/dey/pages/modules/5215.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "DataOps Engineering",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5523",
+    "trackCode": "I016",
+    "modulePath": "/dey/pages/modules/5523.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "SAP ERP: Business Processes and Applications (FICO Module)",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5524",
+    "trackCode": "I024",
+    "modulePath": "/dey/pages/modules/5524.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cybersecurity Technologies and Operations",
+    "categoryPath": "/dey/courses6m.php?catID=801",
+    "dataTarget": "12001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/12001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "DevOps Engineer",
+    "categoryPath": "/dey/courses6m.php?catID=802",
+    "dataTarget": "12002",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/12002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Telecommunication Networks",
+    "categoryPath": "/dey/courses6m.php?catID=803",
+    "dataTarget": "12003",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/12003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescr.php?catID=401",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescr.php?catID=401",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "System Administration",
+    "categoryPath": "/dey/coursescr.php?catID=401",
+    "dataTarget": "8005",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Closed Circuit Television (CCTV)",
+    "categoryPath": "/dey/coursescr.php?catID=401",
+    "dataTarget": "8006",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescr.php?catID=401",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescr.php?catID=401",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital Marketing",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8209",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8209.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": ".NET Enterprise Professional Development",
+    "categoryPath": "/dey/coursescr.php?catID=403",
+    "dataTarget": "8213",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8213.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile Network Engineering",
+    "categoryPath": "/dey/coursescr.php?catID=404",
+    "dataTarget": "8301",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8301.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital Marketing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8209",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8209.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=1",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=10",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=11",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Closed Circuit Television (CCTV)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8006",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=12",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Closed Circuit Television (CCTV)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8006",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital Marketing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8209",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8209.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "System Administration",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8005",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=13",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=17",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=17",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=17",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=17",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=17",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=18",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital Marketing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8209",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8209.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=19",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital Marketing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8209",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8209.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=2",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=20",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": ".NET Enterprise Professional Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8213",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8213.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Digital Marketing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8209",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8209.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=21",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=22",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=22",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=22",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=23",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=23",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=23",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=23",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=23",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=3",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=4",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=5",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": ".NET Enterprise Professional Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8213",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8213.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=6",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=7",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescrloc.php?centerID=7",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=7",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=7",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "2D Motion Graphics",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8202",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8202.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "MEAN Stack: Web Developer Career Accelerator",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8210",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8210.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=8",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI For Business",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8211",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8211.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA-Routing and Switching",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8001",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Services Management and Operation",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8007",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8007.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Data Analysis: Skills for the Freelance Professional",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8205",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8205.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fortinet Cybersecurity",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8008",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8008.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Frontend Developer using React.JS (210 Hours)",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8214",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8214.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Full Stack Web Development using PHP",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8208",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8208.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphic Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8201",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8201.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8004",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning for Data Analysis",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8102",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8102.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile App Development",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8207",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8207.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile Network Engineering",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8301",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8301.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "UI/UX Design",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8212",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8212.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Video Production and Editing",
+    "categoryPath": "/dey/coursescrloc.php?centerID=9",
+    "dataTarget": "8204",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/8204.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "CCNA v7",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "11",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/11.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "FortiGate Security",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2401",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2401.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Sophos Firewall Engineer",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2411",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2411.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Python for Data Analysis",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2421",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2421.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "VMware vSphere 7.0: VMware Certified Technical Associate (VCTA)",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2431",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2431.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "VMware vSphere 8: Install, Configure, Manage [ICM]",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2441",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2441.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cybersecurity Operations",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2462",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2462.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Network Security",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2472",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2472.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Linux Administration",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2482",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2482.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Governance Risk Compliance (GRC)",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2501",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2501.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Integrated GRC, PCI Compliance, and CRISC Mastery",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2511",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2511.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Multivendor Firewalls Solutions",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2521",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2521.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA Datacom v1",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2541",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2541.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIP Datacom Core Technology v1",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2542",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2542.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIP Datacom Advanced Routing and Switching Technology V1.0",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2543",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2543.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Ethical Hacking",
+    "categoryPath": "/dey/coursesev.php?catID=201",
+    "dataTarget": "2762",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2762.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Internet of Things (IoT)",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2571",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2571.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Machine Learning",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2581",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2581.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Natural Language Processing (NLP)",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2591",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2591.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "C and Embedded C programming",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2601",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2601.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Microcontroller Architecture and Interfacing with AVR",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2602",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2602.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Microcontroller Architecture and Interfacing with ARM Cortex",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2603",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2603.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "RTOS and Automotive",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2604",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2604.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Embedded Linux",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2611",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2611.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Deep Learning for computer vision",
+    "categoryPath": "/dey/coursesev.php?catID=202",
+    "dataTarget": "2661",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2661.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Amazon Public Cloud Practitioner",
+    "categoryPath": "/dey/coursesev.php?catID=203",
+    "dataTarget": "2451",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2451.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AWS Solutions Architect – Associate",
+    "categoryPath": "/dey/coursesev.php?catID=203",
+    "dataTarget": "2452",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2452.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Web Design Essentials",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2621",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2621.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Advanced Web Design",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2622",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2622.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support Bootcamp Essential",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2691",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2691.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "IT Technical Support Bootcamp Associate",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2692",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2692.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Big Data Essentials",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2711",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2711.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Big Data Huawei Based (Level 1)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2712",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2712.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Big Data Huawei Based (Level 2)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2713",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2713.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphics Design: Adobe Illustrator",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2721",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2721.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Graphics Design: Photoshop",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2722",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2722.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Web Development using PHP, MySQL and Laravel (Part I)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2731",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2731.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Web Development using PHP, MySQL and Laravel (Part II)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2732",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2732.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Web Development using Node JS and Angular (Part I)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2741",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2741.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Web Development using Node JS and Angular (Part II)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2742",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2742.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Multimedia Design (Part I)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2751",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2751.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Multimedia Design (Part II)",
+    "categoryPath": "/dey/coursesev.php?catID=204",
+    "dataTarget": "2752",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2752.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fiber Networks Essentials",
+    "categoryPath": "/dey/coursesev.php?catID=205",
+    "dataTarget": "2631",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2631.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Microwave and Optical Transmission Essentials",
+    "categoryPath": "/dey/coursesev.php?catID=205",
+    "dataTarget": "2641",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2641.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Advanced Microwave and Optical Transmission",
+    "categoryPath": "/dey/coursesev.php?catID=205",
+    "dataTarget": "2642",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2642.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "FTTx Essentials",
+    "categoryPath": "/dey/coursesev.php?catID=205",
+    "dataTarget": "2651",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2651.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Advanced FTTx",
+    "categoryPath": "/dey/coursesev.php?catID=205",
+    "dataTarget": "2652",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2652.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Fiber Networks Installation and Inspection",
+    "categoryPath": "/dey/coursesev.php?catID=205",
+    "dataTarget": "2701",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2701.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "5G O-RAN (Open RAN): Architecture, Procedures and Use Cases",
+    "categoryPath": "/dey/coursesev.php?catID=206",
+    "dataTarget": "2531",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2531.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-WLAN v3",
+    "categoryPath": "/dey/coursesev.php?catID=206",
+    "dataTarget": "2551",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2551.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile Communication Networks",
+    "categoryPath": "/dey/coursesev.php?catID=206",
+    "dataTarget": "2671",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2671.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "4G/LTE-A Mobile Communication Networks",
+    "categoryPath": "/dey/coursesev.php?catID=206",
+    "dataTarget": "2672",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2672.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "LTE- A/ 5G Emerging Mobile",
+    "categoryPath": "/dey/coursesev.php?catID=206",
+    "dataTarget": "2673",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2673.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Mobile RF Planning Engineering",
+    "categoryPath": "/dey/coursesev.php?catID=206",
+    "dataTarget": "2681",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2681.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Career Development (level 1)",
+    "categoryPath": "/dey/coursesev.php?catID=207",
+    "dataTarget": "2561",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2561.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Career Development (level 2)",
+    "categoryPath": "/dey/coursesev.php?catID=207",
+    "dataTarget": "2562",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2562.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Career Development (level 3)",
+    "categoryPath": "/dey/coursesev.php?catID=207",
+    "dataTarget": "2563",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2563.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI Creative Studio From Prompt to Video Design",
+    "categoryPath": "/dey/coursesev.php?catID=208",
+    "dataTarget": "2801",
+    "trackCode": null,
+    "modulePath": "/dey/pages/modules/2801.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courses.php?catID=601",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courses.php?catID=601",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courses.php?catID=601",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courses.php?catID=601",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courses.php?catID=601",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Master 5G Mobile Network Technology with HCIA-5G",
+    "categoryPath": "/eta/courses.php?catID=601",
+    "dataTarget": "10006",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=1",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=1",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=1",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=1",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=10",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=10",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=10",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=10",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=11",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=12",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=12",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=13",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courseshuloc.php?centerID=13",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=13",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=13",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=13",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Master 5G Mobile Network Technology with HCIA-5G",
+    "categoryPath": "/eta/courseshuloc.php?centerID=13",
+    "dataTarget": "10006",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=14",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courseshuloc.php?centerID=14",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=14",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=14",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=14",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Master 5G Mobile Network Technology with HCIA-5G",
+    "categoryPath": "/eta/courseshuloc.php?centerID=14",
+    "dataTarget": "10006",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=15",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courseshuloc.php?centerID=15",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=15",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=15",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=15",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=16",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courseshuloc.php?centerID=16",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=16",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=16",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=16",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=17",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=18",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=18",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=18",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Master 5G Mobile Network Technology with HCIA-5G",
+    "categoryPath": "/eta/courseshuloc.php?centerID=18",
+    "dataTarget": "10006",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=19",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=19",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=19",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=2",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=2",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=21",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=21",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=21",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=3",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Master 5G Mobile Network Technology with HCIA-5G",
+    "categoryPath": "/eta/courseshuloc.php?centerID=3",
+    "dataTarget": "10006",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=4",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courseshuloc.php?centerID=4",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=4",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=4",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=4",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=5",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=5",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Master 5G Mobile Network Technology with HCIA-5G",
+    "categoryPath": "/eta/courseshuloc.php?centerID=5",
+    "dataTarget": "10006",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10006.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=6",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=6",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Enterprise Datacom Technologies",
+    "categoryPath": "/eta/courseshuloc.php?centerID=6",
+    "dataTarget": "10002",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10002.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "categoryPath": "/eta/courseshuloc.php?centerID=8",
+    "dataTarget": "10003",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10003.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud Computing",
+    "categoryPath": "/eta/courseshuloc.php?centerID=8",
+    "dataTarget": "10004",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10004.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "HCIA-Security",
+    "categoryPath": "/eta/courseshuloc.php?centerID=8",
+    "dataTarget": "10005",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10005.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  },
+  {
+    "name": "Huawei Big Data Associate",
+    "categoryPath": "/eta/courseshuloc.php?centerID=8",
+    "dataTarget": "10001",
+    "trackCode": null,
+    "modulePath": "/eta/pages/modules/10001.html",
+    "careerModulePath": null,
+    "moduleAvailable": true
+  }
+]

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTI demo setup</title>
+<style>
+  body { margin: 0; background: #f3f6fa; color: #182738; font: 16px/1.55 system-ui; }
+  main { max-width: 45rem; margin: 3rem auto; padding: 0 1rem; }
+  section { margin: 1rem 0; padding: 1rem 1.25rem; background: white; border-radius: .65rem; }
+  h2 { margin: 0 0 .5rem; }
+  label, output { display: block; margin-top: .5rem; overflow-wrap: anywhere; }
+  input { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: .5rem; margin: .5rem 0; }
+  button { font: inherit; padding: .45rem .8rem; border: 0; border-radius: .3rem; background: #103766; color: white; cursor: pointer; }
+  a { color: #164d93; }
+</style>
+<main>
+  <h1>NTI chatbot demo setup</h1>
+  <a href="/">Open the mirrored homepage</a>
+  <section>
+    <h2>Connect the chatbot</h2>
+    <form id="widget">
+      <label for="widget-url">HTTPS address of the embeddable chat page</label>
+      <input id="widget-url" required type="url" placeholder="https://example.com/chat">
+      <button>Open demo with chat</button>
+      <a href="/?chatbot=">Clear widget</a>
+      <output id="widget-status" aria-live="polite"></output>
+    </form>
+  </section>
+  <section>
+    <h2>Check a link from the chatbot</h2>
+    <form id="check">
+      <label for="link">Official NTI URL</label>
+      <input id="link" required placeholder="https://www.nti.sci.eg/dey/courses4m.php?catID=306">
+      <button>Check link</button>
+      <output id="result" aria-live="polite"></output>
+    </form>
+  </section>
+</main>
+<script src="/demo-chatbot.js" defer></script>
+<script>
+  const widget = document.querySelector("#widget");
+  widget.addEventListener("submit", event => {
+    event.preventDefault();
+    const url = new URL(document.querySelector("#widget-url").value);
+    if (url.protocol === "https:") {
+      location.assign("/?chatbot=" + encodeURIComponent(url.href));
+    } else {
+      document.querySelector("#widget-status").textContent = "Use an HTTPS address.";
+    }
+  });
+  const check = document.querySelector("#check");
+  check.addEventListener("submit", async event => {
+    event.preventDefault();
+    const result = document.querySelector("#result");
+    result.textContent = "Checking…";
+    try {
+      const value = document.querySelector("#link").value.trim();
+      const url = new URL(value, "https://www.nti.sci.eg");
+      if (!["www.nti.sci.eg", "nti.sci.eg"].includes(url.hostname)) throw new Error("Enter an NTI URL.");
+      const destination = new URL(await window.NTIDemo.resolveLink(url.href));
+      const mirrored = destination.origin === location.origin;
+      if (mirrored) {
+        const response = await fetch(destination, { method: "HEAD" });
+        if (!response.ok) throw new Error("The demo returned HTTP " + response.status);
+      }
+      const anchor = document.createElement("a");
+      anchor.href = destination.href;
+      anchor.textContent = destination.href;
+      anchor.target = "_blank";
+      anchor.rel = "noopener";
+      result.replaceChildren(mirrored ? "Available in the demo. " : "Opens on the official site. ", anchor);
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  });
+</script>
+</html>

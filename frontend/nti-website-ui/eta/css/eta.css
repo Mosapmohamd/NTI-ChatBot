@@ -1,0 +1,10 @@
+.eta-Banner {
+  background-image: url("/images/banner/huwai.jpg");
+  margin-bottom: 0 !important;
+}
+
+@media all and (max-width: 767px) {
+  .eta-Banner {
+    background-image: url("/images/banner/huwai-logo.jpg");
+  }
+}

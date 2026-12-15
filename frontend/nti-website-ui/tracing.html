@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NTI Assistant · Observability</title>
+<style>
+:root{font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif;color:#17324a;background:#f3f7fb;font-synthesis:none;--nti-blue:#0d6efd;--nti-deep:#155487;--nti-line:#dce7f1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#edf4fb 0,#f6f8fb 220px,#f6f8fb 100%)}button,input,select{font:inherit}
+main{max-width:1480px;margin:auto;padding:30px 28px 72px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:25px;margin:0 0 6px;font-weight:750;letter-spacing:-.4px}.sub{color:#6b7d8d;margin:0;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #d5e0eb;border-radius:9px;padding:9px 14px;background:white;color:#24445f;cursor:pointer;font-weight:600}
+button.primary,.tab.active{background:var(--nti-blue);border-color:var(--nti-blue);color:#fff}\nbutton.danger{border-color:#f0c8c4;background:#fff8f7;color:#a93226}button.danger:hover{background:#fff0ed}\nbutton:disabled{opacity:.55;cursor:wait}button:hover{filter:brightness(.97)}
+.status{font-size:13px;color:#66798a;margin:12px 0}.status.error{color:#b42318}
+.tabs{display:flex;gap:8px;margin:16px 0}.tab{background:#fff}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.metric,.panel,.trace{background:#fff;border:1px solid #e1e8f0;border-radius:14px;box-shadow:0 2px 8px #1c35500a}
+.metric{padding:16px}.metric small{display:block;color:#738496;font-size:12px;margin-bottom:8px}.metric strong{font-size:24px;font-weight:750}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;margin-bottom:14px}
+input,select{border:1px solid #d5e0eb;background:#fff;border-radius:9px;padding:10px 12px;color:#21384c;min-width:170px}
+#filter{flex:1;min-width:240px}.muted{color:#758697}.empty{padding:32px;text-align:center;color:#718397}
+.trace{padding:0;margin:16px 0;overflow:hidden;border-color:#dce6ef;box-shadow:0 5px 18px #17324a0b}.trace-head{padding:20px 22px;background:linear-gradient(110deg,#fff 0,#f7fbff 100%);display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid #edf1f5}
+.question{font-size:17px;font-weight:700;margin:0 0 8px;overflow-wrap:anywhere}.meta{display:flex;gap:7px;flex-wrap:wrap;color:#718397;font-size:12px}
+.pill{display:inline-flex;align-items:center;border-radius:20px;background:#eef4fa;color:#456078;padding:4px 9px;font-size:11px;font-weight:650}.pill.ok{background:#e8f7ef;color:#18794e}.pill.bad{background:#fff0ed;color:#b42318}
+.latency{font-weight:750;font-variant-numeric:tabular-nums;color:#174d80;white-space:nowrap}
+.trace-body{padding:20px 22px}.section{margin:0 0 16px}.section:last-child{margin-bottom:0}.section h3{font-size:13px;margin:0 0 10px;color:#37536b}
+.journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step{position:relative;border:1px solid #dfe9f2;border-radius:11px;padding:12px;min-width:0;background:#fbfdff}\n.step b{color:#155487}.step.current{border-color:#9bc4f0;background:#f0f7ff}.step b{font-size:12px;display:block;margin-bottom:6px}.step span{font-size:11px;color:#718397;display:block;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.info{background:#f8fafc;border:1px solid #edf1f5;border-radius:10px;padding:11px;min-width:0}.info small{color:#7b8b9a;display:block;font-size:11px;margin-bottom:5px}.info div{font-size:13px;overflow-wrap:anywhere}
+.chunks{display:grid;gap:9px}.chunk{border:1px solid #dce7f0;border-radius:12px;padding:14px;background:#fcfdff}.chunk-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.chunk-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}.scores{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.score{font-size:11px;padding:4px 7px;border-radius:6px;background:#eef4fa;color:#31536f;font-variant-numeric:tabular-nums}.chunk p{font-size:12px;line-height:1.7;color:#536779;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#0969c8;text-decoration:none}a:hover{text-decoration:underline}
+details{margin-top:10px}summary{cursor:pointer;color:#526d83;font-size:12px;font-weight:650;padding:7px 0}
+pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#101d2a;color:#d7e5f2;padding:13px;border-radius:9px;font-size:11px}
+.footer{display:flex;justify-content:center;margin:20px}.hide{display:none!important}
+@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:18px 12px 40px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:20px}.journey,.grid{grid-template-columns:1fr}.trace-body,.trace-head{padding:14px}.question{font-size:15px}.actions{width:100%}.actions>*{flex:1}.actions input{min-width:100%}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>NTI Assistant <span style="color:#0d6efd">/ Observability</span></h1><p class="sub">لوحة متابعة مسار كل سؤال: الفهم، الاسترجاع، الـchunks، التوليد والتحقق.</p></div><div class="actions"><a class="nav-link" href="/architecture.html">Pipeline &amp; Architecture</a><input id="token" type="password" placeholder="Access token" autocomplete="current-password" aria-label="Access token"><button id="save-token">حفظ التوكن</button><button id="refresh" class="primary">↻ تحديث البيانات</button><button id="clear-history" class="danger" title="حذف سجلات التتبع المخزنة">مسح سجل التتبع</button></div></header>
+<div id="status" class="status">جاري الاتصال بسجلات التشغيل…</div><p class="muted" style="font-size:12px;margin:-5px 0 14px">مسح سجل التتبع يحذف سجلات Requests المخزنة في KV نهائيًا، ولا يحذف Feedback أو بيانات المحادثات لدى المستخدمين.</p>
+<section class="metrics">
+<div class="metric"><small>السجلات المحمّلة</small><strong id="m-total">—</strong></div>
+<div class="metric"><small>متوسط زمن الاستجابة</small><strong id="m-latency">—</strong></div>
+<div class="metric"><small>طلبات استخدمت RAG</small><strong id="m-rag">—</strong></div>
+<div class="metric"><small>أخطاء / نتائج غير ناجحة</small><strong id="m-errors">—</strong></div>
+</section>
+<nav class="tabs"><button class="tab active" data-kind="traces">Request traces</button><button class="tab" data-kind="feedback">Feedback</button></nav>
+<section class="panel toolbar">
+<input id="filter" type="search" placeholder="ابحث بالسؤال، Request ID، chunk أو المصدر…">
+<select id="path"><option value="">كل المسارات</option></select>
+<select id="outcome"><option value="">كل النتائج</option></select>
+<button id="more" class="hide">تحميل المزيد</button>
+</section>
+<section id="results"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),status=$('status'),results=$('results');
+let kind='traces',records=[],cursor=null,complete=false;
+const tokenInput=$('token');tokenInput.value=sessionStorage.getItem('nti-trace-token')||'';
+$('save-token').onclick=()=>{sessionStorage.setItem('nti-trace-token',tokenInput.value.trim());load(false);};
+const esc=s=>String(s??'—');
+const fmtMs=n=>Number.isFinite(Number(n))?Math.round(Number(n))+' ms':'—';
+const fmtTime=v=>{if(!v)return 'وقت غير متاح';const d=new Date(v);return Number.isNaN(d.getTime())?esc(v):d.toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'medium'});};
+const obj=v=>v&&typeof v==='object'?v:{};
+const arr=v=>Array.isArray(v)?v:[];
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=esc(text);return n;}
+function metric(id,value){$(id).textContent=value;}
+function stagesOf(x){return obj(x.stages);}
+function retrievalsOf(x){const d=obj(x.diag),fromActions=arr(x.actions).flatMap(a=>arr(a?.retrieval));return [...fromActions,...arr(d.retrieval??x.retrieval??d.retrievals)];}
+function chunksOf(x){const d=obj(x.diag),out=[];for(const r of retrievalsOf(x)){out.push(...arr(r.selected),...arr(r.candidates).filter(c=>c.selected===true));}for(const c of arr(d.chunks??x.chunks))out.push(c);const seen=new Set();return out.filter(c=>{const id=String(c.chunk_id??c.id??JSON.stringify(c));if(seen.has(id))return false;seen.add(id);return true;});}
+function isRag(x){return arr(x.retrievals).length>0||Number(x.evidenceCount)>0||chunksOf(x).length>0||Boolean(obj(x.diag).evidence);}
+function isError(x){return /error|fail|timeout/i.test(String(x.outcome??x.status??''))||arr(obj(x.diag).errors).length>0;}
+function setFilters(){const paths=[...new Set(records.map(x=>x.path).filter(Boolean))],outcomes=[...new Set(records.map(x=>x.outcome??x.status).filter(Boolean))];for(const [id,values] of [['path',paths],['outcome',outcomes]]){const s=$(id),old=s.value;s.replaceChildren(new Option(id==='path'?'كل المسارات':'كل النتائج',''));values.forEach(v=>s.add(new Option(v,v)));s.value=old;}}
+function info(label,value){const box=el('div','info'),small=el('small','',label),v=el('div','',value);box.append(small,v);return box;}
+function section(parent,title){const s=el('section','section');s.append(el('h3','',title));parent.append(s);return s;}
+function stageSummary(stage){const s=obj(stage);const parts=[s.status,s.method,s.model,s.reason,s.elapsedMs!==undefined?fmtMs(s.elapsedMs):null,s.hits!==undefined?'hits: '+s.hits:null,s.toolCalls!==undefined?'tool calls: '+s.toolCalls:null].filter(Boolean);return parts.join(' · ')||'تم تسجيل المرحلة';}
+function renderTrace(x){
+ const card=el('article','trace'),head=el('header','trace-head'),left=el('div'),question=x.question||x.userMessage||x.input?.question||'',q=el('p','question',question||('السؤال غير محفوظ في هذا السجل · '+(x.questionLength??'—')+' حرف'));
+ left.append(q);const meta=el('div','meta');[fmtTime(x.createdAt??x.timestamp),x.id?'ID: '+x.id:'',x.path||'',x.pipeline||x.pipelineVersion||''].filter(Boolean).forEach(v=>meta.append(el('span','pill',v)));left.append(meta);
+ const right=el('div','latency',fmtMs(x.totalMs??x.durationMs));head.append(left,right);card.append(head);
+ const body=el('div','trace-body'),d=obj(x.diag),st=stagesOf(x),retrievals=retrievalsOf(x),chunks=chunksOf(x);
+ const journey=section(body,'مسار تنفيذ السؤال');
+ const steps=el('div','journey');
+ const actions=arr(x.actions),plan=obj(x.plan),calls=obj(x.calls),validationData=obj(d.validation);
+ const stages=[
+  ['1 · سؤال المستخدم',question||('السؤال غير محفوظ · '+(x.questionLength??'—')+' حرف')],
+  ['2 · فهم السياق',st.understanding?stageSummary(st.understanding):'لم يتم تسجيل مرحلة الفهم'],
+  ['3 · Agent / Tool execution',st.agent?stageSummary(st.agent):'لم يتم تشغيل الوكيل'],
+  ['4 · Retrieval',retrievals.length?retrievals.map((r,i)=>'استرجاع '+(i+1)+': '+(r.hits??arr(r.selected).length)+' نتائج').join(' · '):'لم يتم تنفيذ الاسترجاع'],
+  ['5 · Evidence / Chunks',(x.evidenceCount??chunks.length)+' evidence · '+chunks.length+' retrieved chunks'],
+  ['6 · Generation',st.generation?stageSummary(st.generation)+' · '+(st.generation.model||x.model||''): 'لم يتم تشغيل التوليد'],
+  ['7 · Verification',st.verification?stageSummary(st.verification):'لم يتم تسجيل التحقق'],
+  ['8 · Final response',st.response?stageSummary(st.response):'لا توجد بيانات استجابة مسجلة']
+ ];
+ for(let i=0;i<stages.length;i++){const [name,value]=stages[i];const node=el('div','step'+(i===7?' current':''));node.append(el('b','',name),el('span','',typeof value==='object'?JSON.stringify(value):value??'—'));steps.append(node);}journey.append(steps);
+ const overview=section(body,'التوجيه والفهم');const g=el('div','grid');
+ [['Action / Tool',d.tool??x.tool??x.action??actions.map(a=>a.tool).filter(Boolean).join(' → ')],['Topic / Intent',d.topic??d.intent??x.intent??x.understanding],['Entities',arr(d.entityIds??x.entityIds).join(', ')||actions.flatMap(a=>arr(a.entityIds)).join(', ')],['Rewritten query',d.rewritten??x.rewrittenQuery??actions.find(a=>a.rewritten)?.rewritten],['Model',st.generation?.model??(st.generation?x.model??d.model:null)],['Generation status',st.generation?.status??x.generationStatus??'not_started'],['Verification status',st.verification?.status??'not_recorded'],['Evidence count',x.evidenceCount??0],['Outcome',x.disposition??x.outcome??x.status],['Total time',fmtMs(x.totalMs)],['Stage timings',JSON.stringify(st)],['Model calls',JSON.stringify(calls)]].forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')g.append(info(k,Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):v));});overview.append(g);
+ if(actions.length){const as=section(body,'رحلة الأدوات والقرارات');const actionGrid=el('div','chunks');actions.forEach((a,i)=>{const item=el('div','info');item.append(el('div','chunk-title',(i+1)+'. '+(a.tool||'Action')));const meta=el('div','scores');[['Outcome',a.outcome],['Stage',a.stage],['Reason',a.reason],['Entities',arr(a.entityIds).join(', ')],['Evidence ID',a.evidenceId]].forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')meta.append(el('span','score',k+': '+v));});item.append(meta);actionGrid.append(item);});as.append(actionGrid);}\n if(retrievals.length){const rs=section(body,'تفاصيل الاسترجاع');for(const r of retrievals){const box=el('div','info');const title=el('div','chunk-title',(r.variant||'Retrieval')+' · '+(r.mode||'mode غير محدد'));box.append(title);const meta=el('div','scores');[['Candidates',typeof r.candidates==='number'?r.candidates:arr(r.candidates).length],['Hits',r.hits??arr(r.selected).length],['Selected',arr(r.selected).length],['Duration',fmtMs(r.elapsedMs??r.ms??r.durationMs)],['Scope',r.scope??'—'],['Filters',JSON.stringify(r.filters??{})]].forEach(([k,v])=>meta.append(el('span','score',k+': '+v)));box.append(meta);if(r.error)box.append(el('p','',r.error));rs.append(box);}}
+ if(chunks.length){const cs=section(body,'Chunk explorer · درجات الاسترجاع');const list=el('div','chunks');chunks.forEach((c,i)=>{const box=el('article','chunk'),top=el('div','chunk-top');top.append(el('div','chunk-title',(i+1)+'. '+(c.title||c.chunk_id||c.id||'Chunk')));if(c.url){const a=el('a','','فتح المصدر');a.href=c.url;a.target='_blank';a.rel='noopener noreferrer';top.append(a);}box.append(top);const scores=el('div','scores');[['Fusion / RRF',c.score],['Dense similarity',c.dense_score],['BM25 / Sparse',c.sparse_score],['Dense rank',c.dense_rank],['Sparse rank',c.sparse_rank]].forEach(([k,v])=>{if(v!==undefined&&v!==null)scores.append(el('span','score',k+': '+(typeof v==='number'?v.toFixed(4):v)));});box.append(scores);if(c.text)box.append(el('p','',c.text));list.append(box);});cs.append(list);}
+ const validation=obj(x.validation??d.validation),ev=obj(x.evidenceLedger??d.evidence);const verify=section(body,'Generation & verification');const vg=el('div','grid');
+ [['Validation status',validation.status??st.verification?.status??'not_recorded'],['Accepted claims',validation.acceptedClaims??validation.accepted_claims??'—'],['Verified paraphrases',validation.verifiedParaphrases??validation.verified_paraphrases??'—'],['Failures',arr(validation.failures).length],['Evidence count',x.evidenceCount??'—'],['Evidence ledger',JSON.stringify(ev)]].forEach(([k,v])=>vg.append(info(k,v)));verify.append(vg);
+ const answer=x.answer??x.response??x.finalAnswer??x.output?.answer??'';if(answer){const final=section(body,'الإجابة النهائية');final.append(el('div','info',answer));}else{const final=section(body,'الإجابة النهائية');final.append(info('الحالة',x.responseStatus?('لا توجد إجابة نصية محفوظة · HTTP '+x.responseStatus):'الإجابة غير محفوظة في هذا السجل.'));}
+ const diag=el('details');diag.append(el('summary','','Raw diagnostics · تفاصيل تقنية كاملة'));const pre=el('pre','',JSON.stringify(x,null,2));diag.append(pre);body.append(diag);card.append(body);return card;
+}
+function render(){results.replaceChildren();const term=$('filter').value.trim().toLowerCase(),path=$('path').value,outcome=$('outcome').value;
+ const filtered=records.filter(x=>(!path||x.path===path)&&(!outcome||(x.outcome??x.status)===outcome)&&(!term||JSON.stringify(x).toLowerCase().includes(term)));
+ if(!filtered.length){results.append(el('div','panel empty',records.length?'لا توجد نتائج مطابقة للفلاتر.':'لا توجد سجلات في الصفحة الحالية.'));return;}
+ filtered.forEach(x=>{if(kind==='traces')results.append(renderTrace(x));else{const c=el('article','trace'),b=el('div','trace-body');b.append(el('h3','', 'تقييم '+(x.rating??'—')+' · '+(x.category??'عام')),el('p','muted',fmtTime(x.createdAt)),el('p','',x.comment||'لا يوجد تعليق'));c.append(b);results.append(c);}});
+}
+function updateMetrics(){const total=records.length,lat=records.map(x=>Number(x.totalMs??x.durationMs)).filter(Number.isFinite),rag=records.filter(isRag).length,errors=records.filter(isError).length;metric('m-total',total);metric('m-latency',lat.length?fmtMs(lat.reduce((a,b)=>a+b,0)/lat.length):'—');metric('m-rag',total?Math.round(rag/total*100)+'%':'—');metric('m-errors',errors);}
+async function load(append=false){if(!append){records=[];cursor=null;}status.className='status';status.textContent='جاري تحميل البيانات المحمية عبر Cloudflare Access…';try{const query=cursor?'?cursor='+encodeURIComponent(cursor):'';const token=tokenInput.value.trim()||sessionStorage.getItem('nti-trace-token')||'';if(!token)throw Error('أدخل Access token لعرض سجلات التشغيل.');const response=await fetch('/api/admin/'+kind+query,{credentials:'same-origin',cache:'no-store',headers:{Authorization:'Bearer '+token}});if(response.status===401||response.status===403)throw Error('التوكن غير صحيح أو غير مصرح. راجع إعداد NTI_TRACE_TOKEN ثم أعد إدخاله.');if(!response.ok)throw Error('تعذر تحميل البيانات ('+response.status+').');const data=await response.json();records.push(...arr(data.records));cursor=data.cursor||null;complete=data.complete===true;status.textContent=records.length+' سجل محمّل'+(cursor?' · توجد صفحات أخرى':'')+(complete?' · كل السجلات':' · قد توجد صفحات إضافية');$('more').classList.toggle('hide',!cursor);setFilters();updateMetrics();render();}catch(e){status.className='status error';status.textContent=e.message;results.replaceChildren(el('div','panel empty',e.message));}}
+$('refresh').onclick=()=>load(false);$('more').onclick=()=>load(true);
+$('clear-history').onclick=async()=>{
+ const token=tokenInput.value.trim()||sessionStorage.getItem('nti-trace-token')||'';
+ if(!token){status.className='status error';status.textContent='أدخل Access token أولاً.';return;}
+ if(!confirm('سيتم حذف كل سجلات التتبع المخزنة نهائيًا. لن يتم حذف Feedback. هل تريد المتابعة؟'))return;
+ const button=$('clear-history');button.disabled=true;button.textContent='جاري المسح…';
+ try{
+  const response=await fetch('/api/admin/traces',{method:'DELETE',credentials:'same-origin',cache:'no-store',headers:{Authorization:'Bearer '+token}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.complete!==true)throw Error(data.error||'تعذر مسح سجل التتبع.');
+  records=[];cursor=null;complete=true;setFilters();updateMetrics();render();
+  status.className='status';status.textContent='تم حذف '+(data.deleted??0)+' سجل تتبع من التخزين.';
+ }catch(error){status.className='status error';status.textContent=error.message;}
+ finally{button.disabled=false;button.textContent='مسح سجل التتبع';}
+};$('filter').oninput=render;$('path').onchange=render;$('outcome').onchange=render;document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));load(false);});load();
+</script>  <script defer src="/demo-accessibility.js?v=8"></script>
+  <script defer src="/demo-chatbot.js?v=9"></script>
+</body></html>

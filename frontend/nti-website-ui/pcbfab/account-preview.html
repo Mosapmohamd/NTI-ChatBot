@@ -1,0 +1,145 @@
+
+
+
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>NTI - National Telecommunication Institute</title>
+        <link rel="stylesheet" href="/css/all.min.css">
+        <link rel="stylesheet" href="/css/bootstrap.min.css">
+        <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="/pcbfab/css/pcb.css">
+        <link rel="stylesheet" href="/pcbfab/css/reg.css">
+		<script src="/pcbfab/js/jquery.min.js"></script>
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 64x64" href="/favicon.ico?v=satellite-large"></head>
+    <body>
+
+
+    <!-- start fixedMenu -->
+    <div include-html="/fixedMenu.html" id="fixedMenuBlock"></div>
+    <!-- end fixedMenu -->
+        
+    <!-- start nav -->
+    <div include-html="/navbar.html" id="header_file" class="sticky-top"></div>
+    <!-- end nav -->
+
+    <!-- Stat slider -->
+        <div class="BannerImg pcb-Banner">
+            <span>
+                PCB Design and Fabrication Lab
+            </span>
+        </div>
+    <!-- end slider -->
+            <div include-html="/pcbfab/includes/activeUsers.php" id="ActiveUserBlock"></div>
+
+    <!-- Start diploma -->
+
+    <div class="container">
+		<h1>Create New Account</h1>
+		
+		
+		<div class="message-header mb-5">
+			<img src="/pcbfab/images/Male.png" class="align-self-start" id="profile">
+			<div class="text">
+				<p>To create an account, you should pass through these steps:</p>
+				<ul>
+					<li>Step 1: Fill in the registration form.</li>
+					<li>Step 2: Confirm the submitted Data.</li>
+					<li>Step 3: Sign in to your account and create new order</li>
+				</ul>
+				
+				<h5 class="heading5">Step 1: Registration Form</h5>
+				<p class="mx-4">Please fill in this form carefully, do not use nick names or short names. The NTI Team will contact you, so please make sure that your email and phone numbers are correct, and notice that our email messages may be received as spam or junk mails.</p>
+				
+				<p class="alert alert-info" role="note">Demo form. Submission disabled.</p><form autocomplete="off" inert>
+                                        
+                    
+                    
+            <div>
+                <label for="ename" class="form-label">Full Name *</label>
+                <input class="form-control" type="text" id="ename" readonly value="Demo Applicant">
+                <div class="val" id="dename"></div>
+			</div>
+                    
+                    
+            <div>
+                <label for="mobile" class="form-label">Mobile *</label>
+                <input type="text" class="form-control" id="mobile" maxlength="11" readonly value="00000000000">
+                <span class="hint">A valid Mobile Number is required to communicate with NTI Team</span>
+                <div class="val" id="dmobile"></div>      
+			</div>
+                      
+            <div>
+                <label for="email" class="form-label">Email *</label>
+                <input type="text" class="form-control" id="email" readonly value="applicant@example.test">
+                <span class="hint">A valid email address is required to communicate with NTI Team</span>
+                <div class="val" id="demail"></div>      
+			</div>
+                    
+            <div>
+                <label for="password1" class="form-label">Password *</label>
+                <input type="password" class="form-control" id="password1" readonly value="sample-only">
+                <span class="hint">Password has to be 6 characters long.</span>
+                <div class="val" id="dpassword1"></div>      
+			</div>
+            <div>
+                <label for="password2" class="form-label">Confirm Password *</label>
+                <input type="password" class="form-control" id="password2" readonly value="sample-only">
+                <div class="val" id="dpassword2"></div>      
+			</div>
+  
+            <div class="mb-5">
+                <label for="sector" class="form-label">Sector *</label>
+                <select class="form-select" id="sector" disabled>
+                        <option value="-1">----- Select -----</option>
+                        <option value="private-sector">Private Sector</option>
+                        <option value="student" selected>Student</option>
+                </select>  
+                <div class="val" id="dsector"></div>      
+			</div>
+                    
+                    
+         <div class="row mt-4 g-0  justify-content-center">
+                <div class="col-12 col-md-6 pe-md-2 col-lg-5">
+                    <button disabled type="submit" class="btn btn-primary w-100 d-block mb-3">Register &gt&gt</button>
+                </div>
+             
+                <div class="col-12 col-md-3 pe-md-1 col-lg-3">
+                    <button disabled type="Reset" class="btn btn-primary w-100 d-block mb-3">Reset</button>
+                </div>
+                <div class="col-12 col-md-3 ps-md-1 col-lg-3">
+                    <a href="/pcbfab/" class="btn btn-primary w-100 d-block mb-3">&lt&lt Cancel</a>
+                </div>
+
+            </div>               
+         
+</form> 
+                
+            
+            
+            
+            </div></div></div>
+        
+        
+        
+
+    <!-- end diploma -->
+
+    <!--%%%%%%%%%%%%%%%%%%%%%%%%%%% start footer %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%-->
+    <div include-html="/footer.html" id="footer_file"></div>
+
+    <!--%%%%%%%%%%%%%%%%%%%%%%%%%%% end footer %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%-->
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/index.js"></script>
+    
+
+    <script src="/js/jquery-3.6.0.min.js"></script>
+    <script src="/js/include-html.min.js"></script>
+    
+
+  <script defer src="/demo-chatbot.js?v=mirror"></script><script defer src="/demo-accessibility.js?v=6"></script></body>
+</html>
