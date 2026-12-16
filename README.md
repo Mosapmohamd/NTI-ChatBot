@@ -240,7 +240,7 @@ browser clicks. It also archives the fetched HTML and records each source page.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r pipelines\data\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pipelines.data.hierarchical_scraper
 
 # Use the output directory printed by the crawler:
@@ -249,7 +249,7 @@ python -m venv .venv
   --output-root data\rebuild_runs\<run>
 
 # Run the focused parser and converter tests:
-.\.venv\Scripts\python.exe -m pip install -r pipelines\data\requirements-test.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest tests\data\test_hierarchical_pipeline.py -q
 ```
 
@@ -324,7 +324,7 @@ Hybrid multilingual retrieval subsystem connecting Egyptian Arabic, Modern Stand
 - `backend/app/retrieval/query_processor.py`: Language and dialect detection (`ar-EG`, `ar-MSA`, `en`, `mixed`), conservative text normalization (preserving URLs, emails, percentages, dates, technical acronyms, and NTI track codes), Arabic clitic-aware alias matching across all 26 NTI track codes and 25 initiatives, controlled bilingual AR↔EN lexical expansion for sparse search, follow-up rewriting hook (`needs_clarification` guard when context is absent), and safe metadata filter extraction.
 - `backend/app/retrieval/retriever.py`: `Retriever` and `BM25SparseIndex` supporting `dense`, `sparse`, and `hybrid` (RRF, `rrf_k=60`) modes, mode-specific score thresholds (`DENSE_MIN_SCORE=0.35`, `SPARSE_MIN_SCORE=0.0`, `HYBRID_MIN_SCORE=0.0`), filter parity with `VectorStore._or_unknown()`, chunk/text deduplication, per-record capping (`MAX_CHUNKS_PER_RECORD=2`), optional adjacent-chunk expansion, fail-open Qdrant degradation, and atomic sparse-index lifecycle controls (`sparse_source`, `allow_chunks_fallback`, `refresh_sparse_index()`, `sync_with_vector_store()`, `rebuild_with_vector_store()`).
 - `backend/app/retrieval/evaluate.py`: Reproducible retrieval accuracy and uncached stage-latency benchmark CLI (`--backend bge-m3` or `--backend hash`, plus optional `--live-qdrant` to score against live Qdrant instead of in-memory `ExactDenseVectorStore`).
-- `backend/app/config.py` & `backend/requirements.txt`: Environment-configurable retrieval settings (preserving `MIN_SCORE=0.35`, `EMBEDDING_DIM=1024`, `ALLOWED_SOURCE_DOMAIN="nti.sci.eg"`) and runtime dependencies (`qdrant-client>=1.12,<2.0`, `sentence-transformers>=3.0`). `backend/app/contract.py` remains untouched (`RetrievalHit.to_contract()` and `RetrievalResponse.to_retrieved_chunks()` map to `RetrievedChunk`).
+- `backend/app/config.py` & `requirements.txt`: Environment-configurable retrieval settings (preserving `MIN_SCORE=0.35`, `EMBEDDING_DIM=1024`, `ALLOWED_SOURCE_DOMAIN="nti.sci.eg"`) and runtime dependencies (`qdrant-client>=1.12,<2.0`, `sentence-transformers>=3.0`). `backend/app/contract.py` remains untouched (`RetrievalHit.to_contract()` and `RetrievalResponse.to_retrieved_chunks()` map to `RetrievedChunk`).
 
 ### Quick Start & Complete Run Guide
 
@@ -343,7 +343,7 @@ python -m venv .venv
 # If PowerShell blocks script activation, run:
 # Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 python -m pip install --upgrade pip
-python -m pip install -r backend\requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ```bash
@@ -351,7 +351,7 @@ python -m pip install -r backend\requirements.txt
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -r backend/requirements.txt
+pip install -r requirements.txt
 ```
 
 #### 2. Environment Variables (Host Defaults)
