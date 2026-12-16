@@ -161,6 +161,11 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "التخصص": ("track", "specialization"),
     "تخصص": ("track", "specialization"),
     "تراك": ("track", "course"),
+    "تراكات": ("tracks", "courses"),
+    "كورس": ("course", "track", "training"),
+    "كورسات": ("courses", "tracks", "training"),
+    "دورة": ("course", "training"),
+    "دورات": ("courses", "training"),
     "مسار": ("track", "path"),
     "المسار": ("track", "path"),
     "مدة": ("duration", "months", "hours", "days"),
@@ -179,7 +184,44 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "عملي": ("practical", "hands-on"),
     "تطبيق": ("practical", "hands-on"),
     "نظري": ("theoretical",),
-    "مكافاة": ("allowance", "monthly"),
+    "مكافاة": ("financial", "allowance", "incentives", "monthly"),
+    "دعم مالي": ("financial", "allowance", "incentives", "monthly"),
+    "مقابل مادي": ("financial", "allowance", "incentives", "monthly"),
+    "مالي": ("financial", "allowance", "incentives", "monthly"),
+    "مادي": ("financial", "allowance", "incentives", "monthly"),
+    "حافز": ("financial", "incentives", "allowance", "monthly"),
+    "حوافز": ("financial", "incentives", "allowance", "monthly"),
+    "بدل": ("allowance", "financial", "incentives", "monthly"),
+    "مرتب": ("salary", "allowance", "financial"),
+    "فلوس": ("fees", "cost", "free", "financial", "allowance"),
+    "مجاني": ("free", "scholarship", "funded"),
+    "مجانية": ("free", "scholarship", "funded"),
+    "رسوم": ("fees", "tuition", "cost", "registration"),
+    "مصاريف": ("fees", "tuition", "cost"),
+    "تكلفة": ("cost", "fees", "tuition"),
+    "قرض": ("loan", "financing", "repayment"),
+    "تمويل": ("financing", "loan", "laptop"),
+    "مواصلات": ("transportation", "free"),
+    "اوراق": ("documents", "required", "upload"),
+    "مستندات": ("documents", "required", "upload"),
+    "بطاقة": ("national", "ID", "documents"),
+    "تجنيد": ("military", "service", "certificate"),
+    "عسكرية": ("military", "service", "certificate"),
+    "سن": ("age", "years", "graduation"),
+    "عمر": ("age", "years", "graduation"),
+    "بكالوريوس": ("bachelor", "university", "graduates"),
+    "كلية": ("faculty", "faculties", "university"),
+    "كليات": ("faculties", "faculty", "university"),
+    "جامعة": ("university", "universities"),
+    "جامعات": ("universities", "university"),
+    "تفرغ": ("full-time", "commitment", "employed"),
+    "عمل حر": ("freelancing", "freelance", "career"),
+    "فريلانس": ("freelancing", "freelance"),
+    "توظيف": ("hiring", "employment", "job"),
+    "وظيفة": ("job", "employment", "hiring"),
+    "تليفون": ("telephone", "phone", "contact"),
+    "هاتف": ("telephone", "phone", "contact"),
+    "ايميل": ("email", "contact"),
     "شهادة": ("certificate", "certificates"),
     "شهادات": ("certificates", "certificate"),
     "تقدير": ("GPA", "grade"),
@@ -1037,6 +1079,13 @@ class QueryProcessor:
         """Return True when the query looks like a context-dependent follow-up."""
         if self._find_initiative_mentions(normalized) or self._find_track_codes(normalized):
             return False
+        # Do not flag self-contained Arabic/mixed queries that explicitly name a specific track
+        # or course title (e.g. "هو تراك Graphic Design مدته كام ساعة؟").
+        if re.search(
+            r"(?:تراك|مسار|كورس|دورة|قسم|معمل)\s+[A-Za-z][A-Za-z0-9+#._-]{2,}(?:\s+[A-Za-z][A-Za-z0-9+#._-]{1,})+",
+            normalized,
+        ):
+            return False
         if _DEICTIC_REF_RE.search(normalized):
             return True
         words = normalized.split()
@@ -1114,6 +1163,14 @@ class QueryProcessor:
         phrase_clean = re.sub(r"[^\w\s]+", " ", norm_lex)
         phrase_clean = re.sub(r"\s+", " ", phrase_clean).strip()
         existing_tokens = set(tokenize_for_lexical(text))
+        # Also match single-word lexicon keys after stripping attached Arabic clitic/article prefixes
+        # (e.g., "المكافأة", "بالحضور", "والرسوم", "للمواصلات") so morphological variants expand reliably.
+        stem_tokens = set(existing_tokens)
+        for tok in existing_tokens:
+            if len(tok) >= 4 and _ARABIC_CHAR_RE.search(tok):
+                for pref in ("وال", "بال", "كال", "فال", "لل", "ال", "و", "ب", "ل", "ف", "ك"):
+                    if tok.startswith(pref) and len(tok) - len(pref) >= 3:
+                        stem_tokens.add(tok[len(pref):])
         padded = f" {phrase_clean} "
 
         # Match longer phrases first, then single words.
@@ -1134,7 +1191,7 @@ class QueryProcessor:
             if " " in norm_key:
                 matched = f" {norm_key} " in padded
             else:
-                matched = norm_key in existing_tokens
+                matched = norm_key in stem_tokens
             if not matched:
                 continue
             for term in self.expansion_lexicon[key]:

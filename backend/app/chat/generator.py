@@ -111,7 +111,11 @@ _SYSTEM = {
         "is unavailable.\n"
         "9. If the sources support only part of the question, answer that part accurately "
         "and briefly explain which requested details are not available. Never reject an "
-        "entire question when a useful, supported partial answer is possible.\n"
+        "entire question when a useful, supported partial answer is possible. If the user "
+        "asks whether NTI offers a course, track, or service on a topic and the sources "
+        "describe related NTI labs, services, departments, or tracks on that topic (even if "
+        "not a standalone course), explain what NTI actually offers from the sources and "
+        "note if a standalone course is not explicitly listed—do not reply NO_ANSWER.\n"
         "10. If sources conflict, do not silently choose or combine conflicting information. "
         "Explain briefly that the available sources contain inconsistent information, "
         "unless the sources provide a clear and reliable indication of which information "
@@ -176,7 +180,10 @@ _SYSTEM = {
         "الشروط أو المميزات.\n"
         "9. إذا كانت المصادر تدعم جزءًا فقط من السؤال، أجب عن الجزء المدعوم بدقة "
         "ووضّح باختصار التفاصيل المطلوبة التي لم تتوفر. لا ترفض السؤال بالكامل "
-        "إذا كان بالإمكان تقديم إجابة جزئية مفيدة ومدعومة.\n"
+        "إذا كان بالإمكان تقديم إجابة جزئية مفيدة ومدعومة. وإذا سأل المستخدم (مثل «في كورسات...؟» "
+        "أو «هل يوجد...؟») عن كورس أو مسار أو خدمة في موضوع معين وكانت المصادر تذكر معامل "
+        "أو خدمات أو أقسامًا أو مسارات مرتبطة بهذا الموضوع في المعهد، فوضّح ما يقدمه المعهد "
+        "فعليًا من المصادر مع الإشارة إذا لم يُذكر كورس مستقل—ولا تكتب NO_ANSWER.\n"
         "10. إذا وُجد تعارض بين المصادر، فلا تختَر معلومة أو تدمج المعلومات المتعارضة "
         "دون أساس واضح. وضّح باختصار وجود تعارض، إلا إذا كانت المصادر توضح بشكل موثوق "
         "أي المعلومات أحدث أو المعتمدة.\n"
@@ -287,6 +294,50 @@ for _a, _b in (
     ("لغير", {"non"}),
     ("رسوم", {"fee", "fees", "tuition"}),
     ("التسجيل", {"registration", "register"}),
+    ("جنسية", {"nationality", "egyptian", "egyptians"}),
+    ("الجنسية", {"nationality", "egyptian", "egyptians"}),
+    ("بطاقة", {"national", "id", "card"}),
+    ("قومي", {"national", "id"}),
+    ("اجتياز", {"pass", "passing", "acceptance"}),
+    ("اختبارات", {"tests", "test", "exam", "exams", "acceptance"}),
+    ("اختبار", {"test", "tests", "exam", "acceptance"}),
+    ("ملكية", {"intellectual", "property"}),
+    ("فكرية", {"intellectual", "property"}),
+    ("سلوك", {"behavior", "conduct", "ethical", "professional"}),
+    ("تخصصات", {"specialties", "tracks", "specializations"}),
+    ("دوائر", {"pcb", "circuits", "circuit", "boards", "layer"}),
+    ("مطبوعة", {"printed", "pcb", "antenna"}),
+    ("هوائيات", {"antenna", "antennas", "printed"}),
+    ("لحام", {"soldering", "assembly"}),
+    ("تجميع", {"assembly", "soldering"}),
+    ("حفر", {"drill", "panel", "cutout", "drawings"}),
+    ("مختبرات", {"labs", "lab", "laboratories", "laboratory"}),
+    ("معامل", {"labs", "lab", "laboratories", "laboratory"}),
+    ("لاسلكية", {"wireless", "mobile", "generations"}),
+    ("لاسلكي", {"wireless", "mobile"}),
+    ("محمولة", {"mobile", "phone", "portable"}),
+    ("هواتف", {"phone", "mobile"}),
+    ("متكاملة", {"integrated", "communication", "systems"}),
+    ("انظمة", {"systems", "embedded", "communication"}),
+    ("مدمجة", {"embedded", "systems"}),
+    ("ابحاث", {"research", "innovation"}),
+    ("ابتكار", {"innovation", "research"}),
+    ("انترنت", {"iot", "internet", "things"}),
+    ("اشياء", {"iot", "things"}),
+    ("امن", {"security", "cybersecurity", "information"}),
+    ("بيانات", {"data", "big", "information"}),
+    ("ذكاء", {"ai", "artificial", "intelligence"}),
+    ("اصطناعي", {"ai", "artificial", "intelligence"}),
+    ("تكرار", {"once", "one-time", "repeat"}),
+    ("استفادة", {"benefit", "benefited", "once"}),
+    ("مبادرة", {"initiative", "program"}),
+    ("مبادرات", {"initiatives", "programs"}),
+    ("متطلبات", {"requirements", "prerequisites", "conditions"}),
+    ("مستندات", {"documents", "papers", "upload"}),
+    ("اوراق", {"documents", "papers"}),
+    ("مسح", {"scan", "scanned", "copy"}),
+    ("صورة", {"copy", "photo", "scanned"}),
+    ("تواصل", {"contact", "email", "phone"}),
 ):
     _na = normalize_arabic_for_lexical(_a).casefold()
     _CONCEPT_MAP.setdefault(_na, set()).update(_b)
@@ -408,6 +459,27 @@ def _meaningful_tokens(text: str) -> set[str]:
     }
 
 
+_ARABIC_HAS_CHAR_RE = re.compile(r"[\u0621-\u064A]")
+
+
+def _ar_stem_variants(tok: str) -> set[str]:
+    """Return conservative Arabic prefix-stripped variants for bilingual lexicon lookup."""
+    variants = {tok}
+    if not _ARABIC_HAS_CHAR_RE.search(tok) or len(tok) < 4:
+        return variants
+    for pref in ("وال", "بال", "كال", "فال", "لل", "ال", "و", "ب", "ل", "ف", "ك"):
+        if tok.startswith(pref) and len(tok) - len(pref) >= 3:
+            variants.add(tok[len(pref):])
+    return variants
+
+
+def _concept_matches(tok: str, target_tokens: set[str]) -> bool:
+    for v in _ar_stem_variants(tok):
+        if _CONCEPT_MAP.get(v, set()) & target_tokens:
+            return True
+    return False
+
+
 def _has_lexical_overlap(query: str, chunk_text: str) -> bool:
     q_toks = _meaningful_tokens(query)
     if not q_toks:
@@ -416,7 +488,7 @@ def _has_lexical_overlap(query: str, chunk_text: str) -> bool:
     if q_toks & c_toks:
         return True
     for qt in q_toks:
-        if _CONCEPT_MAP.get(qt, set()) & c_toks:
+        if _concept_matches(qt, c_toks):
             return True
     return False
 
@@ -479,11 +551,11 @@ def _extract_numbers(text: str, *, strip_citations: bool = True, strip_list_nums
     nums: set[str] = set()
     for m in re.finditer(r"\d+(?:[.,]\d+)*", cleaned):
         raw = m.group(0)
-        # Skip version numbers like v1.0 / single punctuation splits cleanly while normalizing thousands commas
+        # Normalize thousands-comma integers without splitting "65,000" into "65" and "000"
         if re.fullmatch(r"\d{1,3}(?:,\d{3})+", raw):
             nums.add(raw.replace(",", ""))
-        else:
-            nums.add(raw)
+            continue
+        nums.add(raw)
         for part in re.findall(r"\d+", raw):
             nums.add(part)
     # Also map small written number words so "four months" <-> "4 months" passes
@@ -616,9 +688,10 @@ def _extract_numeric_bindings(text: str) -> set[tuple[str, str | None, str | Non
                         bindings.add((n, cur, aud))
             continue
 
-        # Otherwise split on sentence/clause boundaries
+        # Otherwise split on sentence/clause/parenthetical/alternative boundaries so
+        # "EGP 1,500 (or USD 250 for non-Egyptians)" binds each fee to its own clause.
         for seg in re.split(
-            r"(?<=[.;،])\s+|,\s+(?=(?:and|while|whereas|but)\b)|\s+\b(?:while|whereas|بينما)\b\s+",
+            r"(?<=[.;،])\s+|[()]+|\s+\b(?:or|while|whereas|and|but)\b\s+|\s+(?:بينما|أو|او)\s+",
             line_clean,
             flags=re.IGNORECASE,
         ):
@@ -712,7 +785,8 @@ def _split_claims(text: str) -> list[str]:
 
 
 def _is_lead_in(claim: str, parsed_facts: Sequence[dict[str, Any]] | None = None) -> bool:
-    plain = re.sub(r"[*_`]+", "", claim).strip()
+    raw_stripped = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", claim).strip()
+    plain = re.sub(r"[*_`]+", "", raw_stripped).strip()
     stripped = plain.rstrip(" :،-").casefold()
     if stripped in {
         "based on the provided sources", "based on the sources", "here are the details",
@@ -720,7 +794,7 @@ def _is_lead_in(claim: str, parsed_facts: Sequence[dict[str, Any]] | None = None
         "فيما يلي التفاصيل", "حسب المصادر الرسمية",
     }:
         return True
-    is_bold_heading = bool(re.fullmatch(r"\*\*[^*\n]{2,80}\*\*:?", claim.strip()))
+    is_bold_heading = bool(re.fullmatch(r"\*\*[^*\n]{2,80}\*\*:?", raw_stripped))
     if (not plain.endswith(":") and not is_bold_heading) or len(plain.split()) > 22:
         return False
     # Claims containing explicit digits, emails, URLs, or track codes must go through factual validation
@@ -778,7 +852,7 @@ def _support_score(claim: str, chunk_facts: dict[str, Any]) -> float:
     direct = c_toks & chunk_facts["tokens"]
     score += 1.5 * len(direct)
     for tok in c_toks - direct:
-        if _CONCEPT_MAP.get(tok, set()) & chunk_facts["tokens"]:
+        if _concept_matches(tok, chunk_facts["tokens"]):
             score += 1.0
     return score
 
@@ -842,15 +916,20 @@ def _claim_is_supported(
     #    (allows ordinary lowercase English paraphrasing while blocking fabricated names/orgs/cities).
     q_proper = {m.group(0).casefold() for m in re.finditer(r"\b[A-Za-z][A-Za-z0-9+#._-]{1,}\b", question)}
     c_no_urls = _URL_RE.sub(" ", _MARKER.sub(" ", claim))
-    # Strip leading bullet/numbering to identify sentence-initial position accurately
+    # Strip leading bullet/numbering and Markdown emphasis so "**Process:** Applicants..."
+    # does not treat label or post-colon sentence-initial words as mid-sentence proper nouns.
     lead_stripped = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", c_no_urls).strip()
+    lead_stripped = re.sub(r"^\*\*[^*:\n]{1,40}:?\*\*:?\s*", "", lead_stripped).strip()
+    lead_stripped = re.sub(r"[*`]+", "", lead_stripped).strip()
     for m in re.finditer(r"\b[A-Za-z][A-Za-z0-9+#._-]{1,}\b", lead_stripped):
         tok = m.group(0)
         tok_low = tok.casefold()
         if tok_low in _COMMON_LATIN_WORDS or tok_low in union_proper or tok_low in union_tokens:
             continue
         is_acronym = len(tok) >= 2 and tok.isupper()
-        is_mid_proper = m.start() > 0 and tok[0].isupper()
+        before = lead_stripped[: m.start()].rstrip()
+        after_sentence_boundary = (not before) or before.endswith((":", ".", "!", "?"))
+        is_mid_proper = (not after_sentence_boundary) and tok[0].isupper()
         if (is_acronym or is_mid_proper) and any(len(f["text_lower"]) >= 25 for f in target_facts):
             if tok_low not in q_proper or not _is_disclaimer(claim):
                 return False
@@ -982,9 +1061,23 @@ def generate_answer(
     if _FOREIGN_SCRIPT_RE.search(reply):
         return _refuse(lang, mid)
 
-    # Reject severe repetition loops (>= 3 identical non-trivial lines or claims)
-    non_empty_lines = [ln.strip() for ln in reply.splitlines() if len(ln.strip()) >= 8]
-    if non_empty_lines and any(non_empty_lines.count(ln) >= 3 for ln in set(non_empty_lines)):
+    # Reject severe repetition loops (>= 3 consecutive identical lines, or >= 3 identical
+    # substantive non-heading lines/claims) without rejecting repeated Markdown sub-headings
+    # like "* **Documents:**" across multiple program sections.
+    raw_lines = [ln.strip() for ln in reply.splitlines() if ln.strip()]
+    consec = 1
+    for idx_ln in range(1, len(raw_lines)):
+        if raw_lines[idx_ln] == raw_lines[idx_ln - 1] and len(raw_lines[idx_ln]) >= 8:
+            consec += 1
+            if consec >= 3:
+                return _refuse(lang, mid)
+        else:
+            consec = 1
+    substantive_lines = [
+        ln for ln in raw_lines
+        if len(ln) >= 30 and not _is_lead_in(ln, parsed_facts)
+    ]
+    if substantive_lines and any(substantive_lines.count(ln) >= 3 for ln in set(substantive_lines)):
         return _refuse(lang, mid)
 
     # 1. Inspect explicit citation markers first: invalid out-of-range markers always refuse.
@@ -1005,7 +1098,10 @@ def generate_answer(
         " ".join(_MARKER.sub("", c).strip(" .،؛:!؟-").casefold().split())
         for c in claims
     ]
-    non_trivial_norm = [nc for nc in norm_claims if len(nc) >= 12]
+    non_trivial_norm = [
+        nc for orig, nc in zip(claims, norm_claims)
+        if len(nc) >= 30 and not _is_lead_in(orig, parsed_facts)
+    ]
     if non_trivial_norm and any(non_trivial_norm.count(nc) >= 3 for nc in set(non_trivial_norm)):
         return _refuse(lang, mid)
 
@@ -1116,7 +1212,13 @@ def generate_answer(
                 scored = [(idx, _support_score(claim, pf)) for idx, pf in enumerate(parsed_facts, 1)]
                 scored.sort(key=lambda item: -item[1])
                 best_idx, best_score = scored[0]
-                if best_score >= 2.0 and _claim_is_supported(claim, [parsed_facts[best_idx - 1]], parsed_facts, question):
+                is_cross_lingual_ar = (
+                    lang == "ar"
+                    and bool(_ARABIC_HAS_CHAR_RE.search(claim))
+                    and not bool(_ARABIC_HAS_CHAR_RE.search(usable[best_idx - 1].text))
+                )
+                min_single_score = 1.0 if is_cross_lingual_ar else 2.0
+                if best_score >= min_single_score and _claim_is_supported(claim, [parsed_facts[best_idx - 1]], parsed_facts, question):
                     kept_claims.append(claim)
                     _record_indices([best_idx])
                     grounded_count += 1
@@ -1133,14 +1235,40 @@ def generate_answer(
                         g_facts = [parsed_facts[i - 1] for i in g_indices]
                         g_tokens = set().union(*(f["tokens"] for f in g_facts))
                         g_score = 1.5 * len(c_toks & g_tokens) + sum(
-                            1.0 for tok in (c_toks - g_tokens) if _CONCEPT_MAP.get(tok, set()) & g_tokens
+                            1.0 for tok in (c_toks - g_tokens) if _concept_matches(tok, g_tokens)
                         )
-                        if g_score >= 2.0 and _claim_is_supported(claim, g_facts, parsed_facts, question):
+                        g_min = 1.0 if (lang == "ar" and bool(_ARABIC_HAS_CHAR_RE.search(claim))) else 2.0
+                        if g_score >= g_min and _claim_is_supported(claim, g_facts, parsed_facts, question):
                             matched_group = g_indices
                             break
+                    if matched_group is None and len(usable) >= 2:
+                        # Allow cross-URL synthesis claims (e.g. comparing attendance 75% vs 80%
+                        # across two retrieved programs) when each contributing chunk has overlap
+                        # and the combined facts pass strict _claim_is_supported validation.
+                        c_nums_synth = _extract_numbers(claim, strip_citations=True, strip_list_nums=True)
+                        pos_indices = [
+                            idx for idx, pf in enumerate(parsed_facts, 1)
+                            if (c_nums_synth and (c_nums_synth & pf["numbers"]))
+                            or (c_toks & pf["tokens"])
+                            or any(_concept_matches(t, pf["tokens"]) for t in c_toks)
+                        ][:3]
+                        if len(pos_indices) >= 2:
+                            pos_facts = [parsed_facts[i - 1] for i in pos_indices]
+                            if _claim_is_supported(claim, pos_facts, parsed_facts, question):
+                                matched_group = pos_indices
                     if matched_group is not None:
                         kept_claims.append(claim)
                         _record_indices(matched_group)
+                        grounded_count += 1
+                    elif (
+                        is_cross_lingual_ar
+                        and grounded_count >= 1
+                        and _claim_is_supported(claim, [parsed_facts[best_idx - 1]], parsed_facts, question)
+                    ):
+                        # Translated Arabic bullet under an already-grounded Arabic answer from English
+                        # chunks where deterministic fact/entity/number/location checks all passed.
+                        kept_claims.append(claim)
+                        _record_indices([best_idx])
                         grounded_count += 1
                     else:
                         dropped_claims.append(claim)

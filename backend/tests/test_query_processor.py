@@ -449,4 +449,15 @@ def test_phase23_intent_boundary_regressions():
     prior_q = qp.process("أنا استفدت قبل كده من HireReady، أقدر أقدم في Career Launch؟")
     assert prior_q.intent == "specific_fact"
 
+    # Self-contained track query with Arabic possessive "مدته" must NOT trigger ambiguous_clarification
+    named_track = qp.process("هو تراك Graphic Design مدته كام ساعة؟")
+    assert not named_track.needs_clarification
+    assert named_track.intent != "ambiguous_clarification"
+
+    # Clitic-aware Arabic->English expansion covers definite/prefixed forms & financial incentives
+    fin_q = qp.process("هاير ريدى بتوفر دعم مالى للطلبة؟")
+    assert "financial" in fin_q.expanded_terms and "allowance" in fin_q.expanded_terms
+    clitic_q = qp.process("هل في مواصلات والمكافأة الشهرية في HireReady؟")
+    assert "transportation" in clitic_q.expanded_terms and "allowance" in clitic_q.expanded_terms
+
 

@@ -741,3 +741,89 @@ def test_broken_numbered_list_repaired_and_broad_coverage_note_added():
     assert not r_broad.refused
     assert len(r_broad.citations) >= 3
     assert "Program 2" in r_broad.answer
+
+
+def test_audit_regressions_repeated_subheadings_comma_numbers_and_currency_clauses():
+    # 1. Repeated short Markdown sub-headings across multiple program sections must NOT refuse.
+    c_multi = [
+        chunk(text="Program A requires national ID and graduation certificate.", url=URL_A, title="Program A"),
+        chunk(text="Program B requires national ID and CV.", url=URL_B, title="Program B"),
+        chunk(text="Program C requires national ID and transcript.", url="https://www.nti.sci.eg/c.html", title="Program C"),
+    ]
+    multi_reply = (
+        "**Program A:**\n* **Documents:**\n* National ID and graduation certificate.\n"
+        "**Program B:**\n* **Documents:**\n* National ID and CV.\n"
+        "**Program C:**\n* **Documents:**\n* National ID and transcript."
+    )
+    r_multi = generate_answer("What documents are required?", c_multi, FakeLLM(multi_reply), "en")
+    assert not r_multi.refused and len(r_multi.citations) == 3
+
+    # 2. Thousands-comma integer "65,000" must match "65000" in chunk without splitting into 65 & 000.
+    c_progig = chunk(text="الحد الأقصى للتمويل 65000 جنيه لمبادرة ProGIG.", url=URL_A, title="ProGIG")
+    r_progig = generate_answer(
+        "ما الحد الأقصى للتمويل في ProGIG؟",
+        [c_progig],
+        FakeLLM("الحد الأقصى للتمويل في مبادرة ProGIG هو 65,000 جنيه."),
+        "ar",
+    )
+    assert not r_progig.refused and "65,000" in r_progig.answer
+
+    # 3. Parenthetical dual-currency fee line must not bind EGP 1,500 to non-Egyptians.
+    c_fees = chunk(
+        text="Engineering Diploma fees: 1500 EGP | 250 USD for non-Egyptians.",
+        url=URL_A,
+        title="Postgraduate Diploma",
+    )
+    r_fees = generate_answer(
+        "What are the Engineering Diploma registration fees?",
+        [c_fees],
+        FakeLLM("* **Registration Fee:** EGP 1,500 (or USD 250 for non-Egyptians)."),
+        "en",
+    )
+    assert not r_fees.refused and "1,500" in r_fees.answer and "250" in r_fees.answer
+
+    # 4. Bold-prefixed bullet label ("* **Process:** Applicants...") must not fail proper-noun check.
+    c_proc = chunk(
+        text="Applicants must create an account on the website to upload documents.",
+        url=URL_A,
+        title="Account Help",
+    )
+    r_proc = generate_answer(
+        "How do I apply?",
+        [c_proc],
+        FakeLLM("* **Process:** Applicants must create an account on the website to upload documents."),
+        "en",
+    )
+    assert not r_proc.refused and "Applicants" in r_proc.answer
+
+    # 5. Cross-lingual Arabic answer translated from English chunk must preserve grounded bullets.
+    c_en_pcb = chunk(
+        text="PCB Lab services include printed circuit board fabrication, printed antenna fab, and full assembly and soldering.",
+        url=URL_A,
+        title="PCB Lab",
+    )
+    r_ar_pcb = generate_answer(
+        "إيه خدمات معمل الـ PCB؟",
+        [c_en_pcb],
+        FakeLLM(
+            "1. **خدمات معمل الـ PCB:**\n"
+            "* تصنيع دوائر إلكترونية مطبوعة (PCB).\n"
+            "* تصنيع هوائيات مطبوعة.\n"
+            "* التجميع الكامل واللحام."
+        ),
+        "ar",
+    )
+    assert not r_ar_pcb.refused
+    assert "هوائيات" in r_ar_pcb.answer and "اللحام" in r_ar_pcb.answer
+
+    # 6. Cross-URL synthesis claim combining numbers from two distinct programs must be preserved.
+    c_dey = chunk(text="DEY requires minimum 75% attendance.", url=URL_A, title="DEY")
+    c_eta = chunk(text="NTI-Huawei ETA requires minimum 80% attendance.", url=URL_B, title="ETA")
+    r_synth = generate_answer(
+        "ما نسبة الحضور المطلوبة؟",
+        [c_dey, c_eta],
+        FakeLLM("نسبة الحضور المطلوبة هي 75% في DEY بينما يشترط برنامج ETA نسبة 80%."),
+        "ar",
+    )
+    assert not r_synth.refused and "75%" in r_synth.answer and "80%" in r_synth.answer
+    assert len(r_synth.citations) == 2
