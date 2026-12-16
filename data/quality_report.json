@@ -1,0 +1,174 @@
+{
+  "schema_version": 3,
+  "completed_at": "2026-12-16T22:19:47+00:00",
+  "record_count": 368,
+  "initiative_count": 25,
+  "record_counts": {
+    "initiative": 27,
+    "initiative_section": 29,
+    "faq": 5,
+    "faq_pair": 93,
+    "category": 76,
+    "track": 137,
+    "shared_module": 1
+  },
+  "section_type_counts": {
+    "overview": 27,
+    "info": 23,
+    "terms": 6,
+    "faq": 98,
+    "category_index": 7,
+    "category": 69,
+    "course": 137,
+    "shared_module": 1
+  },
+  "initiative_counts": {
+    "nti-about": 3,
+    "dey-hireready": 55,
+    "dey-upskilling-evening": 96,
+    "dey-creativa": 63,
+    "dey-career-launch": 30,
+    "nti-specialized-courses": 2,
+    "nti-erp-courses": 4,
+    "nti-international-academies": 13,
+    "nti-huawei-eta": 48,
+    "nti-summer-training": 36,
+    "wazeefa-tech": 1,
+    "nti-postgraduate-diploma": 4,
+    "nti-progig": 1,
+    "nti-ccie-mobile-lab": 1,
+    "nti-scientific-departments": 1,
+    "nti-scientific-labs": 1,
+    "nti-consultation": 1,
+    "nti-publications": 1,
+    "dey-account-help": 1,
+    "eta-account-help": 1,
+    "erp-account-help": 1,
+    "summer-account-help": 1,
+    "nti-contact": 1,
+    "pcb_fabrication": 1,
+    "isdt": 1
+  },
+  "unique_page_count": 0,
+  "category_count": 0,
+  "track_count": 137,
+  "track_occurrence_count": 0,
+  "popup_success_count": 0,
+  "popup_failure_count": 0,
+  "crawl_issue_count": 0,
+  "crawl_issues": [],
+  "validation": {
+    "issues": [],
+    "issue_count": 0,
+    "duplicate_ids": 0,
+    "empty_content_records": 0,
+    "missing_source_urls": 0,
+    "missing_recommendation_urls": 0,
+    "tracks_missing_category": 0,
+    "tracks_missing_target_id": 0,
+    "unresolved_links": 0,
+    "track_status_conflicts": 0,
+    "ambiguous_provenance_records": 0,
+    "example_track_checks": [
+      {
+        "initiative_id": "nti-erp-courses",
+        "website_target_id": "11001",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-hireready",
+        "website_target_id": "5517",
+        "found": true,
+        "name_matches": true,
+        "category_matches": false,
+        "code_matches": true,
+        "category_id_matches": false,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2571",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2581",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2591",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2601",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2602",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2603",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2604",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2611",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      },
+      {
+        "initiative_id": "dey-upskilling-evening",
+        "website_target_id": "2661",
+        "found": true,
+        "name_matches": true,
+        "category_matches": true,
+        "recommendation_url_is_category_url": true
+      }
+    ],
+    "example_track_checks_passed": 10,
+    "example_track_checks_total": 11,
+    "crawl_issue_count": 0
+  },
+  "outputs": {
+    "records": "converted/nti_records.jsonl",
+    "delta": "converted/nti_delta.jsonl",
+    "manifest": "converted/manifest.json",
+    "processed_markdown": "processed/"
+  }
+}

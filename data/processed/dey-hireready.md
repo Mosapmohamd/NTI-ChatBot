@@ -64,8 +64,6 @@ Digital Egypt Youth (DEY) – HireReady > Industry Partners
 
 ![partners](https://www.nti.sci.eg/images/details/partners-r5-2.jpg)
 
-Organizations visible in the source image: WE, Orange, Vodafone, e&, AWS, Appraid, VMware, Huawei, Cisco, IBM, Brightskies, Valeo, Dell EMC, Global Brands Group, ZTE, Valleysoft, avelabs, Sprints, RAYA, Fortinet, AURA-TECH, FEDIS, IT Visionary, Engineering Systems, Intraconsult Telecom, SECURICIP, NEXT Career Development Academy, HITS, elharefa, Atos, CYBERX, ALFA, VECTOR, Sophos, Golden Technology, TECHIP, Intercom, SEITECH, OpenValley, BTC Networks, iBravura, ConServ, summit, DIGITIZE, Rawafed Tech, Mentronix, Almostakbal Technology, Visioneering, CYSHIELD, UC Solutions, Bargasy Motors, Inspire Hub, iVolve, Zero&One, Summit Technical Solutions, zeroSploit, STS, TECH-HUB, Geidea, Swift Act, Tejas Networks, Albetity, Kayan-IT, bmb, Koinonia Enterprises, Click ITS, Codinger, inovasys, EC-Council, Career180, BARQ Systems, Splunk, Hengtong Group, Digital Fortress
-
 ## Terms and General Regulations Governing the Initiative
 
 **Record type:** initiative_section
@@ -202,7 +200,7 @@ scholarship?
 > start of the training, including your full name, national ID
 > number, the training unit you applied for, and the
 > registration number, to the email address
-> [D4m@nti.sci.eg.](mailto:D4m@nti.sci.eg.)
+> [D4m@nti.sci.eg.](mailto:D4m@nti.sci.eg)
 
 14. Can non-Egyptian nationals apply for the scholarship?
 
@@ -377,7 +375,7 @@ A: Acceptance into the scholarship has several stages: * First: Meeting all the 
 Frequently Asked Questions
 
 Q: How can I withdraw from the scholarship?
-A: Send a request to withdraw at least 48 hours before the start of the training, including your full name, national ID number, the training unit you applied for, and the registration number, to the email address [D4m@nti.sci.eg.](mailto:D4m@nti.sci.eg.)
+A: Send a request to withdraw at least 48 hours before the start of the training, including your full name, national ID number, the training unit you applied for, and the registration number, to the email address [D4m@nti.sci.eg.](mailto:D4m@nti.sci.eg)
 
 ## Can non-Egyptian nationals apply for the scholarship?
 
@@ -456,6 +454,8 @@ Digital Egypt Youth (DEY) – HireReady > Digital Egypt Youth – HireReady Init
 
 [![](https://www.nti.sci.eg/dey/images/linkchain3.png)Software Engineering](https://www.nti.sci.eg/dey/courses4m.php?catID=306)
 
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Artificial intelligence](https://www.nti.sci.eg/dey/courses4m.php?catID=307)
+
 [Back](https://www.nti.sci.eg/dey/HireReady.html)
 
 ## Electronics and Embedded Systems
@@ -470,82 +470,80 @@ Digital Egypt Youth (DEY) – HireReady > Electronics and Embedded Systems
 
 #### Category: Electronics and Embedded Systems
 
-[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Analog IC Design
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Digital-Twin Engineering
-
-(Registration closed for this track)](javascript:;)
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Electronics and PCB Design for Industry](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Digital-Twin Engineering](javascript:;)
 
 [Back](https://www.nti.sci.eg/dey/cat4m.php)
 
-## Analog IC Design
+## Electronics and PCB Design for Industry
 
 **Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5005.html
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5006.html
 **Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=301
 
-Digital Egypt Youth (DEY) – HireReady > Electronics and Embedded Systems > Analog IC Design
+Digital Egypt Youth (DEY) – HireReady > Electronics and Embedded Systems > Electronics and PCB Design for Industry
 
-# Analog IC Design   Code: E005
+# Electronics Design for Industry   Code: E006
 
 ## Part 1: Technical Program - Duration: 294 Hours.
 
 ### Overview:
 
-* This course is designed to cover very important basics of Analog Integrated Circuit design. It covers all the way from MOSFET modelling to Complex Analog Block designs. Mainly focused on giving hands-on practical exposure in doing circuit design for a given Analog and mixed signal product. By end of the course, you will learn circuit design in EDA tool, simulation, design verification of typical Analog circuits such as Opamp, PLL, Bandgap, LDO. Course also focus on giving hands-on custom layout, design rule check (DRC), Layout vs. Schematic (LVS), parasitic extraction (PEX), Post-Layout simulation, and generate GDSII file for tape-out. This course will combine an academic viewpoint with practical examples and experience from industry.
+* Smart devices are now everywhere and continuously replacing conventional ones and us. Washing machines, water heaters, watches, TV’s, Mobiles, meters, access controls, cars and even the road signs are now converted into electronic devices running some programs on a piece of hardware HW known as embedded system. Everyday new processors, new sensors and new applications are created.
+* The objective of this track is to enrich the local market with qualified HW designers capable of developing complete and ready for production designs. The targeted skills involve mastering design and simulation tool, deep knowledge on sensors, and actuators circuits, Linear and Switched Mode Power Supplies, Electromagnetic Compatibility, Mastering PCB tool, Thermal design consideration, and Reliability (Life time estimation)
 
 ### Prerequisites:
 
-* Basic knowledge in CMOS Analog design.
-* Basic knowledge in RF circuit design.
+* Basic Knowledge of Circuits.
+* Basic Analytical Skills.
+* Basic knowledge of Statistics.
 
 ### Contents:
 
-* Module I: Analog integrated circuit Design
-  + Introduction to analog IC design.
-  + Semiconductor Basic.
-  + Single stage amplifier.
-    - large signal models to calculate and design transistor biasing;
-    - small signal models to calculate gain-bandwidth, transfer functions;
-    - Frequency response.
-  + current sources/sinks.
-  + Sources of noise and distortion in MOS analogue circuits.
-  + Differential Amplifier analysis.
-  + Basic op-amp design.
-    - gain and phase margin.
-    - Stability.
-    - compensation.
-  + Voltage regulator.
-  + Low drop out regulator design.
-  + Temperature independent reference.
-  + Bandgap reference design.
-  + Introduction to Power management integrated circuit.
-  + Positive feedback concept.
-    - Voltage control oscillator (VCO).
-  + Phase lock loop concept (PLL).
-    - PLL Design.
-  + Data converter concept.
-    - Design Flash ADC.
-    - Design Sigma Delta ADC.
-    - Design SAR ADC.
-  + Layout Techniques.
-  + Design Rule check (DRC).
-  + Layout vs schematic (LVS).
-  + Pex.
-  + Post Layout simulation.
+* Basic Electronic Design (96hr)
+  + Circuit Simulation Tool (LTSpice, Transient, AC, DC, Parametric, Monte Carlo).
+  + ADC Types, Performance and Limitations.
+  + Transcedusers (Analog/digital) and Actuators (Temp, Voltage, Current, Pressure, and Level, Flow, Acceleration, Valves, ..).
+  + Analog Signal Conditioning Filter design and C/C, Practical imitations Opamp Circuits (Amplifiers, Active Filters, Level Shifters, Instrumentation, Multi-vibrators, Log, Rectifiers - Practical Limitations, Offsets, BW and Stability).
+  + Oscillators (Types, Accuracy, and Jitter).
+  + Galvanic Isolation (Types, Power / Speed Limitations).
+  + Protection (ESD/HBM, Transients protection - Devices selection and Limitations MOV, TVS).
+  + Comm. busses (RS232,422, I2C, SPI, UART, CAN).
+  + Practical Transistor Circuits (BJT, MOS Switches, Relay drivers).
+  + Basic Heat sink sizing and selection.
+* Power Supply Design (Construction and Component Selection) (96hr)
+  + Switching mode power supply Basics (Using ready controller chips).
+  + Practical Passive/Active Component Characteristics Parasitic elements (Resistor/inductor/capacitor/Diodes/Thyristors/MOSFETs/IGBTs).
+  + Power circuit design of Non-isolated DC/DC converters.
+  + Power circuit design of Isolated DC/DC converters.
+  + Inductor and Transformer design for switching converters.
+  + Electromagnetic interference (EMI) filter design for switching converters.
+  + Efficiency analysis of switching converters.
+* PCB Design for Manufacturing and Electromagnetic compatibility (96hr)
+  + PCB Design Tool
+    - Component management.
+    - PCB layer stack and layout.
+    - Library and Reuse.
+  + Design for Manufacturing (DFM)
+    - Manufacturing and production Processes.
+    - DFM General Notes.
+    - Introduction for Reliability and Life Time Calculations.
+  + Design for Electromagnetic compatibility (EMC)
+    - EMC Concepts and Standards.
+    - Conducted Emission (Setup, Reduction techniques).
+    - Conducted Immunity (Setup, Pickup mechanisms, Mitigation).
+    - Radiated Emission (Setup, Radiation mechanisms, Mitigation).
+    - Radiated Immunity (Setup, Pickup mechanisms, Mitigation).
+    - EMC Design Guidelines for PCB (Board Structure, Digital, Analog, High Speed, High Voltage and creepage, Shielding).
 
 ### Hands ON:
 
-* Design, simulation, layout, verification (DRC, LVS), and post-layout simulation for the following circuits:
-  1. Single stage amplifier.
-  2. Current source and bandgap reference.
-  3. low-dropout regulator (LDO regulator).
-  4. Differential amplifier.
-  5. Voltage control oscillator.
-  6. PLL.
-  7. ADC/DAC.
+* Labs Sensor Interfacing calibration.
+* PCB design tool.
+* Lab 10W Flyback Power Supply design.
+* EMC Labs (Evaluation of conducted emission of the Power Supply Board).
+* Life time estimation of the Power Supply.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Digital-Twin Engineering
 
@@ -643,7 +641,7 @@ Digital Egypt Youth (DEY) – HireReady > Electronics and Embedded Systems > Dig
 7. Data Management and Analytics.
 8. Edge Computing and AI at the Edge.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Network Infrastructure and Enablers
 
@@ -657,15 +655,7 @@ Digital Egypt Youth (DEY) – HireReady > Network Infrastructure and Enablers
 
 #### Category: Network Infrastructure and Enablers
 
-[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Core Data Network Infrastructure
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Cloud Solutions Architect
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Advanced VoIP and Collaboration Networks
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)NOC (Network Operations Center) Automation Engineer
-
-(Registration closed for this track)](javascript:;)
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Core Data Network Infrastructure](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Cloud Solutions Architect](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Advanced VoIP and Collaboration Networks](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Microsoft Azure Administration](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)NOC (Network Operations Center) Automation Engineer](javascript:;)
 
 [Back](https://www.nti.sci.eg/dey/cat4m.php)
 
@@ -716,7 +706,7 @@ Digital Egypt Youth (DEY) – HireReady > Network Infrastructure and Enablers > 
 * IT Infrastructure Engineer.
 * IT Specialist Engineer.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Cloud Solutions Architect
 
@@ -771,7 +761,7 @@ Digital Egypt Youth (DEY) – HireReady > Network Infrastructure and Enablers > 
 * Cloud Infrastructure Engineer.
 * Cloud Architect Engineer.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Advanced VoIP and Collaboration Networks
 
@@ -943,7 +933,61 @@ Digital Egypt Youth (DEY) – HireReady > Network Infrastructure and Enablers > 
 * Exercises Using Cisco Collaboration Equipment.
 * Exercises Using Avaya Aura Equipment.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
+
+## Microsoft Azure Administration
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5507.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=302
+
+Digital Egypt Youth (DEY) – HireReady > Network Infrastructure and Enablers > Microsoft Azure Administration
+
+# Microsoft Azure Administration   Code: I007
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I007.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Overview:
+
+* This Track is a series of six courses, which provide the skills and knowledge necessary to implement the cores Windows Server 2016/2025 infrastructure in an existing enterprise environment. These courses in total collectively cover implementing, managing, maintaining, and provisioning services and infrastructure in a Windows Server environment. While there is some cross-over in skillset and tasks across the courses, this course primarily covers the initial implementation and configuration of those core services, such as Active Directory Domain Services, networking services, and Hyper-V configuration.
+* Azure fundamentals course teaches the basic cloud concepts, provides a streamlined overview of many Azure services, and guides trainee with hands-on exercises to deploy his very first services for free.
+* Microsoft Azure Administrator provides the foundational knowledge of cloud services and how those services are provided with Microsoft Azure. Manage Azure subscriptions, create and scale virtual machines, implement storage solutions, configure virtual networking, back up and share data, connect Azure and on-premises sites, manage network traffic, implement Azure Active Directory, secure identities, and monitor your solution.
+* Design and Implement Microsoft Azure Network Solutions course provides how to design and implement a secure network infrastructure in Azure and how to establish hybrid connectivity, routing, private access to Azure services, and monitoring in Azure.
+* Introduction to Microsoft 365, Copilot, and AI-powered agents. It introduces learners to the foundational concepts, core services, and administrative controls of Microsoft 365. It then builds upon this foundation by exploring how Copilot and agents can utilize AI to automate tasks, enhance collaboration, and personalize user experiences across the Microsoft 365 suite.
+* Red Hat System Administration I (RH124) is designed for IT professionals without previous Linux system administration experience. The course provides students with Linux administration competence by focusing on core administration tasks. This course also provides a foundation for students who plan to become full-time Linux system administrators by introducing key command-line concepts and enterprise-level tools.
+
+### Prerequisites:
+
+* Communications and Electronics Engineering Graduate
+* Computer Engineering Graduate
+* Computer Science Graduate
+* CCNA
+
+### Contents:
+
+* Windows Server 2016/2025 Administration
+* AZ-900 Microsoft-Azure-Fundamentals
+* AZ-104: Microsoft Azure Administrator
+* AZ-700: Designing and Implementing Microsoft Azure Networking Solutions
+* AB-900T00 Introduction to Microsoft 365 and AI administration
+* Red Hat System Administration I (RH124)
+* Project
+
+### Hands ON:
+
+* Hands on demonstration
+
+### Trainee Job Profile:
+
+* Professional IT
+* System and infrastructure administrators
+* Enterprise Desktop Administrators (EDAs)
+* Microsoft Azure Administrators
+* Microsoft Azure Network Designer
+
+Registration status: unknown
 
 ## NOC (Network Operations Center) Automation Engineer
 
@@ -1000,7 +1044,7 @@ Digital Egypt Youth (DEY) – HireReady > Network Infrastructure and Enablers > 
 * IT Specialist Engineer
 * Datacentre Infrastructure Engineer
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Cybersecurity
 
@@ -1014,17 +1058,125 @@ Digital Egypt Youth (DEY) – HireReady > Cybersecurity
 
 #### Category: Cybersecurity
 
-[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Professional Security Administrator
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Defensive Security Solutions](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Security Operation Center (SOC) Engineering
 
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Blue Team Cyber Security
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Governance, Risk, and Compliance (GRC) Analyst
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)SecOps: Threat Hunting and Incident Response
-
-(Registration closed for this track)](javascript:;)
+(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Professional Security Administrator](javascript:;)
 
 [Back](https://www.nti.sci.eg/dey/cat4m.php)
+
+## Defensive Security Solutions
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5208.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=303
+
+Digital Egypt Youth (DEY) – HireReady > Cybersecurity > Defensive Security Solutions
+
+# Defensive Security Solutions  Code: S008
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/S008.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Overview:
+
+* This track explores the characteristics and tactics used by cyber criminals. It then delves into the technologies, products, and procedures cybersecurity professionals use to combat cybercrime. The track provides an explanation for the core security concepts and skills needed for Network Security and maintaining the integrity, confidentiality, and availability of data and devices. A lot of hands-on labs will be applied on Cisco Firepower, Fortinet FortiGate & Multi-Vendor Security Solutions in order to well trained on the concepts learnt throughout the course of defensive security solutions - while **defense in depth** stacks multiple firewall layers across your network perimeter, segments, and hosts. Filtering at lower layers is fast and lightweight, while inspecting higher layers catches threats hidden inside valid connections or applications.
+* This track leads to many international certificates; Fortinet NSE 4 Exam and Fortinet NSE 5 Exams and Cisco.
+
+### Prerequisites:
+
+* Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.
+* Information and Computer graduates.
+* Information Technology graduates.
+* Computer Science graduates.
+* CCNA or equivalent certificate of network level.
+
+### Contents:
+
+* Network Fundamentals
+* Cisco Security Solutions:
+  + Network Security
+  + Adaptive Security Appliance and Firepower
+* Fortinet Security Solutions:
+  + FortiOS Administration
+  + Forti-Manager (Central Management)
+  + FortiWeb (web Application Firewall)
+  + FortiMail
+* Multi-Vendor Security Solutions
+  + Sophos
+  + Palo Alto
+
+### Hands ON:
+
+* Labs using simulation Tools.
+* Labs using Virtual Machines.
+* Labs using remote cloud Labs.
+
+### Trainee Job Profiles:
+
+* Network Security Engineer
+* Security Systems Administration
+* Security Solutions Architect
+
+Registration status: unknown
+
+## Security Operation Center (SOC) Engineering
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5205.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=303
+
+Digital Egypt Youth (DEY) – HireReady > Cybersecurity > Security Operation Center (SOC) Engineering
+
+# Security Operation Center (SOC) Engineering  Code: S005
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/S005.jpg?ver=2.00)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Overview:
+
+* Cybersecurity skills are now among the most required skills as the business world has shifted towards a digital operational framework, and business data and organizational assets face an enormous risk of cyber violations and cyberattacks.
+* This track teaches students the underlying principles of penetration testing and ethical hacking. The course explores the tools and techniques used by hackers to break into any computer system.
+* But every crime leaves a digital footprint and through forensic analysis you will gain the skills to track those footprints, reveal these pieces of evidence, decode them, and report them using various analysis systems including Security Onion, QRadar, Forti-Analyzer, Forti-SIEM and Forti-SOAR.
+* Also, the course will deeply explain how to respond to such attacks by preparing an appropriate Incident Response Plan.
+
+### Prerequisites:
+
+* Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.
+* Information and Computer graduates.
+* Information Technology graduates.
+* Computer Science graduates.
+* CCNA or equivalent certificate of network level.
+
+### Contents:
+
+* Network Fundamentals
+* Linux RedHat Administration-I
+* FortiGate Operator
+* Network Penetration Testing
+* Cisco Cyber Security Associate
+* Fortinet Forti-Analyzer Analyst
+* Fortinet FortiSIEM
+* Fortinet FortiSOAR
+* SPLUNK
+* IBM QRadar
+* Endpoint Detection and Response (EDR)
+
+### Hands ON:
+
+* Labs using simulation Tools.
+* Labs using Virtual Machines.
+* Labs using remote cloud Labs.
+
+### Trainee Job Profile:
+
+* Cybersecurity Engineer
+* SOC Analyst (Tier1)
+* SOC Analyst (Tier 2)
+* Endpoint Security Engineer
+
+Registration status: (Registration closed for this track)
 
 ## Professional Security Administrator
 
@@ -1092,200 +1244,7 @@ Digital Egypt Youth (DEY) – HireReady > Cybersecurity > Professional Security 
 * Cyber Defense Analyst
 * Cybersecurity Analyst
 
-Registration status: (Registration closed for this track)
-
-## Blue Team Cyber Security
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5209.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=303
-
-Digital Egypt Youth (DEY) – HireReady > Cybersecurity > Blue Team Cyber Security
-
-# Blue Team Cyber Security   Code: S009
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/S009.jpg?v=202609)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Overview:
-
-* Develop advanced defensive capabilities and threat mitigation strategies with our comprehensive Blue Team Cyber Security Bootcamp. This rigorous training program equips participants with essential, hands-on technical expertise starting from core network fundamentals and enterprise system administration in Linux and Windows environments. Students will master critical defensive disciplines, including Active Directory security, Identity and Access Management (IAM), cryptography, and robust system hardening to establish a secure foundation against modern enterprise vulnerabilities.
-* Building upon these essentials, the curriculum advances into specialized security domains such as cloud and container security, malware analysis using YARA rules, and Zero Trust architecture. Participants will gain practical, real-world proficiency utilizing industry-leading defense platforms—including Fortigate, FortiAnalyzer, and FortiManager—to monitor networks, evaluate alerts, and manage incident responses. Designed to bridge the gap between theory and execution, this bootcamp prepares graduates to safeguard critical infrastructure and excel in high-demand defensive cybersecurity roles.
-
-### Target Audience:
-
-* Communications and Electronics Engineering Graduate
-* Computer Engineering Graduate
-* Computer and Information and Artificial Intelligence Graduate
-* Computer Science Graduate
-
-### Prerequisites:
-
-* CCNA
-
-### Contents:
-
-* Network Fundamentals
-* Red Hat System Administration I
-* Cisco CyberOps Associate
-* Cryptography and PKI
-* Windows System Security
-* Linux System Security
-* Identity and Access Management (IAM)
-* Fortigate Administrator
-* FotiAnalyser Administrator
-* FortiManager Administrator
-* Malware Analysis
-* AWS Cloud Security
-* Containers Security
-* Zero Trust
-
-### Hands ON:
-
-* Labs on Cisco equipment
-* Virtual machines
-* Emulation tools
-
-### Certificates:
-
-* **FortiGate Administrator (**Academic Certificate+ Voucher**)**
-* **FortiAnalyzer Administrator (**Academic Certificate + Voucher**)**
-* **FortiManager Administrator** (Academic Certificate + Voucher)
-* **Cisco CyberOps** **Associate** (Academic Certificate+ Voucher)
-* **Red Hat System Administration 1** (Academic Certificate + Voucher)
-* **AWS Cloud Practitioner** (Academic Certificate)
-
-### Job Profile:
-
-* Cybersecurity Engineer
-* Security Monitoring Engineer
-* Network Security Engineer
-* Identity and Access Management (IAM) Engineer
-* Endpoint Security Engineer
-* Cloud Security Engineer
-
-Registration status: (Registration closed for this track)
-
-## Governance, Risk, and Compliance (GRC) Analyst
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5212.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=303
-
-Digital Egypt Youth (DEY) – HireReady > Cybersecurity > Governance, Risk, and Compliance (GRC) Analyst
-
-# Governance, Risk, and Compliance (GRC) Analyst   Code: S012
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/S012.jpg?v=202609)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Overview:
-
-* In today’s interconnected digital landscape, organizations face increasing regulatory requirements, evolving cyber threats, and the growing need for strong governance and risk management practices. Governance, Risk, and Compliance (GRC) provides a structured approach to align security initiatives with business objectives, manage risk effectively, and ensure adherence to standards and regulations.
-* This program offers a comprehensive exploration of GRC principles, covering governance structures, risk management methodologies, compliance processes, and the use of GRC tools for effective program implementation. Participants will learn to build and maintain compliance programs, conduct risk assessments, draft governance policies, implement controls, and prepare for audits.
-* By the end of the program, learners will be equipped with the knowledge and hands-on experience required to function as effective GRC analysts and compliance professionals, bridging the gap between technical security operations and business strategy.
-
-### Prerequisites:
-
-* Basic IT and security knowledge.
-* Awareness of organizational processes and regulatory environments.
-* CCNA.
-
-### Contents:
-
-* Module 1: Introduction to GRC & Frameworks (ISO 27001, NIST CSF, SOC 2, PCI-DSS, GDPR) (3 Days).
-* Module 2: ISO 27001 Deep Dive (ISMS, Annex A, Risk Treatment, Certification Process) + Labs (6 Days).
-* Module 3: Risk Management (NIST RMF, Threat Modeling, Risk Scoring, BIA) + Risk Register Lab (5 Days).
-* Module 4: Compliance Programs (PCI-DSS, SOC 2, HIPAA, Evidence Collection, Gap Assessments) + Mock Audit (5 Days).
-* Module 5: GRC Tools & Automation (RSA Archer, ServiceNow GRC, OpenGRC, Dashboards) + Labs (4 Days).
-* Module 6: Governance & Policy Development (Policies, RACI, Awareness Programs) + Writing Exercises (4 Days).
-* Module 7: Risk & Compliance in Cloud & Emerging Tech (ISO 27017, CSA CCM, GDPR/CCPA, AI Governance) + Case Study (4 Days).
-* Module 8: Auditing, Monitoring & Continuous Improvement (Internal Audit, Control Testing, Corrective Actions) + Mock Audit (3 Days).
-* Module 9: Career-Focused GRC Analyst Skills (Risk Reports, Roadmaps, Portfolio Building, Mock Interview) (5 Days).
-* Capstone Project: End-to-End GRC Project (ISMS Scope, Risk Assessment, Policy Drafting, Compliance Audit Simulation, Presentation) (3 Days).
-
-### Facilities:
-
-* Hands on Labs using simulation Tools.
-* Hands on Labs using Virtual Machines.
-
-### Job Profile:
-
-* Governance, Risk, and Compliance (GRC) Analyst.
-* GRC Officer.
-* GRC Consultant.
-* Information Security GRC Specialist.
-
-Registration status: (Registration closed for this track)
-
-## SecOps: Threat Hunting and Incident Response
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5213.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=303
-
-Digital Egypt Youth (DEY) – HireReady > Cybersecurity > SecOps: Threat Hunting and Incident Response
-
-# SecOps: Threat Hunting and Incident Response  Code: S013
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/S013.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Overview:
-
-* This course provides a comprehensive, hands-on foundation in modern Security Operations Center (SOC) environments, blending essential technical skills with advanced defensive strategies. Participants begin by mastering critical infrastructure components—such as IP networking, Linux system administration, and foundational programming using Python, PowerShell, and Bash—tailored specifically for day-to-day SOC operations. Building upon this technical base, students explore core security monitoring through Cisco CyberOps Associate training while gaining practical proficiency with industry-leading analytical platforms like FortiSIEM and FortiAnalyzer to detect, triage, and analyze live network events.
-* The second half of the program transitions into proactive defense, threat intelligence, and structured incident management workflows central to any high-performing SOC. Learners delve into Cyber Threat Intelligence (CTI) frameworks, such as MITRE ATT&CK and the Cyber Kill Chain, before advancing to sophisticated threat hunting methodologies, adversary emulation, and detection engineering using Sigma rules. Finally, the curriculum covers the complete incident response lifecycle, escalation protocols, and introductory digital forensics, equipping analysts with the vital skills needed to reduce dwell times, investigate complex intrusions, preserve evidence integrity, and successfully coordinate remediation efforts within enterprise security operations.
-
-### Target Audience
-
-* Communications and Electronics Engineering Graduate.
-* Computer Engineering Graduate.
-* Computer and Information and Artificial Intelligence Graduate.
-* Computer Science Graduate.
-
-### Prerequisites
-
-* CCNA
-
-### Contents:
-
-* IP Networking Review
-* Red Hat System Administration 1
-* Python for Security
-* Scripting languages foundation
-* Cisco CyberOps Associate
-* ForiSIEM Analyst
-* Threat Intelligence
-* FortiAnalyzer Analyst
-* Threat Hunting
-* Incident Response
-* Introduction to Digital Forensics
-
-### Hands ON:
-
-* **Lab Environment Construction:** Build a multi-VM lab including Domain Controller, Windows Clients, Firewall (pfSense), and Log Aggregation Platform (ELK/HELK) on VMware ESXI.
-* **Tool Configuration & Deployment:** Install, configure, and manage security/logging tools like Sysmon, Winlogbeat, and CALDERA agents.
-
-### Certificates:
-
-* Red Hat System Administration 1 (Academic Certificate + Voucher)
-* Cisco CyberOps Associate (Academic Certificate + Voucher)
-* ForiSIEM Analyst (Academic Certificate + Voucher)
-* FortiAnalyser Analyst (Academic Certificate + Voucher)
-
-### Job Profile:
-
-* Security Operations Centre (SOC) Analyst (Tier1)
-* Security Operations Centre (SOC) Analyst (Tier 2)
-* Cyber Threat Intelligence (CTI) Analyst
-* Threat Hunter
-* Security Analyst
-* Detection Engineer
-
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## DevOps Engineering
 
@@ -1299,70 +1258,9 @@ Digital Egypt Youth (DEY) – HireReady > DevOps Engineering
 
 #### Category: DevOps Engineering
 
-[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Cloud DevOps Accelerator
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Professional DevSecOps Engineer
-
-(Registration closed for this track)](javascript:;)
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Professional DevSecOps Engineer](javascript:;)
 
 [Back](https://www.nti.sci.eg/dey/cat4m.php)
-
-## Cloud DevOps Accelerator
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5301.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=304
-
-Digital Egypt Youth (DEY) – HireReady > DevOps Engineering > Cloud DevOps Accelerator
-
-# Cloud DevOps Accelerator   Code: D001
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/D001.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Overview:
-
-* A “DevOps Accelerator” is a subcategory of Professional Services. It means that the provider has a proven, systematic, and repeatable process to help companies achieve a certain level of organizational “DevOps” maturity.
-* This track targets Computer, Communication & Electronics Engineers in addition to Graduates of Faculty of Computer and Information. It leads to many international certificates such as; Red Hat Certified System Administrator (RHCSA) exam (EX200), Red Hat Certified OpenShift Administrator exam (EX280), Amazon Cloud Practitioner AWS (CLF-C01), AWS Certified Solutions Architect- Associate (SAA-C03), and AWS Certified Security - Specialty exam (SCS-C03).
-
-### Prerequisites:
-
-* CCNA.
-* Fundamentals of Linux amd Cloud Concepts.
-
-### Contents:
-
-* Cloud and Virtualization Concepts.
-* Linux Red Hat System Administration (RHCSA).
-* AWS Cloud Practitioner.
-* AWS Solutions Architect.
-* AWS Cloud Security Foundations.
-* Red Hat Enterprise Linux Automation with Ansible (RH294).
-* Kubernetes/Helm.
-* Red Hat OpenShift Introduction to Containers.
-* Red Hat OpenShift Development I (DO188).
-* Red Hat OpenShift Administration I (DO180).
-* Infrastructure-as-Code (IaC) Tools for cloud: Terraform/CloudFormation/Ansible.
-* Version control tools: Git.
-* CI/CD Tools: GitLab/Jenkins.
-* Capstone Project.
-
-### Hands ON:
-
-* Labs using simulation tools.
-* Labs using virtual machines.
-* Labs using remote cloud Labs.
-
-### Job Profiles:
-
-* Cloud DevOps Engineer.
-* DevOps/SecDevOps Engineer.
-* System Admin Engineer.
-* Cloud Infrastructure Engineer.
-* OpenShift Engineer.
-
-Registration status: (Registration closed for this track)
 
 ## Professional DevSecOps Engineer
 
@@ -1537,7 +1435,7 @@ Digital Egypt Youth (DEY) – HireReady > DevOps Engineering > Professional DevS
 * Security-focused Site Reliability Engineer (SRE).
 * Cloud Security Specialist.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Telecom Engineering
 
@@ -1551,13 +1449,7 @@ Digital Egypt Youth (DEY) – HireReady > Telecom Engineering
 
 #### Category: Telecom Engineering
 
-[![](https://www.nti.sci.eg/dey/images/linkchain3.png)M-NOVA: Mobile Network Planning, Optimization, Virtualization and Automation
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Next-Generation Telecom Engineer
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)AI-Powered Mobile Networks
-
-(Registration closed for this track)](javascript:;)
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)M-NOVA: Mobile Network Planning, Optimization, Virtualization and Automation](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Next-Generation Telecom Engineer](javascript:;)
 
 [Back](https://www.nti.sci.eg/dey/cat4m.php)
 
@@ -1757,7 +1649,7 @@ Digital Egypt Youth (DEY) – HireReady > Telecom Engineering > M-NOVA: Mobile N
 * Hands-on experience with real-life practical equipment used in the mobile provider fields.
 * Live 3G/4G Legacy Lab & Advanced 5G Standalone (SA) Native Cloud Lab.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Next-Generation Telecom Engineer
 
@@ -1859,77 +1751,7 @@ Digital Egypt Youth (DEY) – HireReady > Telecom Engineering > Next-Generation 
   + Flight Path Based Dynamic UAV Radio Resource Allocation Procedure.
   + Flow Diagram: Flight Path Based Dynamic UAV Radio Resource Allocation.
 
-Registration status: (Registration closed for this track)
-
-## AI-Powered Mobile Networks
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5405.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=305
-
-Digital Egypt Youth (DEY) – HireReady > Telecom Engineering > AI-Powered Mobile Networks
-
-# AI-Powered Mobile Networks  Code: W005
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/W005.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Objectives:
-
-* In the rapidly evolving landscape of telecommunications, cellular networks have undergone a profound transformation. The proliferation of connected devices and the escalating demands for data-intensive applications have pushed these networks to their limits. To meet these challenges, a new approach is required. AI, a field that has witnessed remarkable advancements in recent years, offers a promising solution. By leveraging the power of AI, cellular networks can become more efficient, reliable, responsive to the needs of users, and autonomous. AI’s ability to analyze vast amounts of data, learn from patterns, and make intelligent decisions in real-time has positioned it as a critical enabler of next-generation communication systems
-* This course examines the impact and evolution of Artificial Intelligence and Machine Learning and its role in modern mobile networks. It explores key developments including the role of Big Data, Machine Learning models and the emergence of Generative AI. The course also focuses on the implementation of AI and ML in 5G Networks for management & orchestration, analytics, anomaly detection, resource optimization, energy efficiency and network slicing.
-
-### Prerequisites:
-
-* Understand communication systems and wireless network knowledge.
-* Understand basic IT & network knowledge.
-* Electronics and Communications Engineers.
-* Computer Engineers.
-
-### Contents:
-
-* Mobile Networks survey (AMPS, GSM, UMTS, HSPA+).
-* The Main components of LTE and 5G Network Architecture, Technologies and applications.
-* Mobile Networks Lab.
-* Cloud, virtualization and Containerization concepts.
-* Open RAN Evolution:
-  + Splitting.
-  + Virtualization,
-  + and Traffic Steering.
-* Open RAN Labs.
-* Artificial Intelligence:
-  + A Brief History and AI Functionality.
-  + Narrow, General and Superintelligence.
-  + Ethics and Artificial Intelligence.
-  + AI Regulation: A Global Challenge.
-* The Evolution of Machine Learning:
-  + Machine Learning Methods.
-  + Neural Networks and Deep Learning.
-  + Machine Learning Evaluation.
-* The Emergence of Generative AI:
-  + Key Concepts.
-  + Key Technologies and Algorithms.
-  + Generative AI Applications.
-  + Ethical, Legal and Regulatory Concerns.
-* AI and Network Analytics:
-  + Network Analytics in 5G.
-  + NWDAF (Network Data Analytics Function).
-  + Management Data Analytics.
-  + NWDAF and Machine Learning.
-  + Machine Learning Model Provisioning.
-* AI in the RAN.
-* AI in the Physical Layer (PHY) Layer (AI Enabled Beam Management (BM)).
-* AI in Data Link Layer (L2) and Network Layer (L3).
-* AI in the RAN Lab.
-* AI’s Role in Various RAN Architectures.
-* AI in Cloud RAN, AI in Open RAN and AI Capabilities.
-* AI in Core Networks, BSS/OSS, and Network Management.
-* Network Data Analytics Functions (NWDAF).
-* End-to-End Processes for the Deployment of AI in Networks.
-* Trustworthy and Responsible AI and The Future of AI in Networks.
-
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Software Engineering
 
@@ -1943,91 +1765,11 @@ Digital Egypt Youth (DEY) – HireReady > Software Engineering
 
 #### Category: Software Engineering
 
-[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Service Oriented Architecture (SOA) and Microservices
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Software Testing Engineer](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Odoo ERP Specialist
 
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Software Testing Engineer
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Agentic AI Developer
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Odoo ERP Specialist
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Computer Vision and LLM Engineering
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)AIOps Engineer
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Enterprise Java Developer
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Big Data Engineering
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)AI in Data Analysis
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)DataOps Engineering
-
-(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)SAP ERP: Business Processes and Applications (FICO Module)
-
-(Registration closed for this track)](javascript:;)
+(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Enterprise Java Developer](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Application Development and Integration](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)DataOps Engineering](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)SAP ERP: Business Processes and Applications (FICO Module)](javascript:;)
 
 [Back](https://www.nti.sci.eg/dey/cat4m.php)
-
-## Service Oriented Architecture (SOA) and Microservices
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5505.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
-
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > Service Oriented Architecture (SOA) and Microservices
-
-# Service Oriented Architecture (SOA) and Microservices   Code: I005
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I005.jpg?v=5505-2)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Overview:
-
-* IBM Cloud Pak® for Integration offers a powerful, integrated platform for deploying containerized integration capabilities as part of a Red Hat OpenShift deployment environment. With Cloud Pak for Integration, your organization can easily connect applications, systems, and services as part of a managed, scalable, and secure environment. After finishing this track, the trainee will have very good knowledge about hyper-cloud architecture and how to create a SOA solution.
-
-### Prerequisites:
-
-* Database Foundation
-* Fair knowledge with API’s and integration.
-* Knowledge with software development and creating enterprise solutions.
-* Very good knowledge with SDLC.
-* Good knowledge with SCRUM framework.
-* Good knowledge with Java development.
-
-### Contents:
-
-* Cloud and Virtualization Concepts
-* Red Hat Linux Administration
-* Red Hat OpenShift, Containers and Kubernetes
-* Java Backend
-* Messages and Queuing
-* Developing Applications for IBM MQ with JMS
-* Create, Secure, and Publish APIs with IBM API Connect
-* IBM App Connect Enterprise Application Development
-* IBM Enterprise content management (ECM) solutions
-* IBM Business Process Manager (BPM)- Business Automation Workflow (BAW)
-* IBM Operational Decision Manager (ODM)
-* IBM Watsonx
-* IBM Robotic Process Automation (RPA)
-
-### Hands ON:
-
-* Labs using simulation tools.
-* Labs using virtual machines.
-* Labs using remote cloud Labs.
-
-### Job Profiles:
-
-* Systems Integration Engineer
-* Microservices / SOA Developer
-* Software Integration Engineer
-* BPM Platform Engineer
-* ECM Engineer
-* Infrastructure OpenShift Engineer
-
-Registration status: (Registration closed for this track)
 
 ## Software Testing Engineer
 
@@ -2168,85 +1910,7 @@ Digital Egypt Youth (DEY) – HireReady > Software Engineering > Software Testin
 * Software Tester / Quality Control (QC) Engineer.
 * Software QC/QA Specialist.
 
-Registration status: (Registration closed for this track)
-
-## Agentic AI Developer
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5517.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
-
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > Agentic AI Developer
-
-# Agentic AI Developer   Code: I017
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I017.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Objectives:
-
-* This program is designed to prepare AI graduates for the job market by equipping them with the practical skills needed to build real-world Agentic AI systems. Through hands-on training in LLMs, NLP, RAG, tool integration, and multi-agent frameworks, participants gain the industry-ready expertise required to develop autonomous AI agents and succeed in modern AI engineering roles.
-
-### Who May Apply?
-
-* Graduates of:
-  + Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.
-  + Engineering of Science (Computer Science, Statistics and Mathematics).
-  + Computing and Informatics.
-  + Computing and Artificial Intelligence.
-  + Computing and Data Science.
-
-### Contents:
-
-* Introduction to Agentic AI.
-* Agentic AI ecosystem and toolchains.
-* NLP Foundations for Agentic Systems.
-* NLP as the "engine" of Agentic AI.
-* Text preprocessing & pipelines.
-* LLM Fundamentals & Transformer Architecture.
-* Encoder–Decoder vs Decoder-only architectures.
-* Attention, self-attention, multi-head attention, Positional encoding.
-* Model selection: GPT, LLaMA, Mistral, Phi, Qwen.
-* Prompt Engineering for NLP & Agents.
-* Tools, Skills & Function Calling.
-* Memory Systems & Vector Databases.
-* Reasoning, Planning & Task Decomposition.
-* LLM-driven planning algorithms.
-* Multi-Agent Systems.
-* RAG (Retrieval-Augmented Generation) for NLP Agents.
-* Text Workflows & Document Intelligence.
-* Software Engineering for Agentic AI Systems.
-* Building Agents with LangChain.
-* Autonomous Agents & Self-Improving Systems.
-* NLP Automation & External Integration.
-* Agents for Data Engineering & Machine Learning.
-* Agent Frameworks such as (LangChain, LangGraph ..etc)
-* Model Context Protocol (MCP)
-* AI Safety and Guardrails such as ( Prompt Injection, Jailbreak Attacks , Data Leakage )
-* Deployment, Scaling & Monitoring.
-* Capstone Projects.
-
-### Job Profiles:
-
-* **Agentic AI Engineer:**
-   Builds intelligent autonomous agents that can reason, plan, use tools, access memory, and perform multi-step tasks. Focuses on creating end-to-end agent workflows using LLMs.
-* **LLM Application Developer:**
-   Develops applications powered by Large Language Models (GPT, LLaMA, Mistral). Builds APIs, chat systems, assistants, and integrates LLMs into software products.
-* **NLP Engineer:**
-   Works on text processing, embeddings, classification, summarization, document analysis, and language understanding. Designs pipelines for text-heavy applications.
-* **RAG Engineer (Retrieval-Augmented Generation Engineer):**
-   Builds knowledge systems that combine vector databases, embeddings, and LLMs to enable accurate, grounded responses. Designs RAG pipelines for enterprise data.
-* **AI Automation Engineer:**
-   Uses LLMs and agents to automate business processes such as document processing, reporting, email handling, customer support, and workflow execution.
-* **Multi-Agent System Developer:**
-   Creates teams of agents that collaborate to complete complex tasks. Uses frameworks like CrewAI and LangGraph to build multi-agent workflows and communication.
-* **Conversational AI Developer:**
-   Builds chatbots, voice assistants, and long-context conversational systems with memory, intent detection, and multi-turn dialogue management.
-* **AI Integration / Solutions Engineer:**
-   Integrates LLMs, agents, APIs, and enterprise systems. Builds production-ready solutions, deploys models, manages scalability, and connects AI agents to tools and databases.
-
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
 ## Odoo ERP Specialist
 
@@ -2336,198 +2000,6 @@ Digital Egypt Youth (DEY) – HireReady > Software Engineering > Odoo ERP Specia
 
 * Odoo ERP Developer.
 * Odoo ERP Implementor.
-
-Registration status: (Registration closed for this track)
-
-## Computer Vision and LLM Engineering
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5522.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
-
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > Computer Vision and LLM Engineering
-
-# Computer Vision and LLM Engineering   Code:I020
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I020.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Objectives:
-
-* To equip participants with a comprehensive understanding and practical skills in the end-to-end lifecycle of Computer Vision projects, from data acquisition and engineering, through advanced model development using machine learning and deep learning, to deployment and MLOps considerations
-
-### Target Audience:
-
-* Computer Science/Information Technology graduates.
-* AI students/graduates with existing programming and foundational AI knowledge.
-* Software developers looking to specialize in Computer Vision.
-
-### Prerequisites:
-
-* Solid Python programming skills.
-* Understanding of basic linear algebra, calculus, and probability.
-* Familiarity with fundamental Machine Learning concepts (recommended).
-
-### Contents:
-
-* AI fundamentals and real-world applications.
-* Machine learning basics and model types.
-* Deep learning and neural network foundations.
-* Data preprocessing and feature engineering.
-* Image processing fundamentals.
-* CNN architectures for vision tasks.
-* Object detection and tracking systems.
-* Image segmentation techniques.
-* Face recognition and visual analytics.
-* Video understanding and real-time vision systems.
-* Training, evaluation, and tuning of vision models.
-* Model deployment for computer vision applications.
-* Edge AI for real-time inference.
-* MLOps basics for production AI systems.
-* AI pipelines and workflow automation.
-* NLP fundamentals and text processing.
-* Transformer architecture and attention mechanisms.
-* Large Language Models (LLMs) fundamentals.
-* Prompt engineering techniques.
-* RAG systems (Retrieval-Augmented Generation).
-* Fine-tuning and adapting LLMs.
-* AI chatbots and intelligent assistants.
-* Multi-modal AI (text, image, video fusion).
-* AI agents fundamentals and autonomous workflows.
-* Agent-based systems for task automation.
-* Workflow automation using AI agents.
-* Integration of agents with APIs and external tools.
-* Computer vision + agent integration systems.
-* Automation pipelines for AI-driven systems.
-* AI orchestration and multi-agent systems.
-* Industrial and enterprise AI use cases.
-* Capstone Project.
-
-### AI Computer Vision – Job Profiles:
-
-* Job Title: Computer Vision Engineer
-
-  Key Responsibilities: Build and deploy models for object detection, segmentation, and tracking.
-* Job Title: AI Vision Specialist
-
-  Key Responsibilities: Integrate CV systems into business products (e.g., quality control, AR/VR).
-* Job Title: Machine Learning Engineer (Vision)
-
-  Key Responsibilities: Develop end-to-end vision-based ML pipelines.
-* Job Title: Deep Learning Engineer
-
-  Key Responsibilities: Specialize in CNNs, segmentation, and image classification models.
-* Job Title: Research Scientist – Computer Vision
-
-  Key Responsibilities: Conduct R&D on novel CV architectures and algorithms.
-* Job Title: Autonomous Systems Engineer
-
-  Key Responsibilities: Apply CV in robotics, drones, and self-driving technologies.
-* Job Title: Medical Imaging Engineer
-
-  Key Responsibilities: Apply CV techniques in healthcare imaging diagnostics (e.g., X-ray, MRI).
-* Job Title: AI Annotation Team Lead
-
-  Key Responsibilities: Manage image labeling/annotation operations for training vision models.
-
-Registration status: (Registration closed for this track)
-
-## AIOps Engineer
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5521.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
-
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > AIOps Engineer
-
-# AIOps Engineer  Code: I021
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I021.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Objectives:
-
-* The AIOps Engineer rack is designed to equip participants with the advanced skills required to build, manage, and automate modern IT operations using AI, machine learning, observability, and cloud-native technologies. Through hands-on training with enterprise tools, real-world projects, and deep technical modules, learners gain the capability to monitor complex systems, automate incident response, enhance reliability, and implement intelligent operations across cloud and Kubernetes environments—preparing them for high-demand roles in AIOps, SRE, DevOps, automation, and observability engineering.
-
-### Who May Apply?
-
-* Graduates of:
-  + Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.
-  + Engineering of Science (Computer Science, Statistics and Mathematics).
-  + Computing and Informatics.
-  + Computing and Artificial Intelligence.
-  + Computing and Data Science.
-
-### Contents:
-
-* IT Operations Foundations
-  + Modern IT Operations (ITOps, SRE, DevOps, NOC vs SOC).
-  + Cloud-native architectures: Containers, Microservices, APIs.
-  + Infrastructure basics: Linux, Networking, Virtualization.
-  + Observability vs Monitoring.
-  + Incident Management Lifecycle (ITIL basics).
-* Introduction to AIOps
-  + What is AIOps?
-  + AIOps platform architecture.
-  + AIOps use cases in enterprises.
-  + Data sources: Logs, Metrics, Traces, Events.
-  + Big Data for AIOps.
-* Observability & Telemetry Engineering
-  + Telemetry pipeline architecture.
-  + Metrics monitoring basics.
-  + Tracing microservices.
-  + Log aggregation and parsing.
-* Machine Learning for AIOps
-  + ML basics for anomaly detection.
-  + Forecasting & time series.
-  + Clustering operational data.
-  + Noise reduction & event grouping.
-* Event Correlation & Root Cause Analysis
-  + Event Correlation Models.
-  + Knowledge graphs for AIOps.
-  + Dependency mapping & service topology.
-  + RCA workflows in SRE
-* Automation & Self-Healing
-  + Runbooks & playbooks.
-  + Auto-remediation logic.
-  + Event-driven automation.
-  + Closed-loop automation.
-* Enterprise AIOps Platforms
-  + Dynatrace AIOps.
-  + Datadog AIOps.
-  + New Relic AIOps.
-  + Splunk ITSI.
-  + IBM Watson AIOps.
-  + Elastic Observability.
-* Cloud & Kubernetes Observability
-  + Container monitoring.
-  + Kubernetes monitoring & logging.
-  + Cloud-native observability.
-  + KEDA, HPA, service mesh observability (Istio).
-* SRE & Reliability Automation
-  + SLIs, SLOs, Error Budgets.
-  + SRE incident management.
-  + Reliability decision-making.
-  + Postmortem writing.
-  + Chaos engineering basics.
-* Capstone Projects.
-
-### Job Profiles:
-
-* AIOps Engineer
-  + Automates IT operations using AI/ML to detect anomalies and optimize system performance.
-* Site Reliability Engineer (SRE)
-  + Ensures system reliability through observability, automation, and incident management using AIOps tools.
-* Observability Engineer
-  + Designs and manages telemetry pipelines (logs, metrics, traces) for full visibility into system behavior.
-* Automation & Runbook Engineer
-  + Creates automated workflows and playbooks to resolve operational issues and reduce manual interventions.
-* DevOps Monitoring Engineer
-  + Builds monitoring solutions and alerting systems to track application and infrastructure health.
-* Cloud Monitoring Engineer
-  + Implements monitoring and analytics across cloud platforms (AWS, Azure, GCP) to ensure optimal performance.
 
 Registration status: (Registration closed for this track)
 
@@ -2847,187 +2319,750 @@ Digital Egypt Youth (DEY) – HireReady > Software Engineering > Enterprise Java
 * Java Spring Developer.
 * Java Enterprise Developer.
 
-Registration status: (Registration closed for this track)
+Registration status: unknown
 
-## Big Data Engineering
+## Application Development and Integration
 
 **Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5509.html
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5508.html
 **Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
 
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > Big Data Engineering
+Digital Egypt Youth (DEY) – HireReady > Software Engineering > Application Development and Integration
 
-# Big Data Engineering   Code: I009
+# Application Development and Integration   Code: I008
 
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I009.jpg)
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I008.jpg)
 
 ## Part 1: Technical Program - Duration: 294 Hours.
 
 ### Overview:
 
-* In the past few years, an enormous amount of data has been produced compared
-  to thousands of years of human history before. This bigdata represents a
-  goldmine of commercial value and is very important source for policy makers.
-  On the other hand, machine learning (ML) algorithms are more effective due
-  to the large size of training data sets. Therefore, the value returned from
-  combining big data with machine learning is expected to double. Machine
-  learning algorithms help us keep up with the constant flow of data, while
-  the volume and variety of data itself feeds the algorithms and helps them
-  grow.
-* The future of bigdata and machine learning appears promising to provide huge
-  opportunities in the Job market due to the immense need for bigdata
-  professionals.
-* In this course, trainees learn the Linux essentials needed for Hadoop
-  platforms. Then, they will learn Python programming and focuses on the
-  history, features, and application fields of the Python language, the basic
-  syntax and advanced usage of Python, and learning the modules frequently
-  used in Python programming, such as pandas, and Scikit-learn. Additionally,
-  it gives trainees a brief overview of how to process data using Structured
-  Query Language (SQL).
-* Development trend of the bigdata industry, big data features with basic
-  technical principles of common and important bigdata components (including
-  HDFS, HBase, Hive, MapReduce, YARN, Spark, Flink, Flume, Kafka,
-  Elasticsearch, Zookeeper).
-* You’ll learn how to store, manage, and analyze different types of data. In
-  addition, you will learn how to select the correct bigdata stores for
-  disparate data sets, process large data sets using Hadoop and Spark to
-  extract value, query large data sets in near real time with Hive, and plan
-  and implement a bigdata strategy for your organization.
-
-### Target Audience
-
-* Engineers (Communications and Electronics Department, Computer Engineering
-  Department) graduates
-* Information and Computer graduates
-* Computer Science graduates
+* In the realm of Service-Oriented Architecture (SOA), where applications interweave like threads in a tapestry, effective information management becomes paramount. Data, the lifeblood of these interactions, needs to be readily available, consistent, and secure. SOA presents both challenges and opportunities in this regard.
+* Trainees after finishing the foundation level will go to either through Enterprise Content Management (ECM) track or Business Process Management (BPM) track.
 
 ### Prerequisites:
 
-* Network Essentials
+* Database Foundation.
+* Fair knowledge with API’s and integration.
+* Knowledge with software development and creating enterprise solutions.
+* Very good knowledge with SDLC.
+* Fair knowledge with web development.
+* Good knowledge with Java development.
 
 ### Contents:
 
-* Linux Essentials (28hr)
-  + Command Line Skills
-  + Navigating the File system
-  + Overview of command line interface
-  + Navigating file sand directories
-  + Ownership and Permissions
-* Python for Data Analysis (35hr)
-  + DATA Types, and Variables
-  + Strings
-  + Python Syntax
-  + Jupyter Notebook
-  + Number Types: Integers and Floats
-  + Errors in Python
-  + DATA structures of PYTHON
-  + Functions and loops
-  + Classes and Objects
-  + Use Cases
-  + Data preparing/cleaning
-* SQL Essentials (21hr)
-  + Understand the differences between the traditional data processing and
-    modern data platforms.
-  + Introduction to SQL
-  + Creating Tables
-  + Querying Data
-  + Sorting Data
-  + Proficiency in complex SQL queries
-  + Postgress
-* Huawei HCIP Big Data (H13-723) (100hr)
-  + BigData Application Development Overall Guide
-    - Introduction to Big Data
-    - Mainstream big data technologies
-    - Big data scenario-based solution
-    - Big data application development
-  + Experience with big data processing frameworks
-    - Offline batch processing solution
-    - HDFS: Hadoop Distributed File System
-    - Map Reduce: distributed offline batch processing and Yarn Resource
-      Negotiator
-    - Zookeeper: Cluster distributed Coordination service
-  + Non-relational databases
-    - HBase: distributed NoSQL database
-    - HBase Overview and Data Models
-    - HBase Architecture
-    - HBase Performance Tuning
-    - Common Shell Commands of HBase
-  + Distributed search engine: Elasticsearch
-    - System Architecture
-    - Basic functions and concepts of Elasticsearch
-    - Key Features
-    - Concepts of Shard and Replica
-  + Compute Engines
-    - Spark2x: in memory distributed computing engine
-      * Spark Overview
-      * Spark Data Structure
-      * Spark Principles and Architecture
-      * SparkSQL offline analysis tool
-    - Flink: stream processing and batch processing platform
-      * Flink Principles and Architecture
-      * Flink Time and Window
-      * Flink Watermark
-      * Flink Fault Tolerance Mechanism
-  + Extract Transform Load (ETL) tools
-    - Sqoop: data transformation
-    - Flume: massive Logs aggregation
-    - Apache NiFi
-    - Apache Airflow
-  + Converged Data Warehouse
-    - Introduction to DWS
-    - Hive distributed Data Warehouse
-  + Kafka: distributed message subscription system
-* Machine Learning and Data Analysis – 69 Hours
-  + Introduction to data mining
-    - Business understanding
-    - Data understanding
-    - Data preparation
-    - Modeling
-    - Evaluation
-    - Deployment
-  + Introduction to modeling
-    - Identifying the modeling objective
-    - Types of classification models
-    - Segmentation models
-  + Machine learning models
-    - Introduction to Machine Learning
-    - Supervised Learning: Regression
-    - Supervised Learning: Introduction to Classification
-    - Unsupervised Learning
-    - Neural Network
-  + Data Visualization Tools
-    - Microsoft Power BI
-    - R Markdown and Tableaux
-* Cloud Computing (35hr)
-  + Amazon Web Services (AWS) fundamentals - 35 Hours
-    - Identity and Access Management (IAM)
-    - Elastic Compute Cloud (EC2)
-    - Storage & Database Services
-    - VPC (virtual private cloud) & how networking work with it
-    - Cloud Formation
-    - Management Tools
-    - Security Tools
+* This track will contain one Fundamentals intake for all applicant and two selective intakes to distribute applicants among them.
 
-### Hands ON:
+1. Fundamentals (Fast Recap):
+   1. Domain Controller (Active Directory) (8 hrs.).
+      1. Introduction to AD and LDAP.
+      2. Create Users.
+      3. Create Groups.
+      4. Create OU.
+      5. Assign Users to Group.
+   2. Programing Essentials Recap (16 hrs.).
+      1. Recap OOP principles
+         1. What is Class and Objects?
+         2. Inheritance.
+         3. Polymorphism.
+         4. Abstraction.
+         5. Encapsulation.
+      2. Data Structure and Programming Essentials.
+         1. Array.
+         2. Array List.
+         3. Hash Map.
+   3. Database Recap (16 hrs.).
+      1. Database Definitions.
+         1. Schemas.
+         2. Tables.
+         3. Views.
+      2. Database Relations.
+      3. Database SQL Queries.
+      4. Exercises of Database.
+   4. What is Information Management? (8 hrs.).
+      1. About Information Management.
+      2. What is Enterprise content management?
+      3. What is Business Process management?
+      4. Content lifecycle management stages.
+      5. Discussing a use case of ECM Solutions.
+      6. Discussing a use case of BPM Solutions.
+2. Enterprise Content Management Intake:
+   1. Applying ECM using IBM Technology.
+      1. FileNet P8 Platform Administration & Configuration (40 hrs.).
+         1. Introduction to FileNet P8 Platform.
+         2. FileNet P8 Architecture.
+         3. Navigate through ACCE UI.
+         4. FileNet P8 object store structure.
+         5. Understand FileNet P8 main elements (Folder Classes, Document Classes, Property Templates, Choice lists, ...).
+         6. Exercise 1: Build your first Taxonomy.
+         7. Understanding Security in FileNet P8.
+         8. Exercise 2: Configure your Taxonomy Security.
+         9. Searching & Bulk Actions in FileNet P8 object store.
+         10. Exercise 3: Search for a pre-created objects & user bulk action on them.
+      2. FileNet P8 Platform Development & Troubleshooting (40 hrs.).
+         1. Introduction to FileNet P8 APIs & different extending points.
+         2. Prepare your development environment.
+         3. Understand FileNet P8 Subscriptions.
+         4. Exercise 1: Build your first subscription.
+         5. Understand FileNet P8 Sweep Tasks.
+         6. Exercise 2: Build your sweep action.
+         7. How to build a standalone tool integrated with FileNet API?
+         8. Exercise 3: Build deployment tool (Custom tool).
+         9. FileNet P8 Troubleshooting.
+      3. Working with IBM Content Navigator (40 hrs.).
+         1. Introduction to Content Navigator.
+         2. Content Navigator Architecture.
+         3. Navigate through Content Navigator UI.
+         4. Know your environment (Repositories, Desktops, Plug-Ins, …).
+         5. Exercise 1: Build your first FileNet P8 Repo & Desktop.
+         6. Explain Entry, and Search Templates for adding and searching in your repository.
+         7. Exercise 2: Build your first entry, and search templates.
+         8. Customization options in Repositories.
+         9. Customization options in Desktops (Modify Menus, Icons, Labels, …).
+         10. Exercise 3: Configure your own content navigator layout.
+         11. Introduction to Content Navigator APIs & different extending points.
+         12. Prepare your development environment.
+         13. Intro. to Content Navigator External Data Service.
+         14. Intro to Custom Actions.
+         15. Exercise 4: Build your first EDS application.
+      4. Working with IBM DataCap (40 hrs.).
+         1. Introduction to content capturing.
+         2. Introduction to DataCap as a content capturing solution.
+         3. Overview of DataCap different components.
+         4. DataCap Server Manager.
+         5. DataCap LDAP Configuration.
+         6. DataCap Application manager.
+         7. DataCap Rule Runner introduction.
+         8. DataCap Web Service.
+         9. DataCap Navigator Introduction.
+         10. Introduction to DataCap studio.
+         11. DataCap Studio layout overview.
+         12. Intro. to DataCap Application Templates.
+         13. Exercise 1: Build your first DataCap Application.
+         14. Develop Ruleset, Rule and Action.
+         15. Exercise 2: Build your first Document hierarchy & workflow.
+         16. Testing your application.
+   2. Applying ECM using OpenText Technology.
+      1. OpenText Content Server Administration & Implementation (40 hrs.)
+         1. Introduction to OpenText Content Server Platform.
+         2. OpenText Content Server Architecture.
+         3. OpenText Content Server Interfaces like Smart UI and Classic UI.
+         4. Understand Content Server main elements (Folders, Files, Content, ...).
+         5. Adding, Modifying and Deleting content.
+         6. Exercise 1: Build your first Taxonomy.
+         7. Search Queries.
+         8. Exercise 2: Build Search queries for a pre-created objects.
+         9. Understanding Category.
+         10. Creating Category.
+         11. Understanding Different Category Attributes including Sets.
+         12. Category Inheritance and Category mapping during Move & Copy Operations.
+         13. Applying Category on Content.
+         14. Understanding Classifications and Classifications Tree.
+         15. Creating Classifications.
+         16. Applying Classifications on Content.
+         17. Classification workspace and settings.
+         18. Users and Permissions Users/Groups.
+         19. Exercise 3: Apply ACL on Document and Folder level.
+      2. Working with OpenText APIs Developing (40 hrs.)
+         1. Workflows in Content Server Classic and Smart UI.
+         2. Difference between Workflow definition and Workflow instance.
+         3. Working with Simple Review Workflow.
+         4. Understanding Workflow Package.
+         5. Monitoring Workflows.
+         6. Editing running workflow instances.
+         7. Reassign a Task in a workflow.
+         8. Manager your workflows.
+         9. Workflow and Notification Settings.
+         10. Working in Smart UI with Workflows.
+         11. Understanding Assignment Widget.
+         12. Working with Assignments.
+         13. Working with LiveReports and WebReports.
+         14. Working with content server REST APIs.
+3. Business Process Management Intake:
+   1. Building process Using IBM BPM Level 1 (80 hrs.).
+      1. Introduction to IBM Business Process Management.
+      2. Describe the IBM BPM Architecture /components.
+      3. Building Process Applications Artifacts.
+      4. Describe Process Portal Features.
+      5. Exercise 1: Build your first process application.
+      6. Creating Business objects and data model.
+      7. Exercise 2: Build business object data.
+      8. Define Gateways, Parallel and Exclusive routes.
+      9. Exercise 3: Define Parallel routes in process.
+      10. Define Teams Creation methods.
+      11. Exercise 4: Create teams in process.
+      12. Describe Four eyes Policy.
+      13. Exercise 5: Implement a four-eye policy.
+      14. Create Coach views and data binding.
+      15. Exercise 6: Build coach view and data binding.
+      16. Create Human client Services.
+      17. Exercise 7: Build human client service.
+   2. Building process Using IBM BPM Level 2 (80 hrs.).
+      1. Apply DB Integration within Process.
+      2. Exercise 1: Retrieve /Update process data using DB integration.
+      3. Describe Nested Human Client Services.
+      4. Exercise 2: Build Nested human client services.
+      5. Describe Coach view events.
+      6. Exercise 3: Apply coach view events.
+      7. Describe Team distribution methods.
+      8. Exercise 4: Apply Round Robin Team distribution.
+      9. Describe Exception handling.
+      10. Exercise 5: Apply Exception handling.
+      11. Working with Theme UI in building processes.
+      12. Exercise 6: Apply specific theme UI in your process.
+      13. EPV/ ENV/ localization.
+      14. Exercise 7: Apply EPV/ ENV/ localization.
+      15. Describe Team Filter Service.
+      16. Exercise 7: Apply Team Filter service.
+      17. Working with Loops in process.
+      18. Exercise 8: Apply Task Looping in a process.
+      19. Describe Sub Process and Linked Process.
+      20. Exercise 9: Create a subprocess and linked process.
+   3. Building process Using IBM BPM Level 3 (80 hrs.).
+      1. Working with Web Services.
+      2. Exercise 1: Integrate with webservices.
+      3. Working with Mail Integration.
+      4. Exercise 2: Integrate with Mail service.
+      5. Working with LDAP Integration.
+      6. Exercise 3: Integrate with LDAP.
+      7. Working with ECM Integration (document attachments).
+      8. Exercise 4: Upload /retrieve documents within process.
+      9. Working with IBM BPM REST APIs.
+      10. Exercise 5: Using IBM BPM REST APIs.
+      11. Describe Under Cover Agents in BPM.
+      12. Exercise 6: Build UCA in BPM.
+      13. Apply Tracking groups in IBM BPM.
+      14. Exercise 7: Apply process Tracking group in BPM.
+      15. Working with Instance View Customization.
+      16. Exercise 8: Customize process instance view.
+      17. Snapshots Tip and Snapshot deployment.
+      18. online/offline snapshot deployment.
+      19. Process Designer Branching Creation.
+      20. Exercise 11: create process track.
+      21. Working with ToolKits.
+      22. Exercise 12: Create and use BPM toolkits.
 
-* • Hands on demonstration
+Registration status: unknown
 
-### Trainee Job Profile
+## DataOps Engineering
 
-* • Data scientist and Big Data engineer
-* • Data Analyst
-* • Data management and mining
-* • Machine Learning engineer
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5523.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
+
+Digital Egypt Youth (DEY) – HireReady > Software Engineering > DataOps Engineering
+
+# DataOps Engineering   Code: I016
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I016.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Objectives:
+
+* This track aims to equip trainees with the knowledge and practical skills required for real-world careers in Data Engineering, ETL Development, Data Pipeline Engineering, Cloud Data Platforms, Data Automation, and Big Data Systems. Participants will learn how to design, build, automate, and manage scalable data pipelines and modern data infrastructures, enabling organizations to efficiently collect, process, store, and analyze large volumes of data to support data-driven decision-making and digital transformation initiatives.
+
+### Who May Apply?
+
+* Graduates of:
+  + Engineering or Science (Computer Science, Statistics and Mathematics).
+  + Computing and Informatics.
+  + Computing and Artificial Intelligence.
+  + Computing and Data Science.
+
+### Content:
+
+* **Module 1 — Python for Data Engineering**
+  + Python Fundamentals.
+  + OOP.
+  + File Handling.
+  + APIs.
+  + JSON/XML.
+  + Pandas & NumPy.
+  + Logging & Error Handling.
+* **Module 2 — SQL & Advanced Databases**
+  + SQL Fundamentals.
+  + Joins & Subqueries.
+  + Window Functions.
+  + Stored Procedures.
+  + Query Optimization.
+  + Relational vs NoSQL Databases.
+* **Module 3 — Data Warehousing & Data Modeling**
+  + Star Schema.
+  + Snowflake Schema.
+  + Fact & Dimension Tables.
+  + OLTP vs OLAP.
+  + Data Lakes.
+  + Lakehouse Architecture.
+* **Module 4 — ETL & Data Pipelines**
+  + ETL/ELT Concepts.
+  + Batch Processing.
+  + Data Validation.
+  + Pipeline Design.
+  + Incremental Loading.
+  + Data Cleaning Pipelines.
+* **Module 5 — Big Data Fundamentals**
+  + Big Data Ecosystem.
+  + Hadoop Concepts.
+  + HDFS.
+  + Distributed Systems.
+  + Scalability.
+* **Module 6 — Apache Spark & Distributed Processing**
+  + PySpark.
+  + RDDs.
+  + DataFrames
+  + Spark SQL.
+  + Spark Optimization.
+  + Distributed Processing.
+  + Apache Spark.
+* **Module 7 — Data Automation & Workflow Orchestration**
+  + Workflow Automation.
+  + Scheduling Pipelines.
+  + Event-driven Pipelines.
+  + Automated Monitoring.
+  + Automated Alerts.
+  + CI/CD for Data Pipelines.
+  + Data Quality Automation.
+* **Module 8 — Cloud Data Engineering**
+  + Cloud Storage.
+  + Data Factory.
+  + Managed Spark.
+  + Cloud Pipelines.
+  + Cloud Automation.
+* **Module 9 — Streaming Data Engineering**
+  + Real-time Pipelines.
+  + Stream Processing.
+  + Kafka Basics.
+  + Streaming Architecture.
+  + Apache Kafka
+* **Module 10 — Capstone Projects**
+
+### Job Profile:
+
+* **Data Engineer:** Designs, builds, and maintains scalable data pipelines and data infrastructure.
+* **ETL Developer:** Develops and manages ETL processes for extracting, transforming, and loading data from multiple sources.
+* **Big Data Engineer:** Implements and manages large-scale data processing systems using big data technologies.
+* **Cloud Data Engineer:** Designs and deploys data solutions on cloud platforms, ensuring scalability, security, and performance.
+* **DataOps Engineer:** Automates data workflows, monitors data pipelines, and improves the reliability and efficiency of data operations.
+
+Registration status: unknown
+
+## SAP ERP: Business Processes and Applications (FICO Module)
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5524.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
+
+Digital Egypt Youth (DEY) – HireReady > Software Engineering > SAP ERP: Business Processes and Applications (FICO Module)
+
+# SAP ERP: Business Processes and Applications (FICO Module)   Code: I024
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I024.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Scholarship Application Requirements:
+
+* Bachelor's degree in Commerce
+* Grade of at least "Good"
+* Graduated in 2022 or later
+
+### Overview:
+
+* The ERP Financials solution is a comprehensive financials solution engineered for the most complex, multinational companies across a broad range of industries. As the leading enterprise software solution, SAP ERP Financials enables companies like yours to thrive in a business environment characterized by intensified competition, uncertain market conditions, and increased regulatory oversight.
+* The Financial Accounting in SAP S/4HANA academy is for new consultants who want to obtain a broad and deep knowledge of Financial Accounting in SAP S/4HANA pass the certification exam. This Training consists of two parts – you are now looking at part 1. Participants of this Training (part 1) will gain an overview of the fundamental business processes and configuration of core components of Financial Accounting with SAP S/4HANA. General Ledger Accounting, Accounts Payable, Accounts Receivable, and Bank Accounting and their integration are all discussed in this academy.
+* Participants of this course will gain an overview of the Financial Accounting capabilities of SAP S/4HANA. You will learn how SAP S/4HANA covers the Financial Accounting related business requirements and how the fundamental business processes and tasks are executed in the system. General Ledger Accounting, Accounts Payable, Accounts Receivable, Asset Accounting and Bank Accounting and their integration are all discussed in this course. Especially if you are new to Financial Accounting in SAP S/4HANA, this course is the right starting point for you. If you plan to take the academy and certification for Financial Accounting, this course will help you to better understand the certification courses. For the actual certification, it is recommended, but not mandatory.
+* In part 2 in the Module, Participants of this course will gain an overview of the fundamental business processes and tasks of Management Accounting with the SAP S/4HANA application. You will learn how SAP S/4HANA covers the Management Accounting related business requirements and how the fundamental business processes and tasks are executed in the system. Organizational Units, Master Data Management, Logistics Integration, Planning, Analytics, Daily Postings and Period End Closing are all discussed in this course. Especially if you are new to Management Accounting in SAP S/4HANA, this course is the right starting point for you. If you plan to take the academy and certification for Management Accounting, this course will help you to better digest the certification courses. For the actual certification, it is recommended, but not mandatory.
+
+### Target Audience
+
+* Application Consultant
+* Business Process Owner / Team Lead / Power User
+* Business Analyst
+* Business Process Architect
+* Program/Project Manager
+
+### Prerequisites:
+
+* Financial Accounting Knowledge
+* Management Accounting Process Knowledge
+
+### Contents:
+
+* ERP & SAP S4HANA Introduction
+  + ERP Overview
+  + History of SAP S/4HANA
+  + SAP Modules Overview
+  + SAP Modules Integrations Process
+  + SAP S/4HANA Innovations
+  + SAP S/4HANA Lines of Business
+  + SAP S/4HANA Deployment Options
+  + SAP S/4HANA embedded analytics capabilities
+  + Additional SAP S/4HANA Definitions.
+* Business Processes & End user in Financial Accounting in SAP S/4HANA
+  + Introduction to SAP ERP & FI
+  + General Ledger (G/L) Accounting – Business Process & End user
+  + Accounts Payable (AP) - Business Process & End user
+  + Accounts Receivable (AR) -Business Process & End user
+  + Asset Accounting - Business Process & End user
+  + Bank Accounting - Business Process & End user
+  + Cash Management - Business Process & End user.
+* Business Processes & End user in Management Accounting (Controlling) in SAP S/4HANA
+  + SAP Controlling Introduction & Organization Structure
+  + Management Accounting Overview
+  + Analytics in Management Accounting
+  + Planning in Management Accounting
+  + Integrated Planning Process in Management Accounting
+  + Activity Planning
+  + Characteristics of Accounting Logic Integration
+  + Daily Postings in Management Accounting (Costs – Budgeting)
+  + Period-End Closing for Management Accounting.
+* Financial Accounting in SAP S/4HANA – Configurations
+  + Organizational structure.
+  + Financial global settings.
+  + General ledger accounting – Configurations
+  + Accounts receivable – Configurations
+  + Accounts payable – Configurations
+  + Bank accounting – Configurations
+  + Asset accounting – Configurations
+  + Financial Reports
+* Management Accounting (Controlling) in SAP S/4HANA – Configurations
+  + Organizational structure.
+  + General controlling.
+  + Internal order - CO-IO
+  + Product cost controlling- CO-PC
+  + Profitability analysis- CO-PA
+  + Cost Element Accounting - CO-EEA
+  + Cost Canter Accounting - CO-CCA
+  + Internal Orders - CO-IO
+  + Product Cost Controlling - CO-PC
+  + Profit Center Accounting - CO-PCA
+
+### Job Profile
+
+* **SAP FICO Consultant**
+  + **Responsibilities**
+    - Define and implement SAP FICO configuration solutions
+    - Understand business needs and translate them into SAP system configurations
+    - Design, test, and debug SAP FICO modules
+    - Provide support and training to end-users
+    - Document and maintain system functionality
+    - Work closely with other module SAP consultants to ensure system consistency
+    - Comply with project plans and industry standards
+    - Stay updated with the latest SAP FICO features and updates
+  + **Qualifications**
+    - Education Requirements
+      * Bachelor's degree in Commerce
+      * Grade of at least "Good"
+      * Graduated in 2022 or later
+    - Technical Skills
+      * SAP S/4HANA FICO module configuration (GL, AP, AR, AA, CO, PS, IM, SPL)
+      * SAP Controlling (CO) module expertise (Cost Center Accounting, Profit Center Accounting, Internal Orders, Product Costing, CO-PA)
+      * SAP Fiori applications and user experience for S/4HANA Finance
+      * Financial reporting tools and functionalities within SAP (e.g., Report Painter, Report Writer, Fiori Analytical Apps)
+      * SAP Activate methodology and project implementation lifecycle
+
+Registration status: unknown
+
+## Artificial intelligence
+
+**Record type:** category
+**Source page:** https://www.nti.sci.eg/dey/courses4m.php?catID=307
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=307
+
+Digital Egypt Youth (DEY) – HireReady > Artificial intelligence
+
+# Digital Egypt Youth – HireReady Initiative.
+
+#### Category: Artificial intelligence
+
+[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Agentic AI Developer
+
+(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Computer Vision and LLM Engineering
+
+(Registration closed for this track)](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)AIOps Engineer](javascript:;)[![](https://www.nti.sci.eg/dey/images/linkchain3.png)AI in Data Analysis
+
+(Registration closed for this track)](javascript:;)
+
+[Back](https://www.nti.sci.eg/dey/cat4m.php)
+
+## Agentic AI Developer
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5517.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=307
+
+Digital Egypt Youth (DEY) – HireReady > Artificial intelligence > Agentic AI Developer
+
+# Agentic AI Developer   Code: I017
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I017.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Objectives:
+
+* This program is designed to prepare AI graduates for the job market by equipping them with the practical skills needed to build real-world Agentic AI systems. Through hands-on training in LLMs, NLP, RAG, tool integration, and multi-agent frameworks, participants gain the industry-ready expertise required to develop autonomous AI agents and succeed in modern AI engineering roles.
+
+### Who May Apply?
+
+* Graduates of:
+  + Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.
+  + Engineering of Science (Computer Science, Statistics and Mathematics).
+  + Computing and Informatics.
+  + Computing and Artificial Intelligence.
+  + Computing and Data Science.
+
+### Contents:
+
+* Introduction to Agentic AI.
+* Agentic AI ecosystem and toolchains.
+* NLP Foundations for Agentic Systems.
+* NLP as the "engine" of Agentic AI.
+* Text preprocessing & pipelines.
+* LLM Fundamentals & Transformer Architecture.
+* Encoder–Decoder vs Decoder-only architectures.
+* Attention, self-attention, multi-head attention, Positional encoding.
+* Model selection: GPT, LLaMA, Mistral, Phi, Qwen.
+* Prompt Engineering for NLP & Agents.
+* Tools, Skills & Function Calling.
+* Memory Systems & Vector Databases.
+* Reasoning, Planning & Task Decomposition.
+* LLM-driven planning algorithms.
+* Multi-Agent Systems.
+* RAG (Retrieval-Augmented Generation) for NLP Agents.
+* Text Workflows & Document Intelligence.
+* Software Engineering for Agentic AI Systems.
+* Building Agents with LangChain.
+* Autonomous Agents & Self-Improving Systems.
+* NLP Automation & External Integration.
+* Agents for Data Engineering & Machine Learning.
+* Agent Frameworks such as (LangChain, LangGraph ..etc)
+* Model Context Protocol (MCP)
+* AI Safety and Guardrails such as ( Prompt Injection, Jailbreak Attacks , Data Leakage )
+* Deployment, Scaling & Monitoring.
+* Capstone Projects.
+
+### Job Profiles:
+
+* **Agentic AI Engineer:**
+   Builds intelligent autonomous agents that can reason, plan, use tools, access memory, and perform multi-step tasks. Focuses on creating end-to-end agent workflows using LLMs.
+* **LLM Application Developer:**
+   Develops applications powered by Large Language Models (GPT, LLaMA, Mistral). Builds APIs, chat systems, assistants, and integrates LLMs into software products.
+* **NLP Engineer:**
+   Works on text processing, embeddings, classification, summarization, document analysis, and language understanding. Designs pipelines for text-heavy applications.
+* **RAG Engineer (Retrieval-Augmented Generation Engineer):**
+   Builds knowledge systems that combine vector databases, embeddings, and LLMs to enable accurate, grounded responses. Designs RAG pipelines for enterprise data.
+* **AI Automation Engineer:**
+   Uses LLMs and agents to automate business processes such as document processing, reporting, email handling, customer support, and workflow execution.
+* **Multi-Agent System Developer:**
+   Creates teams of agents that collaborate to complete complex tasks. Uses frameworks like CrewAI and LangGraph to build multi-agent workflows and communication.
+* **Conversational AI Developer:**
+   Builds chatbots, voice assistants, and long-context conversational systems with memory, intent detection, and multi-turn dialogue management.
+* **AI Integration / Solutions Engineer:**
+   Integrates LLMs, agents, APIs, and enterprise systems. Builds production-ready solutions, deploys models, manages scalability, and connects AI agents to tools and databases.
 
 Registration status: (Registration closed for this track)
+
+## Computer Vision and LLM Engineering
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5522.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=307
+
+Digital Egypt Youth (DEY) – HireReady > Artificial intelligence > Computer Vision and LLM Engineering
+
+# Computer Vision and LLM Engineering   Code:I020
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I020.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Objectives:
+
+* To equip participants with a comprehensive understanding and practical skills in the end-to-end lifecycle of Computer Vision projects, from data acquisition and engineering, through advanced model development using machine learning and deep learning, to deployment and MLOps considerations
+
+### Target Audience:
+
+* Computer Science/Information Technology graduates.
+* AI students/graduates with existing programming and foundational AI knowledge.
+* Software developers looking to specialize in Computer Vision.
+
+### Prerequisites:
+
+* Solid Python programming skills.
+* Understanding of basic linear algebra, calculus, and probability.
+* Familiarity with fundamental Machine Learning concepts (recommended).
+
+### Contents:
+
+* AI fundamentals and real-world applications.
+* Machine learning basics and model types.
+* Deep learning and neural network foundations.
+* Data preprocessing and feature engineering.
+* Image processing fundamentals.
+* CNN architectures for vision tasks.
+* Object detection and tracking systems.
+* Image segmentation techniques.
+* Face recognition and visual analytics.
+* Video understanding and real-time vision systems.
+* Training, evaluation, and tuning of vision models.
+* Model deployment for computer vision applications.
+* Edge AI for real-time inference.
+* MLOps basics for production AI systems.
+* AI pipelines and workflow automation.
+* NLP fundamentals and text processing.
+* Transformer architecture and attention mechanisms.
+* Large Language Models (LLMs) fundamentals.
+* Prompt engineering techniques.
+* RAG systems (Retrieval-Augmented Generation).
+* Fine-tuning and adapting LLMs.
+* AI chatbots and intelligent assistants.
+* Multi-modal AI (text, image, video fusion).
+* AI agents fundamentals and autonomous workflows.
+* Agent-based systems for task automation.
+* Workflow automation using AI agents.
+* Integration of agents with APIs and external tools.
+* Computer vision + agent integration systems.
+* Automation pipelines for AI-driven systems.
+* AI orchestration and multi-agent systems.
+* Industrial and enterprise AI use cases.
+* Capstone Project.
+
+### AI Computer Vision – Job Profiles:
+
+* Job Title: Computer Vision Engineer
+
+  Key Responsibilities: Build and deploy models for object detection, segmentation, and tracking.
+* Job Title: AI Vision Specialist
+
+  Key Responsibilities: Integrate CV systems into business products (e.g., quality control, AR/VR).
+* Job Title: Machine Learning Engineer (Vision)
+
+  Key Responsibilities: Develop end-to-end vision-based ML pipelines.
+* Job Title: Deep Learning Engineer
+
+  Key Responsibilities: Specialize in CNNs, segmentation, and image classification models.
+* Job Title: Research Scientist – Computer Vision
+
+  Key Responsibilities: Conduct R&D on novel CV architectures and algorithms.
+* Job Title: Autonomous Systems Engineer
+
+  Key Responsibilities: Apply CV in robotics, drones, and self-driving technologies.
+* Job Title: Medical Imaging Engineer
+
+  Key Responsibilities: Apply CV techniques in healthcare imaging diagnostics (e.g., X-ray, MRI).
+* Job Title: AI Annotation Team Lead
+
+  Key Responsibilities: Manage image labeling/annotation operations for training vision models.
+
+Registration status: (Registration closed for this track)
+
+## AIOps Engineer
+
+**Record type:** track
+**Source page:** https://www.nti.sci.eg/dey/pages/modules/5521.html
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=307
+
+Digital Egypt Youth (DEY) – HireReady > Artificial intelligence > AIOps Engineer
+
+# AIOps Engineer  Code: I021
+
+![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I021.jpg)
+
+## Part 1: Technical Program - Duration: 294 Hours.
+
+### Objectives:
+
+* The AIOps Engineer rack is designed to equip participants with the advanced skills required to build, manage, and automate modern IT operations using AI, machine learning, observability, and cloud-native technologies. Through hands-on training with enterprise tools, real-world projects, and deep technical modules, learners gain the capability to monitor complex systems, automate incident response, enhance reliability, and implement intelligent operations across cloud and Kubernetes environments—preparing them for high-demand roles in AIOps, SRE, DevOps, automation, and observability engineering.
+
+### Who May Apply?
+
+* Graduates of:
+  + Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.
+  + Engineering of Science (Computer Science, Statistics and Mathematics).
+  + Computing and Informatics.
+  + Computing and Artificial Intelligence.
+  + Computing and Data Science.
+
+### Contents:
+
+* IT Operations Foundations
+  + Modern IT Operations (ITOps, SRE, DevOps, NOC vs SOC).
+  + Cloud-native architectures: Containers, Microservices, APIs.
+  + Infrastructure basics: Linux, Networking, Virtualization.
+  + Observability vs Monitoring.
+  + Incident Management Lifecycle (ITIL basics).
+* Introduction to AIOps
+  + What is AIOps?
+  + AIOps platform architecture.
+  + AIOps use cases in enterprises.
+  + Data sources: Logs, Metrics, Traces, Events.
+  + Big Data for AIOps.
+* Observability & Telemetry Engineering
+  + Telemetry pipeline architecture.
+  + Metrics monitoring basics.
+  + Tracing microservices.
+  + Log aggregation and parsing.
+* Machine Learning for AIOps
+  + ML basics for anomaly detection.
+  + Forecasting & time series.
+  + Clustering operational data.
+  + Noise reduction & event grouping.
+* Event Correlation & Root Cause Analysis
+  + Event Correlation Models.
+  + Knowledge graphs for AIOps.
+  + Dependency mapping & service topology.
+  + RCA workflows in SRE
+* Automation & Self-Healing
+  + Runbooks & playbooks.
+  + Auto-remediation logic.
+  + Event-driven automation.
+  + Closed-loop automation.
+* Enterprise AIOps Platforms
+  + Dynatrace AIOps.
+  + Datadog AIOps.
+  + New Relic AIOps.
+  + Splunk ITSI.
+  + IBM Watson AIOps.
+  + Elastic Observability.
+* Cloud & Kubernetes Observability
+  + Container monitoring.
+  + Kubernetes monitoring & logging.
+  + Cloud-native observability.
+  + KEDA, HPA, service mesh observability (Istio).
+* SRE & Reliability Automation
+  + SLIs, SLOs, Error Budgets.
+  + SRE incident management.
+  + Reliability decision-making.
+  + Postmortem writing.
+  + Chaos engineering basics.
+* Capstone Projects.
+
+### Job Profiles:
+
+* AIOps Engineer
+  + Automates IT operations using AI/ML to detect anomalies and optimize system performance.
+* Site Reliability Engineer (SRE)
+  + Ensures system reliability through observability, automation, and incident management using AIOps tools.
+* Observability Engineer
+  + Designs and manages telemetry pipelines (logs, metrics, traces) for full visibility into system behavior.
+* Automation & Runbook Engineer
+  + Creates automated workflows and playbooks to resolve operational issues and reduce manual interventions.
+* DevOps Monitoring Engineer
+  + Builds monitoring solutions and alerting systems to track application and infrastructure health.
+* Cloud Monitoring Engineer
+  + Implements monitoring and analytics across cloud platforms (AWS, Azure, GCP) to ensure optimal performance.
+
+Registration status: unknown
 
 ## AI in Data Analysis
 
 **Record type:** track
 **Source page:** https://www.nti.sci.eg/dey/pages/modules/5215.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
+**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=307
 
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > AI in Data Analysis
+Digital Egypt Youth (DEY) – HireReady > Artificial intelligence > AI in Data Analysis
 
 # AI in Data Analysis   Code: S015
 
@@ -3229,226 +3264,6 @@ Digital Egypt Youth (DEY) – HireReady > Software Engineering > AI in Data Anal
 * Product Data Analyst
 * Junior Data Engineer
 * Reporting Analyst
-
-Registration status: (Registration closed for this track)
-
-## DataOps Engineering
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5523.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
-
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > DataOps Engineering
-
-# DataOps Engineering   Code: I016
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I016.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Objectives:
-
-* This track aims to equip trainees with the knowledge and practical skills required for real-world careers in Data Engineering, ETL Development, Data Pipeline Engineering, Cloud Data Platforms, Data Automation, and Big Data Systems. Participants will learn how to design, build, automate, and manage scalable data pipelines and modern data infrastructures, enabling organizations to efficiently collect, process, store, and analyze large volumes of data to support data-driven decision-making and digital transformation initiatives.
-
-### Who May Apply?
-
-* Graduates of:
-  + Engineering or Science (Computer Science, Statistics and Mathematics).
-  + Computing and Informatics.
-  + Computing and Artificial Intelligence.
-  + Computing and Data Science.
-
-### Content:
-
-* **Module 1 — Python for Data Engineering**
-  + Python Fundamentals.
-  + OOP.
-  + File Handling.
-  + APIs.
-  + JSON/XML.
-  + Pandas & NumPy.
-  + Logging & Error Handling.
-* **Module 2 — SQL & Advanced Databases**
-  + SQL Fundamentals.
-  + Joins & Subqueries.
-  + Window Functions.
-  + Stored Procedures.
-  + Query Optimization.
-  + Relational vs NoSQL Databases.
-* **Module 3 — Data Warehousing & Data Modeling**
-  + Star Schema.
-  + Snowflake Schema.
-  + Fact & Dimension Tables.
-  + OLTP vs OLAP.
-  + Data Lakes.
-  + Lakehouse Architecture.
-* **Module 4 — ETL & Data Pipelines**
-  + ETL/ELT Concepts.
-  + Batch Processing.
-  + Data Validation.
-  + Pipeline Design.
-  + Incremental Loading.
-  + Data Cleaning Pipelines.
-* **Module 5 — Big Data Fundamentals**
-  + Big Data Ecosystem.
-  + Hadoop Concepts.
-  + HDFS.
-  + Distributed Systems.
-  + Scalability.
-* **Module 6 — Apache Spark & Distributed Processing**
-  + PySpark.
-  + RDDs.
-  + DataFrames
-  + Spark SQL.
-  + Spark Optimization.
-  + Distributed Processing.
-  + Apache Spark.
-* **Module 7 — Data Automation & Workflow Orchestration**
-  + Workflow Automation.
-  + Scheduling Pipelines.
-  + Event-driven Pipelines.
-  + Automated Monitoring.
-  + Automated Alerts.
-  + CI/CD for Data Pipelines.
-  + Data Quality Automation.
-* **Module 8 — Cloud Data Engineering**
-  + Cloud Storage.
-  + Data Factory.
-  + Managed Spark.
-  + Cloud Pipelines.
-  + Cloud Automation.
-* **Module 9 — Streaming Data Engineering**
-  + Real-time Pipelines.
-  + Stream Processing.
-  + Kafka Basics.
-  + Streaming Architecture.
-  + Apache Kafka
-* **Module 10 — Capstone Projects**
-
-### Job Profile:
-
-* **Data Engineer:** Designs, builds, and maintains scalable data pipelines and data infrastructure.
-* **ETL Developer:** Develops and manages ETL processes for extracting, transforming, and loading data from multiple sources.
-* **Big Data Engineer:** Implements and manages large-scale data processing systems using big data technologies.
-* **Cloud Data Engineer:** Designs and deploys data solutions on cloud platforms, ensuring scalability, security, and performance.
-* **DataOps Engineer:** Automates data workflows, monitors data pipelines, and improves the reliability and efficiency of data operations.
-
-Registration status: (Registration closed for this track)
-
-## SAP ERP: Business Processes and Applications (FICO Module)
-
-**Record type:** track
-**Source page:** https://www.nti.sci.eg/dey/pages/modules/5524.html
-**Recommendation:** https://www.nti.sci.eg/dey/courses4m.php?catID=306
-
-Digital Egypt Youth (DEY) – HireReady > Software Engineering > SAP ERP: Business Processes and Applications (FICO Module)
-
-# SAP ERP: Business Processes and Applications (FICO Module)   Code: I024
-
-![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I024.jpg)
-
-## Part 1: Technical Program - Duration: 294 Hours.
-
-### Scholarship Application Requirements:
-
-* Bachelor's degree in Commerce
-* Grade of at least "Good"
-* Graduated in 2022 or later
-
-### Overview:
-
-* The ERP Financials solution is a comprehensive financials solution engineered for the most complex, multinational companies across a broad range of industries. As the leading enterprise software solution, SAP ERP Financials enables companies like yours to thrive in a business environment characterized by intensified competition, uncertain market conditions, and increased regulatory oversight.
-* The Financial Accounting in SAP S/4HANA academy is for new consultants who want to obtain a broad and deep knowledge of Financial Accounting in SAP S/4HANA pass the certification exam. This Training consists of two parts – you are now looking at part 1. Participants of this Training (part 1) will gain an overview of the fundamental business processes and configuration of core components of Financial Accounting with SAP S/4HANA. General Ledger Accounting, Accounts Payable, Accounts Receivable, and Bank Accounting and their integration are all discussed in this academy.
-* Participants of this course will gain an overview of the Financial Accounting capabilities of SAP S/4HANA. You will learn how SAP S/4HANA covers the Financial Accounting related business requirements and how the fundamental business processes and tasks are executed in the system. General Ledger Accounting, Accounts Payable, Accounts Receivable, Asset Accounting and Bank Accounting and their integration are all discussed in this course. Especially if you are new to Financial Accounting in SAP S/4HANA, this course is the right starting point for you. If you plan to take the academy and certification for Financial Accounting, this course will help you to better understand the certification courses. For the actual certification, it is recommended, but not mandatory.
-* In part 2 in the Module, Participants of this course will gain an overview of the fundamental business processes and tasks of Management Accounting with the SAP S/4HANA application. You will learn how SAP S/4HANA covers the Management Accounting related business requirements and how the fundamental business processes and tasks are executed in the system. Organizational Units, Master Data Management, Logistics Integration, Planning, Analytics, Daily Postings and Period End Closing are all discussed in this course. Especially if you are new to Management Accounting in SAP S/4HANA, this course is the right starting point for you. If you plan to take the academy and certification for Management Accounting, this course will help you to better digest the certification courses. For the actual certification, it is recommended, but not mandatory.
-
-### Target Audience
-
-* Application Consultant
-* Business Process Owner / Team Lead / Power User
-* Business Analyst
-* Business Process Architect
-* Program/Project Manager
-
-### Prerequisites:
-
-* Financial Accounting Knowledge
-* Management Accounting Process Knowledge
-
-### Contents:
-
-* ERP & SAP S4HANA Introduction
-  + ERP Overview
-  + History of SAP S/4HANA
-  + SAP Modules Overview
-  + SAP Modules Integrations Process
-  + SAP S/4HANA Innovations
-  + SAP S/4HANA Lines of Business
-  + SAP S/4HANA Deployment Options
-  + SAP S/4HANA embedded analytics capabilities
-  + Additional SAP S/4HANA Definitions.
-* Business Processes & End user in Financial Accounting in SAP S/4HANA
-  + Introduction to SAP ERP & FI
-  + General Ledger (G/L) Accounting – Business Process & End user
-  + Accounts Payable (AP) - Business Process & End user
-  + Accounts Receivable (AR) -Business Process & End user
-  + Asset Accounting - Business Process & End user
-  + Bank Accounting - Business Process & End user
-  + Cash Management - Business Process & End user.
-* Business Processes & End user in Management Accounting (Controlling) in SAP S/4HANA
-  + SAP Controlling Introduction & Organization Structure
-  + Management Accounting Overview
-  + Analytics in Management Accounting
-  + Planning in Management Accounting
-  + Integrated Planning Process in Management Accounting
-  + Activity Planning
-  + Characteristics of Accounting Logic Integration
-  + Daily Postings in Management Accounting (Costs – Budgeting)
-  + Period-End Closing for Management Accounting.
-* Financial Accounting in SAP S/4HANA – Configurations
-  + Organizational structure.
-  + Financial global settings.
-  + General ledger accounting – Configurations
-  + Accounts receivable – Configurations
-  + Accounts payable – Configurations
-  + Bank accounting – Configurations
-  + Asset accounting – Configurations
-  + Financial Reports
-* Management Accounting (Controlling) in SAP S/4HANA – Configurations
-  + Organizational structure.
-  + General controlling.
-  + Internal order - CO-IO
-  + Product cost controlling- CO-PC
-  + Profitability analysis- CO-PA
-  + Cost Element Accounting - CO-EEA
-  + Cost Canter Accounting - CO-CCA
-  + Internal Orders - CO-IO
-  + Product Cost Controlling - CO-PC
-  + Profit Center Accounting - CO-PCA
-
-### Job Profile
-
-* **SAP FICO Consultant**
-  + **Responsibilities**
-    - Define and implement SAP FICO configuration solutions
-    - Understand business needs and translate them into SAP system configurations
-    - Design, test, and debug SAP FICO modules
-    - Provide support and training to end-users
-    - Document and maintain system functionality
-    - Work closely with other module SAP consultants to ensure system consistency
-    - Comply with project plans and industry standards
-    - Stay updated with the latest SAP FICO features and updates
-  + **Qualifications**
-    - Education Requirements
-      * Bachelor's degree in Commerce
-      * Grade of at least "Good"
-      * Graduated in 2022 or later
-    - Technical Skills
-      * SAP S/4HANA FICO module configuration (GL, AP, AR, AA, CO, PS, IM, SPL)
-      * SAP Controlling (CO) module expertise (Cost Center Accounting, Profit Center Accounting, Internal Orders, Product Costing, CO-PA)
-      * SAP Fiori applications and user experience for S/4HANA Finance
-      * Financial reporting tools and functionalities within SAP (e.g., Report Painter, Report Writer, Fiori Analytical Apps)
-      * SAP Activate methodology and project implementation lifecycle
 
 Registration status: (Registration closed for this track)
 
