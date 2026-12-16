@@ -74,6 +74,28 @@ def _hit_context(hit) -> dict[str, Any]:
     }
 
 
+def _display_title(hit) -> str:
+    """Prefer the initiative/page title over sub-section or FAQ question titles in citations."""
+    raw_title = (getattr(hit, "title", None) or "").strip()
+    initiative = (getattr(hit, "initiative", None) or "").strip()
+    if not initiative:
+        return raw_title
+    track_name = (getattr(hit, "track_name", None) or "").strip()
+    record_type = (getattr(hit, "record_type", None) or "").strip().lower()
+    if track_name or record_type in ("track", "course", "category"):
+        return raw_title or initiative
+    section_type = (getattr(hit, "section_type", None) or "").strip().lower()
+    kind = (getattr(hit, "kind", None) or "").strip().lower()
+    if (
+        kind == "faq"
+        or section_type in ("faq", "terms", "overview", "info")
+        or raw_title.endswith(("?", "؟"))
+        or raw_title.lower().startswith("part ")
+    ):
+        return initiative
+    return raw_title or initiative
+
+
 def _to_retrieved_chunk(hit) -> RetrievedChunk:
     adjacent = [
         f"[Adjacent {snippet.relation} chunk]\n{snippet.text}"
@@ -85,7 +107,7 @@ def _to_retrieved_chunk(hit) -> RetrievedChunk:
     return RetrievedChunk(
         text=text,
         url=hit.url,
-        title=hit.title,
+        title=_display_title(hit),
         kind=hit.kind,
         score=_score(hit),
     )

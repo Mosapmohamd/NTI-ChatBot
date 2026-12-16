@@ -103,6 +103,9 @@ INITIATIVE_ALIASES: dict[str, tuple[str, str]] = {
     "كارير لانش": ("dey-career-launch", "Career Launch"),
     "evening upskilling": ("dey-upskilling-evening", "Evening Upskilling"),
     "upskilling programs": ("dey-upskilling-evening", "Evening Upskilling"),
+    "upskilling": ("dey-upskilling-evening", "Upskilling Programs"),
+    "ابسكيلينج": ("dey-upskilling-evening", "Upskilling Programs"),
+    "أبسكيلينج": ("dey-upskilling-evening", "Upskilling Programs"),
     "التدريب المسائي": ("dey-upskilling-evening", "Evening Upskilling"),
     "البرنامج المسائي": ("dey-upskilling-evening", "Evening Upskilling"),
     "النسخة المسائية": ("dey-upskilling-evening", "Evening Upskilling"),
@@ -184,6 +187,11 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "عملي": ("practical", "hands-on"),
     "تطبيق": ("practical", "hands-on"),
     "نظري": ("theoretical",),
+    "انترفيو": ("interview", "admission"),
+    "مقابله": ("interview", "admission"),
+    "مقابلة": ("interview", "admission"),
+    "امتحان": ("exam", "test", "admission"),
+    "اختبار": ("exam", "test", "admission"),
     "مكافاة": ("financial", "allowance", "incentives", "monthly"),
     "دعم مالي": ("financial", "allowance", "incentives", "monthly"),
     "مقابل مادي": ("financial", "allowance", "incentives", "monthly"),
@@ -580,8 +588,20 @@ _MULTI_ENTITY_COMPARISON_CUE_RE = re.compile(
 )
 
 
+_NON_LOCATION_DEPT_RE = re.compile(
+    r"(?:(?:مين|اي|أي)\s+(?:ال)?قسم|القسم\s+المسؤول|\bwhich\s+department\b|\bresponsible\s+department\b|\blms\b)",
+    re.IGNORECASE,
+)
+_EXPLICIT_ADDR_ASK_RE = re.compile(
+    r"(?:فين|أين|اين|عنوان|عناوين|خريطة|موقع|\bwhere\b|\baddress(?:es)?\b|\blocations?\b|\bmap\b)",
+    re.IGNORECASE,
+)
+
+
 def _is_physical_location_query(norm_lex: str) -> bool:
-    """Return True when query seeks physical NTI/Creativa sites rather than URLs or syllabus content."""
+    """Return True when query seeks physical NTI/Creativa sites rather than URLs, departments, or syllabus content."""
+    if _NON_LOCATION_DEPT_RE.search(norm_lex) and not _EXPLICIT_ADDR_ASK_RE.search(norm_lex):
+        return False
     if _PHYSICAL_LOC_NOUN_RE.search(norm_lex):
         return True
     if not _LOCATION_LOOKUP_RE.search(norm_lex):
@@ -1069,6 +1089,33 @@ class QueryProcessor:
 
         if rewrite_applied or self._is_ambiguous_followup(effective_query):
             return "followup", [effective_query], None
+
+        # When a user asks an initiative-wide policy question (interview, admission, allowance,
+        # attendance, documents, certificate, withdrawal) while also naming a specific track/course,
+        # emit a second initiative-level policy subquery so dense retrieval fetches BOTH the track
+        # details and the initiative's FAQ/policy chunks (which rarely repeat every track name).
+        if filters.initiative_id:
+            _POLICY_SUBQ_RULES = (
+                (r"(?:انترفيو|إنترفيو|مقابله|مقابلة|قبول|\binterview\b|\badmission\b|\baccepted\b)", "interview admission accepted FAQ"),
+                (r"(?:امتحان|اختبار|\bexam\b|\btest\b)", "admission exam test FAQ"),
+                (r"(?:دعم|مالي|مكافاه|مكافأة|رسوم|مصاريف|\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b)", "financial allowance stipend fees FAQ"),
+                (r"(?:حضور|غياب|اونلاين|\battendance\b|\bonsite\b|\bonline\b)", "attendance percentage onsite premises FAQ"),
+                (r"(?:مستندات|اوراق|ورق|\bdocuments?\b)", "required documents graduation certificate national ID FAQ"),
+                (r"(?:شهاده|شهادة|\bcertificate\b)", "certificate graduation requirements FAQ"),
+                (r"(?:تاجيل|تأجيل|انسحاب|اعتذار|\bwithdraw\b|\bdefer\b)", "withdraw defer apologize FAQ"),
+            )
+            matched_policy_kws = [kw for pat, kw in _POLICY_SUBQ_RULES if re.search(pat, norm_lex, re.IGNORECASE)]
+            has_track_mention = bool(
+                re.search(r"(?:تراك|مسار|كورس|دورة|\btrack\b|\bcourse\b|\bmodule\b)", norm_lex, re.IGNORECASE)
+                or filters.track_code
+            )
+            if matched_policy_kws and has_track_mention:
+                init_label = next(
+                    (lbl for _, (i_id, lbl) in self.initiative_aliases.items() if i_id == filters.initiative_id),
+                    filters.initiative_id,
+                )
+                policy_sq = f"{init_label} {' '.join(matched_policy_kws[:2])}".strip()
+                return "specific_fact", [effective_query, policy_sq], "track_policy_decomposition"
 
         return "specific_fact", [effective_query], None
 

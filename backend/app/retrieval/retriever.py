@@ -713,6 +713,149 @@ def _apply_intent_preference(
 
             return sorted(candidates, key=_elig_tier, reverse=True)
 
+    if intent == "comparison" and processed.filters.track_code is None:
+        mentioned_inits = processed.filters.soft_preferences.get("mentioned_initiatives") or []
+        mentioned_codes = processed.filters.soft_preferences.get("mentioned_track_codes") or []
+        if not mentioned_codes:
+            mentioned_set = set(mentioned_inits)
+            has_init_overviews = any(
+                (not mentioned_set or h.initiative_id in mentioned_set)
+                and (h.record_type == "initiative" or h.section_type in ("overview", "info", "terms", "faq"))
+                and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+                for h in candidates
+            )
+            if has_init_overviews:
+                q_toks = set(tokenize_for_lexical(processed.original_query))
+
+                def _cmp_track_matches(hit: RetrievalHit) -> bool:
+                    tname = (hit.track_name or "").strip()
+                    if not tname:
+                        return False
+                    # Exclude words that belong to the initiative/provider name itself
+                    # (e.g. "Huawei" in "Huawei Big Data Associate") so comparing the
+                    # Huawei initiative never promotes a single random Huawei course.
+                    init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
+                        "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+                        "upskilling", "summer", "training", "program", "course", "track",
+                        "associate", "professional", "engineer", "developer", "level",
+                    }
+                    t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 3 and t not in init_toks}
+                    return bool(t_toks & q_toks)
+
+                def _cmp_tier(hit: RetrievalHit) -> int:
+                    has_signal = (
+                        (hit.dense_score is not None and hit.dense_score >= 0.35)
+                        or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
+                    )
+                    if not has_signal:
+                        return -1
+                    in_target = (not mentioned_set) or (hit.initiative_id in mentioned_set)
+                    is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
+                    if is_course and _cmp_track_matches(hit):
+                        return 3
+                    if in_target and (hit.record_type == "initiative" or hit.section_type in ("overview", "info", "terms")):
+                        return 3
+                    if in_target and not is_course:
+                        return 2
+                    if not is_course:
+                        return 1
+                    return 0
+
+                return sorted(candidates, key=_cmp_tier, reverse=True)
+
+    if intent == "specific_fact" and processed.filters.initiative_id and processed.filters.track_code is None:
+        mentioned_codes = processed.filters.soft_preferences.get("mentioned_track_codes") or []
+        if not mentioned_codes:
+            target_init = processed.filters.initiative_id
+            # Detect whether the user is asking for courses/tracks/programs inside this initiative
+            # (e.g. "ايه كورسات الai المتاحه في هاير ريدى", "what AI tracks are in HireReady?").
+            is_course_discovery = bool(
+                re.search(
+                    r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
+                    r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
+                    processed.original_query,
+                    re.IGNORECASE,
+                )
+            ) and not bool(
+                re.search(
+                    r"(?:دعم|مالي|مكافأة|مكافاه|مواصلات|رسوم|مصاريف|شروط|حضور|غياب|مدة|مدته|مستندات|اوراق|"
+                    r"انترفيو|إنترفيو|مقابلة|مقابله|قبول|امتحان|اختبار|شهادة|شهاده|تأجيل|انسحاب|"
+                    r"\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b|\beligib|\battendance\b|\bdocuments?\b|"
+                    r"\bduration\b|\binterview\b|\bexam\b|\btest\b|\badmission\b|\bcertificate\b|\bwithdraw\b|\bdefer\b)",
+                    processed.original_query,
+                    re.IGNORECASE,
+                )
+            )
+            if is_course_discovery:
+                has_init_courses = any(
+                    h.initiative_id == target_init
+                    and (h.section_type in ("course", "category", "category_index") or h.record_type in ("track", "course", "category"))
+                    and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+                    for h in candidates
+                )
+                if has_init_courses:
+                    def _init_course_tier(hit: RetrievalHit) -> int:
+                        has_signal = (
+                            (hit.dense_score is not None and hit.dense_score >= 0.35)
+                            or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
+                        )
+                        if not has_signal:
+                            return -1
+                        is_course_or_cat = (
+                            hit.section_type in ("course", "category", "category_index")
+                            or hit.record_type in ("track", "course", "category")
+                        )
+                        if hit.initiative_id == target_init and is_course_or_cat:
+                            return 2
+                        if hit.initiative_id == target_init:
+                            return 1
+                        return 0
+
+                    return sorted(candidates, key=_init_course_tier, reverse=True)
+
+            has_init_policy = any(
+                h.initiative_id == target_init
+                and h.section_type in ("faq", "terms", "overview", "info")
+                and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+                for h in candidates
+            )
+            if has_init_policy:
+                # Split attached Arabic definite article before Latin tokens ("الai" -> "ai")
+                q_clean = re.sub(r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])", r" \1", processed.original_query)
+                q_toks = set(tokenize_for_lexical(q_clean))
+
+                def _track_matches_query(hit: RetrievalHit) -> bool:
+                    tname = (hit.track_name or "").strip()
+                    if not tname:
+                        return False
+                    init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
+                        "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+                        "upskilling", "summer", "training", "program", "course", "track",
+                        "associate", "professional", "engineer", "developer", "level",
+                    }
+                    t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 2 and t not in init_toks}
+                    return bool(t_toks & q_toks)
+
+                def _init_policy_tier(hit: RetrievalHit) -> int:
+                    has_signal = (
+                        (hit.dense_score is not None and hit.dense_score >= 0.35)
+                        or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
+                    )
+                    if not has_signal:
+                        return -1
+                    is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
+                    if hit.initiative_id == target_init:
+                        if hit.section_type in ("faq", "terms"):
+                            return 3
+                        if hit.section_type in ("overview", "info") or (is_course and _track_matches_query(hit)):
+                            return 2
+                        if not is_course:
+                            return 1
+                        return 0
+                    return 0 if is_course else 1
+
+                return sorted(candidates, key=_init_policy_tier, reverse=True)
+
     return candidates
 
 
@@ -1364,7 +1507,25 @@ class Retriever:
             and not processed.filters.track_code
             and not processed.filters.soft_preferences.get("locations")
         )
-        effective_diversify = self.diversify_urls or is_broad_unscoped
+        is_track_listing_query = bool(
+            processed is not None
+            and not processed.filters.track_code
+            and re.search(
+                r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
+                r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
+                processed.original_query,
+                re.IGNORECASE,
+            )
+            and not re.search(
+                r"(?:دعم|مالي|مكافأة|مكافاه|مواصلات|رسوم|مصاريف|شروط|حضور|غياب|مدة|مدته|مستندات|اوراق|"
+                r"انترفيو|إنترفيو|مقابلة|مقابله|قبول|امتحان|اختبار|شهادة|شهاده|تأجيل|انسحاب|"
+                r"\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b|\beligib|\battendance\b|\bdocuments?\b|"
+                r"\bduration\b|\binterview\b|\bexam\b|\btest\b|\badmission\b|\bcertificate\b|\bwithdraw\b|\bdefer\b)",
+                processed.original_query,
+                re.IGNORECASE,
+            )
+        )
+        effective_diversify = self.diversify_urls or is_broad_unscoped or is_track_listing_query
 
         def _cap_reached(hit: RetrievalHit, rec_key: str | None) -> bool:
             if not self.max_chunks_per_record or not rec_key:
@@ -1390,6 +1551,14 @@ class Retriever:
             hit.rank = len(selected) + 1
             selected.append(hit)
 
+        allow_multi_branch_expansion = bool(
+            processed is not None
+            and (
+                getattr(processed, "decomposition_reason", None) == "multi_location_decomposition"
+                or bool(processed.filters.soft_preferences.get("locations"))
+            )
+        )
+
         for hit in candidates:
             if hit.chunk_id and hit.chunk_id in seen_chunk_ids:
                 continue
@@ -1397,7 +1566,7 @@ class Retriever:
             if norm_text and norm_text in seen_texts:
                 continue
 
-            loc_key = _distinct_location_key(hit)
+            loc_key = _distinct_location_key(hit) if allow_multi_branch_expansion else None
             rec_key = (
                 f"{hit.record_id}::loc::{loc_key}"
                 if (hit.record_id and loc_key)
@@ -1407,17 +1576,44 @@ class Retriever:
                 continue
 
             url_key = f"{hit.url}#loc={loc_key}" if (hit.url and loc_key) else hit.url
-            # On broad program discovery (without location lookup), also diversify across initiatives
-            # in pass 1 so every major NTI initiative gets represented before a second chunk repeats.
+            # On broad program discovery, multi-initiative comparison, or initiative course
+            # discovery, diversify in pass 1 so every distinct initiative/track gets represented
+            # before a second chunk from the same initiative/track repeats.
+            is_init_comparison = (
+                processed is not None
+                and getattr(processed, "intent", None) == "comparison"
+                and not processed.filters.track_code
+                and len(processed.filters.soft_preferences.get("mentioned_initiatives") or []) >= 2
+                and not (processed.filters.soft_preferences.get("mentioned_track_codes") or [])
+            )
+            is_track_listing = (
+                processed is not None
+                and not processed.filters.track_code
+                and (hit.section_type == "course" or hit.record_type in ("track", "course"))
+                and bool(hit.record_id)
+                and bool(
+                    re.search(
+                        r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
+                        r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
+                        processed.original_query,
+                        re.IGNORECASE,
+                    )
+                )
+            )
             broad_init_key = (
                 f"init::{hit.initiative_id}"
                 if (
                     processed is not None
-                    and getattr(processed, "intent", None) == "broad_discovery"
-                    and getattr(processed, "decomposition_reason", None) == "broad_program_discovery"
                     and hit.initiative_id
+                    and (
+                        (
+                            getattr(processed, "intent", None) == "broad_discovery"
+                            and getattr(processed, "decomposition_reason", None) == "broad_program_discovery"
+                        )
+                        or is_init_comparison
+                    )
                 )
-                else None
+                else (f"track::{hit.record_id}" if is_track_listing else None)
             )
             div_key = broad_init_key or url_key
             if effective_diversify and div_key in seen_urls:
@@ -1437,7 +1633,7 @@ class Retriever:
                 continue
             if norm_text and norm_text in seen_texts:
                 continue
-            loc_key = _distinct_location_key(hit)
+            loc_key = _distinct_location_key(hit) if allow_multi_branch_expansion else None
             rec_key = (
                 f"{hit.record_id}::loc::{loc_key}"
                 if (hit.record_id and loc_key)

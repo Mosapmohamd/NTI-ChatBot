@@ -2,8 +2,10 @@
 const defaultApiBase =
   typeof location !== "undefined" &&
   location.protocol &&
-  location.protocol.startsWith("http") &&
-  location.port === "8000"
+  (location.protocol === "https:" ||
+    (location.protocol === "http:" &&
+      (location.port === "8000" ||
+        (location.hostname !== "localhost" && location.hostname !== "127.0.0.1"))))
     ? location.origin
     : "http://localhost:8000";
 

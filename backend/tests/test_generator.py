@@ -724,9 +724,9 @@ def test_broken_numbered_list_repaired_and_broad_coverage_note_added():
     assert not r_list.refused
     assert not r_list.answer.lstrip().startswith("2.")
     assert "* Graduates must have graduated within 5 years." in r_list.answer
-    assert "Other requested details" in r_list.answer
+    assert "attached official NTI sources" in r_list.answer
 
-    # 2. Broad discovery covering only 1 of 4 retrieved programs surfaces the omitted official sources.
+    # 2. Broad discovery must NOT inject unused retrieved URLs into citations or answer text.
     p_chunks = [
         RetrievedChunk(text=f"NTI Program {i} offers training.", url=f"https://www.nti.sci.eg/p{i}.html", title=f"Program {i}", score=0.7)
         for i in range(1, 5)
@@ -739,8 +739,8 @@ def test_broken_numbered_list_repaired_and_broad_coverage_note_added():
         query_intent="broad_discovery",
     )
     assert not r_broad.refused
-    assert len(r_broad.citations) >= 3
-    assert "Program 2" in r_broad.answer
+    assert [c.url for c in r_broad.citations] == ["https://www.nti.sci.eg/p1.html"]
+    assert "Program 2" not in r_broad.answer
 
 
 def test_audit_regressions_repeated_subheadings_comma_numbers_and_currency_clauses():
@@ -827,3 +827,97 @@ def test_audit_regressions_repeated_subheadings_comma_numbers_and_currency_claus
     )
     assert not r_synth.refused and "75%" in r_synth.answer and "80%" in r_synth.answer
     assert len(r_synth.citations) == 2
+
+
+def test_citation_integrity_fixes_1_to_5_regressions():
+    from pathlib import Path
+
+    # 1. Bugs 1 & 2: Generic title words ("professional", "egyptian") and generic synthesis words
+    #    ("registration", "students") must NEVER attach unrelated URLs to a Diploma fees answer.
+    c_dip = chunk(
+        text="Engineering Diploma: Registration Fee 1,500 EGP (or 250 USD for non-Egyptians). "
+             "Professional Diploma: Registration Fee 1,000 EGP (or 200 USD for non-Egyptians).",
+        url="https://www.nti.sci.eg/dip/",
+        title="NTI Postgraduate Diploma",
+    )
+    c_dotnet = chunk(
+        text="Track: .NET Enterprise Professional Development for graduates.",
+        url="https://www.nti.sci.eg/dey/coursescr.php?catID=403",
+        title=".NET Enterprise Professional Development",
+    )
+    c_eta = chunk(
+        text="NTI-Huawei Egyptian Talents Academy (ETA) registration for Egyptian students.",
+        url="https://www.nti.sci.eg/eta/",
+        title="NTI–Huawei Egyptian Talents Academy (ETA)",
+    )
+    c_creativa = chunk(
+        text="Digital Egypt Youth Creativa Innovation Hubs registration for students and graduates.",
+        url="https://www.nti.sci.eg/dey/creativa.html",
+        title="Digital Egypt Youth (DEY) – Creativa Innovation Hubs",
+    )
+    reply_dip = (
+        "Based on the provided sources, the tuition and registration fees for the Engineering Diploma "
+        "and Professional Diploma are listed below:\n"
+        "* **Engineering Diploma:** Registration Fee of EGP 1,500 (or USD 250 for non-Egyptians).\n"
+        "* **Professional Diploma:** Registration Fee of EGP 1,000 (or USD 200 for non-Egyptians)."
+    )
+    r_dip = generate_answer(
+        "What are the tuition and registration fees for the Engineering Diploma vs. the Professional Diploma for Egyptian students?",
+        [c_dip, c_dotnet, c_eta, c_creativa],
+        FakeLLM(reply_dip),
+        "en",
+        query_intent="comparison",
+    )
+    assert not r_dip.refused
+    assert [c.url for c in r_dip.citations] == ["https://www.nti.sci.eg/dip/"]
+
+    # 2. Multi-initiative comparison (Arabic/Mixed) with section headings cites all 3 compared initiatives
+    #    and excludes unused retrieved URLs (e.g. contact_us.html).
+    c_up = chunk(
+        text="Digital Egypt Youth Upskilling Programs target students, graduates, and employees for international certifications.",
+        url="https://www.nti.sci.eg/dey/specialized_programs.html",
+        title="Digital Egypt Youth (DEY) – Upskilling Programs",
+    )
+    c_cr = chunk(
+        text="Digital Egypt Youth Creativa Innovation Hubs target students and graduates for freelancing and entrepreneurship.",
+        url="https://www.nti.sci.eg/dey/creativa.html",
+        title="Digital Egypt Youth (DEY) – Creativa Innovation Hubs",
+    )
+    c_hr = chunk(
+        text="Digital Egypt Youth HireReady targets graduates only with career development and technical tracks.",
+        url="https://www.nti.sci.eg/dey/HireReady.html",
+        title="Digital Egypt Youth (DEY) – HireReady",
+    )
+    c_contact = chunk(
+        text="NTI Contact Us and branch locations in Cairo and Smart Village.",
+        url="https://www.nti.sci.eg/contact_us.html",
+        title="NTI Contact and Locations",
+    )
+    reply_cmp = (
+        "1. **HireReady (هاير ريدي):**\n"
+        "* الفئة المستهدفة: الخريجين فقط.\n"
+        "2. **Upskilling (أبسكيلينج):**\n"
+        "* الفئة المستهدفة: الطلاب والخريجين والموظفين للحصول على شهادات دولية.\n"
+        "3. **Creativa (كرياتيفا):**\n"
+        "* الفئة المستهدفة: الطلاب والخريجين للعمل الحر وريادة الأعمال."
+    )
+    r_cmp = generate_answer(
+        "إيه الفرق بين HireReady - Upskilling - Creativa؟",
+        [c_up, c_cr, c_hr, c_contact],
+        FakeLLM(reply_cmp),
+        "ar",
+        query_intent="comparison",
+    )
+    assert not r_cmp.refused
+    cited_urls = {c.url for c in r_cmp.citations}
+    assert cited_urls == {
+        "https://www.nti.sci.eg/dey/specialized_programs.html",
+        "https://www.nti.sci.eg/dey/creativa.html",
+        "https://www.nti.sci.eg/dey/HireReady.html",
+    }
+
+    # 3. Fix 5: Frontend widget regex matches full https:// URLs and @nti.sci.eg emails as single LTR tokens.
+    widget_js = (Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui" / "ask-nti-widget.js").read_text(encoding="utf-8")
+    assert r"https?:\/\/[^\s<>()]+" in widget_js
+    assert r"[a-z0-9._%+-]+@nti\.sci\.eg\b" in widget_js
+    assert r"@nti\\.sci\\.eg\\b" not in widget_js

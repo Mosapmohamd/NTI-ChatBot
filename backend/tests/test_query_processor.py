@@ -460,4 +460,48 @@ def test_phase23_intent_boundary_regressions():
     clitic_q = qp.process("هل في مواصلات والمكافأة الشهرية في HireReady؟")
     assert "transportation" in clitic_q.expanded_terms and "allowance" in clitic_q.expanded_terms
 
+    # Fix 4: Department/LMS query mentioning "في الفروع" must NOT trigger multi_location_decomposition,
+    # while genuine branch/location queries STILL trigger multi_location_decomposition.
+    dept_q = qp.process("مين القسم المسؤول عن أنظمة الـ LMS وشبكات المعهد في الفروع؟")
+    assert dept_q.decomposition_reason != "multi_location_decomposition"
+
+    branch_q = qp.process("مقرات وفروع المعهد فين؟")
+    assert branch_q.decomposition_reason == "multi_location_decomposition"
+
+    # Fix 4: Retrieval policy-over-course preference & conditional multi-branch cap
+    from app.retrieval.retriever import RetrievalHit, Retriever, _apply_intent_preference
+
+    policy_proc = qp.process("هاير ريدي بتوفر دعم مالي للطلبة؟")
+    hits = [
+        RetrievalHit(
+            chunk_id="c1", text="SAP ERP track", url="https://www.nti.sci.eg/dey/courses4m.php?catID=306",
+            title="SAP ERP", kind="page", score=0.03, retrieval_method="hybrid", dense_score=0.48,
+            initiative_id="dey-hireready", record_type="track", section_type="course", track_name="SAP ERP",
+        ),
+        RetrievalHit(
+            chunk_id="c2", text="Monthly allowance is provided", url="https://www.nti.sci.eg/dey/HireReady.html",
+            title="HireReady FAQ", kind="faq", score=0.025, retrieval_method="hybrid", dense_score=0.56,
+            initiative_id="dey-hireready", record_type="faq", section_type="faq",
+        ),
+    ]
+    ranked = _apply_intent_preference(hits, policy_proc)
+    assert ranked[0].chunk_id == "c2"
+
+    # Conditional branch expansion: capped on non-location queries, preserved on genuine branch queries
+    branch_hits = [
+        RetrievalHit(
+            chunk_id=f"b{i}", record_id="contact-rec", text=f"Location: Branch {i}\nAddress: Street {i}",
+            url="https://www.nti.sci.eg/contact_us.html", title="NTI Contact", kind="page",
+            score=0.03 - i * 0.001, retrieval_method="hybrid", dense_score=0.6,
+            initiative_id="nti-contact", section_type="overview",
+        )
+        for i in range(1, 6)
+    ]
+    ret = Retriever(max_chunks_per_record=2)
+    sel_non_loc = ret._select_results(branch_hits, top_k=6, processed=dept_q)
+    sel_loc = ret._select_results(branch_hits, top_k=6, processed=branch_q)
+    assert len(sel_non_loc) == 2
+    assert len(sel_loc) == 5
+
+
 

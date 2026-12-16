@@ -62,8 +62,8 @@ _IDENTITY_REPLY = {
     "ar": "أنا المساعد الذكي للمعهد القومي للاتصالات (NTI). أساعدك في الإجابة عن أسئلة المنح والبرامج التدريبية، التراكات، شروط القبول، التسجيل، وأماكن الفروع اعتمادًا على المصادر الرسمية للمعهد.",
 }
 _PARTIAL_NOTE = {
-    "en": f"Other requested details were not found in the available official sources. For more help, use Contact Us: {CONTACT_URL}",
-    "ar": f"باقي التفاصيل المطلوبة غير متوفرة في المصادر الرسمية المتاحة حاليًا. للمزيد تواصل معنا: {CONTACT_URL}",
+    "en": "For more details, please refer to the attached official NTI sources.",
+    "ar": "للمزيد من التفاصيل، يمكنك مراجعة المصادر الرسمية المرفقة.",
 }
 
 
@@ -785,6 +785,7 @@ def _split_claims(text: str) -> list[str]:
 
 
 def _is_lead_in(claim: str, parsed_facts: Sequence[dict[str, Any]] | None = None) -> bool:
+    is_bullet = bool(re.match(r"^\s*[-*•]\s+", claim))
     raw_stripped = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", claim).strip()
     plain = re.sub(r"[*_`]+", "", raw_stripped).strip()
     stripped = plain.rstrip(" :،-").casefold()
@@ -794,7 +795,9 @@ def _is_lead_in(claim: str, parsed_facts: Sequence[dict[str, Any]] | None = None
         "فيما يلي التفاصيل", "حسب المصادر الرسمية",
     }:
         return True
-    is_bold_heading = bool(re.fullmatch(r"\*\*[^*\n]{2,80}\*\*:?", raw_stripped))
+    # A bullet item without a trailing colon (e.g. "* **Agentic AI Developer**") is a factual
+    # list item that needs claim-level citation attribution, not an empty section heading.
+    is_bold_heading = (not is_bullet) and bool(re.fullmatch(r"\*\*[^*\n]{2,80}\*\*:?", raw_stripped))
     if (not plain.endswith(":") and not is_bold_heading) or len(plain.split()) > 22:
         return False
     # Claims containing explicit digits, emails, URLs, or track codes must go through factual validation
@@ -1110,6 +1113,57 @@ def generate_answer(
     cited_indices: list[int] = []
     grounded_count = 0
 
+    # Precompute distinctive (unique-to-URL) proper/initiative tokens for section-heading
+    # disambiguation so bullets under a heading like "1. **HireReady:**" prefer chunks from
+    # that URL instead of misattributing shared generic words ("graduates") to an earlier URL.
+    _GENERIC_HEADING_TOKS = {
+        "nti", "dey", "digital", "egypt", "egyptian", "egyptians", "youth",
+        "program", "programs", "initiative", "initiatives", "training", "course",
+        "courses", "track", "tracks", "innovation", "hubs", "national",
+        "telecommunication", "telecommunications", "institute", "professional",
+        "engineering", "development", "enterprise", "talents", "academy",
+        "academies", "specialized", "diploma", "postgraduate", "help", "account",
+        "contact", "locations", "scientific", "labs", "departments", "modules",
+        "details", "categories", "students", "graduates", "employees", "general",
+        "requirements", "eligibility", "tuition", "fees", "registration", "summer",
+        "internship", "internships", "international", "overview", "part", "duration",
+    }
+    _url_heading_toks: dict[str, set[str]] = {}
+    for _u_chunk in usable:
+        if _u_chunk.url not in _url_heading_toks:
+            _url_heading_toks[_u_chunk.url] = {
+                t for t in _meaningful_tokens(_u_chunk.title)
+                if len(t) >= 4 and t not in _GENERIC_HEADING_TOKS
+            }
+    _heading_tok_counts: dict[str, int] = {}
+    for _toks in _url_heading_toks.values():
+        for _t in _toks:
+            _heading_tok_counts[_t] = _heading_tok_counts.get(_t, 0) + 1
+    _url_unique_heading_toks: dict[str, set[str]] = {
+        _u: {_t for _t in _toks if _heading_tok_counts.get(_t, 0) == 1}
+        for _u, _toks in _url_heading_toks.items()
+    }
+    active_section_url: str | None = None
+
+    def _match_heading_url(heading_text: str) -> str | None:
+        h_toks = _meaningful_tokens(_MARKER.sub("", heading_text))
+
+        def _tok_matches(utok: str) -> bool:
+            if utok in h_toks:
+                return True
+            # Tolerate minor LLM spelling variants in headings (e.g. "Upskill" <-> "Upskilling",
+            # "Creativia" <-> "Creativa") when sharing a >= 5-char stem prefix.
+            if len(utok) >= 5:
+                stem = utok[:6] if len(utok) >= 6 else utok[:5]
+                return any(len(ht) >= 5 and ht.startswith(stem) for ht in h_toks)
+            return False
+
+        matched_urls = [
+            _u for _u, _utoks in _url_unique_heading_toks.items()
+            if _utoks and any(_tok_matches(ut) for ut in _utoks)
+        ]
+        return matched_urls[0] if len(matched_urls) == 1 else None
+
     def _record_indices(indices: Sequence[int]) -> None:
         for idx in indices:
             if idx not in cited_indices:
@@ -1120,6 +1174,9 @@ def generate_answer(
         if not re.sub(r"[\W_]+", "", _MARKER.sub("", claim)):
             continue
         if _is_lead_in(claim, parsed_facts):
+            matched_h_url = _match_heading_url(claim)
+            if matched_h_url is not None:
+                active_section_url = matched_h_url
             kept_claims.append(claim)
             continue
         if _is_disclaimer(claim):
@@ -1218,6 +1275,18 @@ def generate_answer(
                     and not bool(_ARABIC_HAS_CHAR_RE.search(usable[best_idx - 1].text))
                 )
                 min_single_score = 1.0 if is_cross_lingual_ar else 2.0
+                # When inside a section heading that uniquely identifies one usable URL
+                # (e.g. "1. **HireReady:**"), prefer that URL's best chunk whenever it
+                # independently meets min_single_score and passes _claim_is_supported.
+                if active_section_url:
+                    sec_scored = [
+                        (idx, sc) for idx, sc in scored
+                        if usable[idx - 1].url == active_section_url and sc >= min_single_score
+                    ]
+                    if sec_scored and _claim_is_supported(
+                        claim, [parsed_facts[sec_scored[0][0] - 1]], parsed_facts, question
+                    ):
+                        best_idx, best_score = sec_scored[0]
                 if best_score >= min_single_score and _claim_is_supported(claim, [parsed_facts[best_idx - 1]], parsed_facts, question):
                     kept_claims.append(claim)
                     _record_indices([best_idx])
@@ -1243,15 +1312,48 @@ def generate_answer(
                             break
                     if matched_group is None and len(usable) >= 2:
                         # Allow cross-URL synthesis claims (e.g. comparing attendance 75% vs 80%
-                        # across two retrieved programs) when each contributing chunk has overlap
-                        # and the combined facts pass strict _claim_is_supported validation.
+                        # across two retrieved programs) ONLY when each contributing chunk adds
+                        # substantive evidence (a matching number/track code/location or >= 2
+                        # non-generic domain tokens), ranked by support score descending.
+                        _GENERIC_SYNTH_TOKS = _GENERIC_HEADING_TOKS | {
+                            "provided", "sources", "source", "official", "available",
+                            "based", "listed", "conditions", "eligible", "fee", "cost",
+                            "free", "online", "onsite", "offline", "hours", "months",
+                            "weeks", "days", "years", "apply", "application", "register",
+                            "status", "open", "closed", "information", "specific",
+                        }
                         c_nums_synth = _extract_numbers(claim, strip_citations=True, strip_list_nums=True)
-                        pos_indices = [
-                            idx for idx, pf in enumerate(parsed_facts, 1)
-                            if (c_nums_synth and (c_nums_synth & pf["numbers"]))
-                            or (c_toks & pf["tokens"])
-                            or any(_concept_matches(t, pf["tokens"]) for t in c_toks)
-                        ][:3]
+                        c_codes_synth = {m.group(1).upper() for m in _TRACK_CODE_RE.finditer(claim)}
+                        c_locs_synth = set(extract_canonical_locations(claim))
+                        c_non_generic = {t for t in c_toks if t not in _GENERIC_SYNTH_TOKS}
+
+                        synth_scored: list[tuple[float, int]] = []
+                        for idx, pf in enumerate(parsed_facts, 1):
+                            sc = _support_score(claim, pf)
+                            if sc < 0:
+                                # Chunk failed a strict number/code/location check on its own;
+                                # still allow it if it contributes a distinct number/code/location
+                                # to a multi-source synthesis claim.
+                                num_hit = len(c_nums_synth & pf["numbers"])
+                                code_hit = len(c_codes_synth & pf["track_codes"])
+                                loc_hit = len(c_locs_synth & pf["expanded_locs"])
+                                if num_hit + code_hit + loc_hit > 0:
+                                    synth_scored.append((3.0 * (num_hit + code_hit + loc_hit), idx))
+                                continue
+                            ng_direct = len(c_non_generic & pf["tokens"])
+                            ng_concept = sum(
+                                1 for t in (c_non_generic - pf["tokens"])
+                                if _concept_matches(t, pf["tokens"])
+                            )
+                            has_anchor = bool(
+                                (c_nums_synth and (c_nums_synth & pf["numbers"]))
+                                or (c_codes_synth and (c_codes_synth & pf["track_codes"]))
+                                or (c_locs_synth and (c_locs_synth & pf["expanded_locs"]))
+                            )
+                            if has_anchor or (ng_direct + ng_concept) >= 2:
+                                synth_scored.append((sc + 0.5 * (ng_direct + ng_concept), idx))
+                        synth_scored.sort(key=lambda item: -item[0])
+                        pos_indices = [idx for _, idx in synth_scored[:3]]
                         if len(pos_indices) >= 2:
                             pos_facts = [parsed_facts[i - 1] for i in pos_indices]
                             if _claim_is_supported(claim, pos_facts, parsed_facts, question):
@@ -1319,29 +1421,10 @@ def generate_answer(
             for k_idx, _ in numbered_positions:
                 kept_claims[k_idx] = re.sub(r"^\s*\d+[.)]\s+", "* ", kept_claims[k_idx])
 
-    # 2) Broad discovery / multi-branch coverage completeness:
-    #    if usable sources span >= 4 distinct URLs/initiatives and the answer cited <= 2,
-    #    append a grounded factual note listing the additional official retrieved topics/URLs.
-    if query_intent == "broad_discovery" and len(usable) >= 4:
-        cited_urls = {usable[i - 1].url for i in cited_indices if 1 <= i <= len(usable)}
-        extra_sources: list[tuple[int, str]] = []
-        seen_extra_urls = set(cited_urls)
-        for idx, u_chunk in enumerate(usable, 1):
-            if u_chunk.url in seen_extra_urls:
-                continue
-            seen_extra_urls.add(u_chunk.url)
-            label = u_chunk.title.strip() or u_chunk.url
-            if label and label not in [lbl for _, lbl in extra_sources]:
-                extra_sources.append((idx, label))
-        if len(cited_urls) <= 2 and len(extra_sources) >= 2:
-            shown = extra_sources[:4]
-            _record_indices([i for i, _ in shown])
-            labels_str = ", ".join(lbl for _, lbl in shown)
-            kept_claims.append(
-                f"Additional official NTI programs and sections are available in the linked sources: {labels_str}."
-                if lang == "en"
-                else f"تتوفر برامج وأقسام رسمية إضافية تابعة للمعهد في المصادر المرفقة: {labels_str}."
-            )
+    # Remove dangling trailing lead-in headings (e.g. "الخلاصة:" or "**Summary:**") whose
+    # body claims were dropped so an empty heading never precedes _PARTIAL_NOTE or ends the reply.
+    while kept_claims and _is_lead_in(kept_claims[-1], parsed_facts):
+        kept_claims.pop()
 
     if dropped_claims or (list_broken and query_intent == "complete_list"):
         kept_claims.append(_PARTIAL_NOTE[lang])
