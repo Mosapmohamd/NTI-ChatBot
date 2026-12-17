@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r backend/requirements.txt
+      - run: pip install -r requirements.txt
       - run: python -m pytest -q
         working-directory: backend
       - name: Eval smoke run (once evals/run.py exists)
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r pipelines/data/requirements-test.txt
+      - run: python -m pip install -r requirements-test.txt
       - run: python -m pytest tests/data -q
 
   widget:
