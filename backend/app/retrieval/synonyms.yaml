@@ -1,0 +1,213 @@
+# A glossary: how visitors say a thing -> the words the NTI pages use for it.
+#
+# What it is for: a visitor asks "how many hours a week is each course" and the page says "training
+# unit"; asks if it is "free" and the page says "scholarship". Retrieval matches words, so the
+# question can miss the right chunk. When a question holds a phrase of a group (an `asked` phrase or
+# a `site` phrase), expand_synonyms (normalize.py) appends that group's `site` phrases that are not
+# in the question yet, at most 8 words in all, for the embedding and for the text search.
+#
+#   site:   the words the NTI pages themselves use (English; Arabic only where the pages have it).
+#           Every site phrase must appear in at least one data/pages/*.md file (a test checks it).
+#           The first phrases are the ones that matter most: the 8-word cap cuts the last ones.
+#   asked:  how visitors say the same thing, English and Egyptian Arabic, a few each. A phrase is
+#           matched as whole words; an Arabic phrase also after the prefixes ال و بال فال كال لل.
+#
+# Only retrieval reads this file: it never names a program, filters one or sets an intent.
+# Written from the pages and from ordinary visitor wording, never from the eval questions.
+# Phrases are normalized when the file is loaded (retrieval/normalize.py), like aliases.yaml.
+# Groups are served in this order, so the more useful ones come first.
+
+- name: course
+  site: [training unit, training course]
+  asked: [course, courses, class, classes, subject, كورس, كورسات, دورة, دورات, مادة]
+
+- name: track
+  site: [training track, professional tracks]
+  asked: [track, tracks, path, specialization, specialty, مسار, مسارات, تراك, تخصص]
+
+- name: module
+  site: [training modules, levels]
+  asked: [module, modules, level, part, مستوى, مستويات, موديول]
+
+- name: scholarship
+  site: [scholarship]
+  asked: [free, for free, free of charge, grant, funded, sponsored, منحة, مجاني, مجانا, ببلاش]
+
+- name: eligibility
+  site: [eligible, requirements, conditions]
+  asked:
+    - who can apply
+    - who can join
+    - who is allowed
+    - terms
+    - qualify
+    - شروط
+   
+    - مين يقدر يقدم
+    - ينفع اقدم
+    - مؤهلات
+
+- name: duration
+  site: [duration, hours per week]
+  asked:
+    - how long
+    - how many hours
+    - hours a week
+    - how many months
+    - length
+    - مدة
+    - كام ساعة
+    - ياخد وقت قد ايه
+    - بيستمر
+
+- name: attendance
+  site: [attendance, premises]
+  asked: [on site, onsite, in person, physically, attend, حضور, حضوري, لازم احضر, لازم اروح]
+
+- name: online
+  site: [online, interactive live sessions]
+  asked: [remote, remotely, from home, virtual, zoom, اونلاين, اون لاين, عن بعد, من البيت]
+
+- name: allowance
+  site: [monthly allowance, financial incentives]
+  asked: [stipend, salary, get paid, paid, pay me, مرتب, بدل, مكافأة, فلوس, حافز]
+
+- name: certificate
+  site: [certificate, certificates]
+  asked: [certification, certified, شهادة, شهادات, شهادتي]
+
+- name: postpone
+  site: [deferral, defer]
+  asked: [postpone, delay, reschedule, put off, تأجيل, اجل, أأجل, تأخير]
+
+- name: withdraw
+  site: [withdraw, withdrawal, decline]
+  asked: [cancel, quit, drop out, unregister, انسحاب, انسحب, الغاء, الغي]
+
+- name: apply
+  site: [apply, registration]
+  asked: [sign up, enroll, enrol, join, how do i join, تقديم, اقدم, اسجل, تسجيل]
+
+- name: registration open
+  site: [registration, opened]
+  asked: [when does registration open, is registration open, open now, امتى التقديم, بتفتح امتى, مفتوح]
+
+- name: fees
+  site: [fees, رسوم]
+  asked: [cost, price, how much, tuition, charge, تكلفة, سعر, بكام, المصاريف, مصروفات, رسوم]
+
+- name: location
+  site: [locations, innovation hubs, governorates]
+  asked: [where, branch, branches, address, city, nearest, فين, فرع, فروع, محافظة, عنوان, اقرب]
+
+- name: graduates
+  site: [graduates, fresh graduates]
+  asked: [graduate, grads, alumni, خريج, خريجين, خريجة, اتخرجت, تخرجت]
+
+- name: age
+  site: [graduated, five years]
+  asked: [age, how old, too old, my age, سن, عمري, كبير]
+
+- name: students
+  site: [final years, students]
+  asked: [student, undergraduate, still studying, in college, طالب, طلاب, طلبة, لسه بدرس]
+
+- name: job
+  site: [employment, job placement, employability]
+  asked: [job, jobs, hiring, get a job, career, وظيفة, شغل, توظيف, هشتغل]
+
+- name: working while studying
+  site: [employees, employed]
+  asked: [working, i work, have a job, work and study, شغال, بشتغل, موظف, اشتغل واتعلم]
+
+- name: schedule
+  site: [morning, evening program]
+  asked: [schedule, timing, what time, daily hours, shift, مواعيد, ميعاد, الجدول, صباحي]
+
+- name: evening
+  site: [evening]
+  asked: [night, after work, after my job, مسائي, مساء, بالليل, بعد الشغل]
+
+- name: deadline
+  site: [deadline, start date]
+  asked:
+    - when does it start
+    - last day
+    - closing date
+    - begin
+    - امتى يبدأ
+    - موعد البدء
+    - اخر ميعاد
+    - اخر يوم
+
+- name: interview
+  site: [personal interview, admission test]
+  asked: [interview, entrance exam, exam, test, مقابلة, انترفيو, اختبار, امتحان, تيست]
+
+- name: results
+  site: [notified, results]
+  asked: [when will i know, outcome, hear back, النتيجة, هتعرف, الرد]
+
+- name: contact
+  site: [contact us, email]
+  asked: [phone number, call, reach you, talk to someone, ايميل, رقم, تليفون, اتواصل, واتساب]
+
+- name: documents
+  site: [required documents]
+  asked: [papers, documents, what to bring, docs, ورق, اوراق, مستندات]
+
+- name: computer
+  site: [personal computer, laptop]
+  asked: [pc, my own computer, device, لاب توب, كمبيوتر, جهاز]
+
+- name: non-egyptian
+  site: [non-Egyptian nationals, Egyptians]
+  asked: [foreigner, foreign, from abroad, not egyptian, اجنبي, غير مصري, مش مصري, اجانب]
+
+- name: gpa
+  site: [GPA]
+  asked: [grades, marks, percentage, my grade, تقدير, معدل, درجات, مجموع]
+
+- name: only once
+  site: [once, previously benefited]
+  asked: [again, second time, twice, took before, اخدت قبل كده, تاني مرة, مرتين]
+
+- name: more than one
+  site: [one training unit]
+  asked: [two courses, several courses, at the same time, multiple, اكتر من كورس, اكتر من مسار, في نفس الوقت]
+
+- name: practical
+  site: [practical training, theoretical]
+  asked: [hands on, practice, labs, lab, عملي, نظري, تطبيقي]
+
+- name: wrong data
+  site: [incorrect information, corrections]
+  asked: [mistake, typo, wrong data, edit my data, change my information, غلطت, اعدل بياناتي]
+
+- name: login
+  site: [password, national ID]
+  asked: [login, log in, forgot password, username, نسيت الباسورد, الباسورد, دخول]
+
+- name: accepted
+  site: [accepted, acceptance]
+  asked: [admitted, got in, selected, approved, مقبول, اتقبلت, قبول]
+
+- name: content
+  site: [scientific content, scientific material]
+  asked: [syllabus, curriculum, topics, what will i learn, outline, المنهج, محتوى, هتعلم ايه]
+
+- name: financing
+  site: [financing, تمويل]
+  asked: [loan, installments, laptop loan, قرض, تقسيط, اقساط, قرض اللاب]
+
+- name: freelance
+  site: [freelance, العمل الحر]
+  asked: [freelancer, work from home, فريلانس, شغل حر, عمل حر]
+
+- name: diploma
+  site: [diploma, credit hour]
+  asked: [postgraduate, masters, دبلوم, دبلومة, ماجستير]
+
+- name: summer training
+  site: [summer training]
+  asked: [internship, summer internship, trainee, تدريب صيفي, انترنشيب]

@@ -1,0 +1,74 @@
+programs:
+  - id: approved-one
+    name_ar: ترين تو هاير
+    name_en: Train To Hire
+    kind: training
+    track: software
+    min_qualification: bachelor
+    max_age: 30
+    required_skills: [python]
+    conditions: [Egyptian nationality]
+    opens_on: 2026-10-01
+    closes_on: 2026-12-31
+    apply_url: https://www.nti.sci.eg/apply/train-to-hire.html
+    source_url: https://www.nti.sci.eg/dey/train_to_hire.html
+    approved: true
+    checked_on: 2026-11-26
+  - id: not-approved
+    name_ar: ترين تو هاير
+    name_en: Train To Hire
+    kind: training
+    track: software
+    min_qualification: bachelor
+    max_age: 30
+    required_skills: [python]
+    conditions: [Egyptian nationality]
+    opens_on: 2026-10-01
+    closes_on: 2026-12-31
+    apply_url: https://www.nti.sci.eg/apply/train-to-hire.html
+    source_url: https://elsewhere.example/x
+    approved: false
+  - id: needs-review
+    name_ar: ترين تو هاير
+    name_en: Train To Hire
+    kind: training
+    track: software
+    min_qualification: bachelor
+    max_age: 30
+    required_skills: [python]
+    conditions: [Egyptian nationality]
+    opens_on: 2026-10-01
+    closes_on: 2026-12-31
+    apply_url: https://www.nti.sci.eg/apply/train-to-hire.html
+    source_url: https://www.nti.sci.eg/dey/train_to_hire.html
+    approved: true
+    needs_review: true
+  - id: no-flags-at-all
+    name_ar: ترين تو هاير
+    name_en: Train To Hire
+    kind: training
+    track: software
+    min_qualification: bachelor
+    max_age: 30
+    required_skills: [python]
+    conditions: [Egyptian nationality]
+    opens_on: 2026-10-01
+    closes_on: 2026-12-31
+    apply_url: https://www.nti.sci.eg/apply/train-to-hire.html
+    source_url: https://www.nti.sci.eg/dey/train_to_hire.html
+  - id: draft-with-bad-data
+    name_ar: ترين تو هاير
+    name_en: Train To Hire
+    kind: training
+    track: software
+    min_qualification: wizard
+    max_age: 30
+    required_skills: [python]
+    conditions: [Egyptian nationality]
+    opens_on: 2026-10-01
+    closes_on: 2026-12-31
+    apply_url: https://www.nti.sci.eg/apply/train-to-hire.html
+    source_url: https://elsewhere.example/y
+    approved: false
+    closes_on: 2020-01-01
+    opens_on: 2030-01-01

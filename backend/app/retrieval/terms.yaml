@@ -1,0 +1,46 @@
+# Arabic spellings of vendor and technology names -> the English name as the NTI site writes it.
+#
+# What it is for: the pages are in English and a visitor may write "سيسكو" where a page says "Cisco".
+# Retrieval appends the English name to the question (expand_terms in normalize.py), for the
+# embedding and for the text search, so the question can meet the page.
+#
+# These are NOT program names. A program is named only by aliases.yaml; a vendor name must never
+# select a program, a program filter or an intent, so nothing but retrieval reads this file.
+#
+# Spellings are normalized when the file is loaded (retrieval/normalize.py), like aliases.yaml.
+# Origin of each Arabic string: trans = the usual Arabic spelling of the English name, written from
+# usage (the site has no Arabic form of it). The English side is the spelling the site pages use.
+
+cisco:                                  # international_academies: "Cisco Networking Academy Program (CNAP)"
+  - سيسكو                               # trans
+  - سيسكوا                              # trans
+huawei:                                 # eta/, international_academies
+  - هواوي                               # trans
+  - هاواوي                              # trans
+aws:                                    # international_academies: AWS Academy
+  - اي دبليو اس                         # trans: the letters
+  - امازون ويب سيرفيسز                  # trans: Amazon Web Services
+vmware:                                 # international_academies
+  - في ام وير                           # trans: the letters
+  - فى ام وير                           # trans
+ibm:                                    # international_academies
+  - اي بي ام                            # trans: the letters
+red hat:                                # international_academies
+  - ريد هات                             # trans
+  - ريدهات                              # trans
+fortinet:                               # international_academies
+  - فورتينت                             # trans
+  - فورتي نت                            # trans
+avaya:                                  # international_academies
+  - افايا                               # trans
+odoo:                                   # erp/: NTI & Odoo ERP training
+  - اودو                                # trans
+  - اودوو                               # trans
+microsoft:                              # specialized courses and academies
+  - مايكروسوفت                          # trans
+  - ميكروسوفت                           # trans
+oracle:                                 # specialized courses and academies
+  - اوراكل                              # trans
+python:                                 # course contents
+  - بايثون                              # trans
+  - بيثون                               # trans
