@@ -49,7 +49,7 @@ programs:
     name_ar: "هاير ريدي"
     name_en: "Digital Egypt Youth (DEY) – HireReady"
     kind: scholarship
-    track: "Electronics and Embedded Systems, Network Infrastructure and Enablers, Cybersecurity, DevOps Engineering, Telecom Engineering, Software Engineering"
+    track: "Electronics and Embedded Systems, Network Infrastructure and Enablers, Cybersecurity, DevOps Engineering, Telecom Engineering, Software Engineering, Artificial intelligence"
     # page: "The initiative is offered as a full-fledged scholarship for selected fresh Egyptian university graduates within five calendar years of their graduation."
     min_qualification: bachelor
     # page: not stated
