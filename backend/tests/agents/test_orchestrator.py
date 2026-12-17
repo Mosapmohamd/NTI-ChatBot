@@ -95,18 +95,18 @@ def test_sessions_are_separate(bot):
     assert bot.sessions.get("b").pending is None
 
 
-def test_a_recommendation_request_asks_what_is_missing_before_recommending(bot, question):
-    r = ask(bot, "رشحلي تراك مناسب ليا")
+def test_prepare_for_a_named_program_is_answered_from_the_catalog(bot, question):
+    r = ask(bot, "عايز اقدم في هاير ريدي")
     assert question.messages == [] and not r.refused
-    assert r.profile_missing  # it asked for the qualification and the field of study
-    assert bot.sessions.get("s1").pending == "recommend"
+    assert r.answer and r.cards
+    assert bot.sessions.get("s1").pending == "prepare"
 
 
-def test_an_answer_to_the_ask_continues_the_same_request(bot, question):
-    ask(bot, "رشحلي تراك مناسب ليا")
-    r = ask(bot, "انا خريج كلية حاسبات ومعلومات وعايز ابقى data scientist")
+def test_an_answer_to_prepare_continues_the_same_request(bot, question):
+    ask(bot, "عايز اقدم في هاير ريدي")
+    r = ask(bot, "انا خريج كلية حاسبات ومعلومات")
     assert question.messages == []
-    assert r.answer
+    assert r.answer and r.cards
 
 
 def test_what_programs_are_open_is_a_catalog_list_not_a_rag_question(bot, question):
@@ -116,7 +116,14 @@ def test_what_programs_are_open_is_a_catalog_list_not_a_rag_question(bot, questi
 
 
 def test_an_unrelated_reply_while_pending_is_handed_to_the_rag_agent(bot, question):
-    ask(bot, "رشحلي تراك مناسب ليا")
-    ask(bot, "كام الحد الاقصى لتمويل مبادرة ProGIG")
+    ask(bot, "عايز اقدم في هاير ريدي")
+    ask(bot, "هل في شهادة بعد التخرج؟")
     assert question.messages  # it told us nothing about the profile: a question of its own
+    assert bot.sessions.get("s1").pending is None
+
+
+def test_a_recommendation_request_goes_to_the_rag_agent(bot, question):
+    r = ask(bot, "رشحلي تراك مناسب ليا")
+    assert r.answer == "from rag"
+    assert len(question.messages) == 1
     assert bot.sessions.get("s1").pending is None

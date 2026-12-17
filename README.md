@@ -564,7 +564,7 @@ Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never com
 | where is NTI / a Creativa hub | `location` | no |
 | which tracks does X have | `tracks` | no |
 | complaint | `complaint` (drafts an email; the visitor sends it) | writes the draft, template as fallback |
-| recommend a track / prepare an application / what is open | `recommend` | reads the profile only |
+| prepare an application / what is open | `programs` (`prepare`, `list_available`) | reads the profile only |
 | anything else | `question` = the RAG pipeline (retrieve, rerank, generate), unchanged | yes |
 
 Each agent is `(ctx, request, session) -> ChatResponse`; to add one, write the function, add its
