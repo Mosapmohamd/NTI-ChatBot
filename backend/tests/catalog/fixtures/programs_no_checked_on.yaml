@@ -1,0 +1,15 @@
+programs:
+  - id: no-check
+    name_ar: ترين تو هاير
+    name_en: Train To Hire
+    kind: training
+    track: software
+    min_qualification: bachelor
+    max_age: 30
+    required_skills: [python]
+    conditions: [Egyptian nationality]
+    opens_on: 2026-10-01
+    closes_on: 2026-12-31
+    apply_url: https://www.nti.sci.eg/apply/train-to-hire.html
+    source_url: https://www.nti.sci.eg/dey/train_to_hire.html
+    approved: true

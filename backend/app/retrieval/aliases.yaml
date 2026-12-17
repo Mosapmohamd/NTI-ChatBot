@@ -1,0 +1,80 @@
+# English program name (lowercase, as the NTI site writes it) -> Arabic spellings visitors may use.
+# Spellings are normalized when the file is loaded (retrieval/normalize.py), so diacritics, alef /
+# ya / ta-marbuta variants and Arabic-Indic digits need no extra entries.
+#
+# Drafted 2026-11-24 from the pages in ingestion/seeds.yaml; Mosap verifies in T11. Origin of each
+# Arabic string:
+#   site  = the NTI page itself shows it (page named in the comment)
+#   trans = Arabic spelling of the site's English name (transliteration), written from usage;
+#           the site has no Arabic name for this program
+#   mt    = Arabic translation of the English name, not shown on the site
+#
+# Keys are names that appear on nti.sci.eg (home page cards or the Capacity Building menu). One entry
+# per program: a name that only another page uses for the same program is a spelling of its entry
+# (the home page card "Train To Hire" is the program whose page is headed "HireReady"). Every entry
+# must match the title of at least one page (tests/retrieval/fixtures/page_titles.yaml), because the
+# chat answers about a known program from the pages whose title names it: a spelling may be Arabic or
+# an English phrase from a page title.
+
+hireready:                              # page heading "HireReady Initiative"; the home page card calls it "Train To Hire"
+  - hire ready                          # the English name, spaced
+  - train to hire                       # the home page card's name for the same program
+  - ترين تو هاير                        # trans
+  - ترين تو هير                         # trans
+  - هاير ريدي                           # trans
+  - هير ريدي                            # trans
+upskilling programs:                    # home page card and dey/specialized_programs.html
+  - upskilling                          # site: the short name the pages use ("DEY Upskilling programs", "upskilling scholarship")
+  - ابسكيلينج                           # trans
+  - ابسكيلنج                            # trans
+  - رفع المهارات                        # mt
+international academies:                # home page card and vendor_academies.html
+  - الاكاديميات الدولية                 # mt
+  - الاكاديميات العالمية                # mt
+creativa innovation hubs:               # home page card and dey/creativa.html
+  - كرياتيفا                            # site: Arabic map labels on dey/creativa.html ("كرياتيفا المنصورة")
+  - كريتيفا                             # trans
+  - creativa                            # site: the short name of "Creativa Innovation Hubs" (menu, home page card)
+  - creativa hubs                       # site: "Creativa Innovation Hubs" without "Innovation"
+wazeefa-tech:                           # home page card and wazeefa.html
+  - وظيفة تك                            # site: wazeefa.html ("إجراءات الالتحاق بمبادرة وظيفة تك")
+  - وظيفة تيك                           # trans
+  - wazeefa                             # site: the program's name without "Tech" (wazeefa.html)
+post graduate diploma:                  # home page card and dip/
+  - الدبلومة                            # mt
+  - دبلومة                              # mt
+  - دبلوم الدراسات العليا               # mt
+  - diploma                             # site: the short name of "Post Graduate Diploma" (home page card)
+  - postgraduate diploma                # typed: one-word "postgraduate"
+  - post-graduate diploma               # typed: hyphenated
+progig:                                 # home page card and ProGIG/
+  - تمويل اللاب توب                     # site: ProGIG/ heading ("مبادرة تمويل اللاب توب")
+  - برو جيج                             # trans
+  - بروجيج                              # trans
+research and development:               # Research and Development menu; home card "Research & Development"
+  - البحث والتطوير                      # mt
+  - ار اند دي                           # trans
+  - scientific departments              # site: page heading of scientific_departments.html
+  - scientific labs                     # site: "NTI Scientific Labs", labs.html
+  - scientific research                 # site: page heading of puplication.html
+  - consultation                        # site: page heading of consultation.html
+cit career launch:                      # menu "Digital Egypt Youth - CIT Career Launch", dey/CareerLaunch.html
+  - كارير لانش                          # trans
+  - كارير لونش                          # trans
+  - career launch                       # site: the program's name without "CIT" (menu, dey/CareerLaunch.html)
+specialized courses:                    # menu and specialized_courses.html
+  - الكورسات المتخصصة                   # mt
+  - كورسات متخصصة                       # mt
+nti-huawei egyptian talents academy:    # menu and eta/
+  - اكاديمية هواوي                      # mt
+  - اكاديمية المواهب المصرية            # mt
+  - eta                                 # site: the short name on eta/ ("Egyptian Talents Academy (ETA)")
+  - huawei academy                      # typed: "NTI-Huawei" academy; "huawei" alone stays a term (terms.yaml)
+  - egyptian talents academy            # site: the program's name without "NTI-Huawei"
+  - ايتا                                # trans
+summer internships program:             # menu "Summer Training"; summertraining/ heading "Summer internships Program"
+  - التدريب الصيفي                      # mt
+  - سمر ترينينج                         # trans
+  - summer internship                   # site: summertraining/ heading "Summer internships Program", singular
+  - summer internships                  # site: summertraining/ heading "Summer internships Program"
+  - summer training                     # site: the menu entry "Summer Training"
