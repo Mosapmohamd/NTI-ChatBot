@@ -160,7 +160,7 @@ def test_the_validation_applies_to_unapproved_entries_too(tmp_path):
 def test_the_committed_tracks_yaml_loads():
     everything = load_tracks(DEFAULT_PATH, approved_only=False)
 
-    assert len(everything) == 140
+    assert len(everything) == 137
     assert DEFAULT_PATH.name == "tracks.yaml"
     assert DEFAULT_PATH.parent.name == "catalog"
     # the generator's output is unreviewed: nothing is loaded by default yet
