@@ -1,0 +1,639 @@
+# NTI programs catalog: one entry per program or opportunity, written by hand from its page.
+#
+# Format: a top-level `programs:` list. Each entry has the fields of the `Program` model in
+# app/contract.py, plus two fields that only exist in this file: `checked_on` and
+# `apply_url_external`. See the commented example at the bottom (every field is shown).
+#
+# Review rule: the chatbot loads only entries with `approved: true`, and an approved entry must
+# have `checked_on`. Mosap writes an entry as `approved: false`. On a LATER day he checks every
+# value against the entry's `source_url` page, then sets `approved: true` and `checked_on` to that
+# day (YYYY-MM-DD). An entry with `needs_review: true` is never loaded, even when approved.
+#
+# `max_qualification` is the highest qualification the program accepts, a QUALIFICATION_RANK key,
+# set only where the page says the program is for students and not for graduates; null (or absent)
+# means no upper limit. With `min_qualification` it makes a range, and the minimum must not rank
+# above the maximum. ("Graduated at most N years ago" is not a qualification: it stays in
+# `conditions`.)
+#
+# `contact_email` (C1) is the address the program's own page gives for writing to the program,
+# copied exactly, with a `# page <url>: "<line>"` comment above it; null when the page has none. The
+# loader accepts only one address on nti.sci.eg. The research departments' addresses on research.md
+# belong to no program.
+#
+# `registration_open` is what the page's `- **Status:**` lines say: true when any track of the entry
+# is "Open", false when all say "Registration closed", null (or absent) when the page has no Status
+# line. false closes the program whatever its dates say; true and null change nothing (the dates
+# decide). It is a snapshot of the page, so an entry with a `registration_open` that is not null
+# also needs `registration_seen_on` (YYYY-MM-DD, the page's `scraped_at`), a YAML-only field that
+# the loader removes before `Program` is built, like `checked_on`.
+#
+# The loader (app/catalog/loader.py) refuses to load the file when an approved entry has no valid
+# `checked_on`, a `source_url` or `apply_url` outside nti.sci.eg or www.nti.sci.eg, a duplicate
+# `id`, a `min_qualification` or `max_qualification` that is not a key of QUALIFICATION_RANK
+# (secondary, technical_diploma, undergraduate, bachelor, master, phd), a `min_qualification`
+# ranking above `max_qualification`, `opens_on` after `closes_on`, a `registration_open` that is not
+# null without a valid `registration_seen_on`, a field it does not know, or a value `Program` rejects.
+#
+# The entries below are a DRAFT (T11), written from the pages in data/pages: every entry is
+# `approved: false` and `needs_review: true`, and every value has a `# page:` comment above it that
+# quotes the page sentence it comes from (`# page: not stated` where the page says nothing, and the
+# value is then null or empty). Nothing is loaded until Mosap approves entries (see the review rule
+# above; docs/catalog-review.md lists what to check for each entry).
+#
+# To add an entry: copy the example at the bottom, remove the leading `#` from each of its lines,
+# replace the values and put it at the end of the `programs:` list.
+
+programs:
+  - id: hireready
+    # name_ar: aliases.yaml (trans: Arabic spelling of "HireReady"; the page has no Arabic name)
+    name_ar: "هاير ريدي"
+    name_en: "Digital Egypt Youth (DEY) – HireReady"
+    kind: scholarship
+    track: "Electronics and Embedded Systems, Network Infrastructure and Enablers, Cybersecurity, DevOps Engineering, Telecom Engineering, Software Engineering"
+    # page: "The initiative is offered as a full-fledged scholarship for selected fresh Egyptian university graduates within five calendar years of their graduation."
+    min_qualification: bachelor
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "The scholarship is only available for Egyptians."
+      - "Egyptian nationality"
+      # page: "The initiative allows anyone who has not graduated more than five years ago to apply."
+      - "Graduated no more than five years ago"
+      # page: "Compliance with the fundamental requirements of each training program is a prerequisite for acceptance into the scholarship."
+      - "Meet the fundamental requirements of each training program"
+      # page: "It only requires selecting one of the eligible specialties and passing the acceptance tests."
+      - "Select one of the eligible specialties and pass the acceptance tests"
+      # page: "Copy of the graduation certificate."
+      - "Document: copy of the graduation certificate"
+      # page: "Scanned copy of the national ID card."
+      - "Document: scanned copy of the national ID card"
+      # page: "Signed declaration by the trainee."
+      - "Document: signed declaration by the trainee"
+      # page: "Adherence to the prescribed attendance percentage of not less than 75%."
+      - "Attendance of at least 75% of the training hours"
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/dey/HireReady.html
+    source_url: https://www.nti.sci.eg/dey/HireReady.html
+    # page: "**Status:** Registration closed"
+    registration_open: false
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/dey/HireReady.html: "Only communications through the official email of the initiative (D4m@nti.sci.eg) will be considered."
+    contact_email: D4m@nti.sci.eg
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: creativa
+    # name_ar: aliases.yaml (the alias file says "site": Arabic map labels of the page; the scraped page file shows none)
+    name_ar: "كرياتيفا"
+    name_en: "Digital Egypt Youth (DEY) – Creativa Innovation Hubs"
+    kind: scholarship
+    track: "Network and Security, i-Lance Tracks, Wireless and Mobile Communications"
+    # page: "Egyptian University Graduates (Maximum 10 Years from the graduation year) or University Students in Final Years."
+    min_qualification: undergraduate
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "Egyptian nationality."
+      - "Egyptian nationality"
+      # page: "Egyptian University Graduates (Maximum 10 Years from the graduation year) or University Students in Final Years."
+      - "University graduate of the last 10 years, or a university student in the final years"
+      # page: "Fulfillment of the course Prerequisites."
+      - "Fulfil the prerequisites of the course"
+      # page: "Passing admission tests."
+      - "Pass the admission tests"
+      # page: "Copy of the national ID."
+      - "Document: copy of the national ID"
+      # page: "Copy from the Graduation certificate (for graduates)."
+      - "Document: copy of the graduation certificate (for graduates)"
+      # page: "Certificate of enrollment for the academic year or student ID card for the current academic year (for final-year students)."
+      - "Document: certificate of enrollment or student ID card (for final-year students)"
+      # page: "One personal photo."
+      - "Document: one personal photo"
+      # page: "Declaration of commitment to scholarship conditions, the pledge can be downloaded from the initiative web page."
+      - "Document: declaration of commitment to the scholarship conditions"
+      # page: "Commitment to achieve a minimum attendance rate of 75% of the total training hours."
+      - "Attendance of at least 75% of the training hours"
+    # note: the page gives no date: "Registration is open throughout the entire year."
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/dey/creativa.html
+    source_url: https://www.nti.sci.eg/dey/creativa.html
+    # page: "**Status:** Open"
+    registration_open: true
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/dey/creativa.html: "No messages will be considered except through the official e-mail of the initiative [DEY_Creativa@nti.sci.eg.](mailto:DEY_Creativa@nti.sci.eg.)"
+    contact_email: DEY_Creativa@nti.sci.eg
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: eta
+    # name_ar: aliases.yaml (mt: Arabic translation of "Egyptian Talents Academy"; the page has no Arabic name)
+    name_ar: "اكاديمية المواهب المصرية"
+    name_en: "NTI–Huawei Egyptian Talents Academy (ETA)"
+    kind: scholarship
+    track: "Huawei Big Data Associate; Huawei Enterprise Datacom Technologies; Artificial Intelligence (AI); Cloud Computing; HCIA-Security; Master 5G Mobile Network Technology with HCIA-5G"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "The applicant must be an Egyptian national."
+      - "Egyptian nationality"
+      # page: "The applicant must have a suitable educational qualification or be a final-year student."
+      - "A suitable educational qualification, or a final-year student"
+      # page: "Fulfill the basic prerequisites for each training track."
+      - "Fulfil the basic prerequisites of each training track"
+      # page: "Pass the admission tests."
+      - "Pass the admission tests"
+      # page: "A copy of the national ID card."
+      - "Document: copy of the national ID card"
+      # page: "A copy of the graduation certificate for graduates."
+      - "Document: copy of the graduation certificate (for graduates)"
+      # page: "An enrollment certificate or university ID card showing the academic year the student is enrolled in."
+      - "Document: enrollment certificate or university ID card (for students)"
+      # page: "One personal photo."
+      - "Document: one personal photo"
+      # page: "Maintain an attendance rate of no less than 80% of the total hours of the program."
+      - "Attendance of at least 80% of the program hours"
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/eta/
+    source_url: https://www.nti.sci.eg/eta/
+    # page: "**Status:** Open"
+    registration_open: true
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/eta/: "All correspondence must be conducted through the official Academy email: [ETA@nti.sci.eg](mailto:ETA@nti.sci.eg)."
+    contact_email: ETA@nti.sci.eg
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: wazeefa-tech
+    # page: "إجراءات الالتحاق بمبادرة وظيفة تك"
+    name_ar: "مبادرة وظيفة تك"
+    name_en: "Wazeefa-Tech Initiative"
+    kind: initiative
+    track: "train-to-hire"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    # page: not stated
+    conditions: []
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # page: "[إجراءات الالتحاق بمبادرة وظيفة تك](https://www.nti.sci.eg/WazefaTech.pdf)"
+    apply_url: https://www.nti.sci.eg/WazefaTech.pdf
+    source_url: https://www.nti.sci.eg/wazeefa.html
+    # page: not stated
+    registration_open: null
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/wazeefa.html: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: career-launch
+    # name_ar: aliases.yaml (trans: Arabic spelling of "Career Launch"; the page has no Arabic name)
+    name_ar: "كارير لانش"
+    name_en: "Digital Egypt Youth (DEY) – CIT Career Launch"
+    kind: scholarship
+    track: "Cybersecurity, DevOps Engineering, Telecom Engineering"
+    # page: "Target Audience: Fresh graduates from Egyptian universities nationwide."
+    min_qualification: bachelor
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "The scholarship is only available for Egyptians."
+      - "Egyptian nationality"
+      # page: "The initiative allows anyone who has not graduated more than five years ago to apply."
+      - "Graduated no more than five years ago"
+      # page: "Compliance with the fundamental requirements of each training program is a prerequisite for acceptance into the scholarship."
+      - "Meet the fundamental requirements of each training program"
+      # page: "It only requires selecting one of the eligible specialties and passing the acceptance tests."
+      - "Select one of the eligible specialties and pass the acceptance tests"
+      # page: "Copy of the graduation certificate."
+      - "Document: copy of the graduation certificate"
+      # page: "Scanned copy of the national ID card."
+      - "Document: scanned copy of the national ID card"
+      # page: "Signed declaration by the trainee."
+      - "Document: signed declaration by the trainee"
+      # page: "Adherence to the prescribed attendance percentage of not less than 75%."
+      - "Attendance of at least 75% of the training hours"
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/dey/CareerLaunch.html
+    source_url: https://www.nti.sci.eg/dey/CareerLaunch.html
+    # page: "**Status:** Registration closed"
+    registration_open: false
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/dey/CareerLaunch.html: "Only communications through the official email of the initiative (D6m@nti.sci.eg) will be considered."
+    contact_email: D6m@nti.sci.eg
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: progig
+    # page: "مبادرة تمويل اللاب توب — ProGIG"
+    name_ar: "مبادرة تمويل اللاب توب"
+    name_en: "ProGIG – Laptop Financing Initiative"
+    kind: initiative
+    track: "Laptop Financing"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "العاملين بمجال العمل الحر من خريجي ومتدربي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة."
+      - "Freelancer who graduated from or trained in an initiative of the Ministry of Communications and Information Technology or its bodies"
+      # page: "يتم تمويل أجهزة اللاب توب فقط ولا يجوز تمويل العميل بأكثر من جهاز واحد من خلال المبادرة."
+      - "Only laptops are financed, one device per client"
+      # page: "الضمانات المطلوبة:"
+      - "A guarantor is required"
+      # page: "صورة بطاقة الرقم القومي سارية."
+      - "Document: copy of a valid national ID card"
+      # page: "بيان بالرقم التأميني."
+      - "Document: social insurance number statement"
+      # page: "ايصال مرافق حديث باسم العميل أو أحد أقارب الدرجة الأولى."
+      - "Document: recent utility receipt in the client's name or a first-degree relative's"
+      # page: "إرفاق صورة من مستند يُفيد ممارسه مجال العمل الحر او التدريب علي مجال العمل الحر سواء الالتحاق / التخرج من احدي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة لها."
+      - "Document: proof of freelancing or of training in freelancing"
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/ProGIG/
+    source_url: https://www.nti.sci.eg/ProGIG/
+    # page: not stated
+    registration_open: null
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/ProGIG/: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: summer-training
+    # name_ar: aliases.yaml (mt: Arabic translation of "Summer Training"; the page has no Arabic name)
+    name_ar: "التدريب الصيفي"
+    name_en: "NTI Summer Internships Program"
+    kind: training
+    track: "Cybersecurity, Software Development, Data Science, Cloud Computing, Systems Administration, Artificial Intelligence, Electronics, Digital Arts"
+    # page: "The initiative is a free scholarship offered to outstanding Egyptian undergrad students that will be selected according to program conditions for different fields, including Networks and Security, Artificial Intelligence, Cloud Computing, Software Development, Data Science, Systems Administration, Electronics, and Digital Arts."
+    min_qualification: undergraduate
+    # page: "This has crystallized in the Summer Training initiative for students of the first, second, and third years of the current academic year from the faculties of engineering (departments of computer & systems, communications, and electronics), Computers & Information, and Artificial Intelligence in addition to BIS & Business Informatics students."
+    max_qualification: undergraduate
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "The initiative is a free scholarship offered to outstanding Egyptian undergrad students that will be selected according to program conditions for different fields, including Networks and Security, Artificial Intelligence, Cloud Computing, Software Development, Data Science, Systems Administration, Electronics, and Digital Arts."
+      - "Egyptian undergraduate student, selected according to the program conditions"
+      # page: "This has crystallized in the Summer Training initiative for students of the first, second, and third years of the current academic year from the faculties of engineering (departments of computer & systems, communications, and electronics), Computers & Information, and Artificial Intelligence in addition to BIS & Business Informatics students."
+      - "Student of the first, second or third year of the listed faculties"
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    allowed_fields:
+      # page: "This has crystallized in the Summer Training initiative for students of the first, second, and third years of the current academic year from the faculties of engineering (departments of computer & systems, communications, and electronics), Computers & Information, and Artificial Intelligence in addition to BIS & Business Informatics students."
+      - engineering
+      # page: "This has crystallized in the Summer Training initiative for students of the first, second, and third years of the current academic year from the faculties of engineering (departments of computer & systems, communications, and electronics), Computers & Information, and Artificial Intelligence in addition to BIS & Business Informatics students."
+      - computer_science
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/summertraining/
+    source_url: https://www.nti.sci.eg/summertraining/
+    # page: "**Status:** Open"
+    registration_open: true
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-29
+    # page https://www.nti.sci.eg/summertraining/: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: upskilling
+    # name_ar: aliases.yaml (mt: Arabic translation of "Upskilling"; the page has no Arabic name)
+    name_ar: "رفع المهارات"
+    name_en: "Digital Egypt Youth (DEY) – Upskilling Programs"
+    kind: scholarship
+    track: "Networks, Security and Virtualization, Embedded Systems, AI and IoT, Cloud Computing, Information Technology, Fiber Optics, Wireless and Mobile Communication Networks, Career Development, Digital Art"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "Egyptian nationality."
+      - "Egyptian nationality"
+      # page: "Holder of a relevant qualification or a student in the final years of an Egyptian university."
+      - "Holder of a relevant qualification, or a student in the final years of an Egyptian university"
+      # page: "Passing admission tests."
+      - "Pass the admission tests"
+      # page: "Commitment to achieving a minimum attendance rate of 75% of the total training hours."
+      - "Attendance of at least 75% of the training hours"
+      # page: "Copy of the national ID card."
+      - "Document: copy of the national ID card"
+      # page: "Graduation certificate copy (for graduates)."
+      - "Document: copy of the graduation certificate (for graduates)"
+      # page: "Certificate of enrollment for the academic year or student ID card for the current academic year (for final-year students)."
+      - "Document: enrollment certificate or student ID card (for final-year students)"
+      # page: "Two personal photos."
+      - "Document: two personal photos"
+    # note: the page gives no date: "Registration is announced when the available training units are ready for enrollment."
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/dey/specialized_programs.html
+    source_url: https://www.nti.sci.eg/dey/specialized_programs.html
+    # page: "**Status:** Registration closed"
+    registration_open: false
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # the page gives two addresses: deyevening@ is the one it gives for contacting the program;
+    # training.department@ is where it sends corrections, withdrawals and deferrals (Mosap confirms)
+    # page https://www.nti.sci.eg/dey/specialized_programs.html: "For further information, you can contact: [deyevening@nti.sci.eg](mailto:deyevening@nti.sci.eg)" and "Send an email to training.department@nti.sci.eg with your full name and national ID number to request the necessary corrections."
+    contact_email: deyevening@nti.sci.eg
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: diploma-engineering
+    # page: "البرنامج الهندسي"
+    name_ar: "البرنامج الهندسي"
+    name_en: "Engineering Diploma"
+    kind: program
+    track: "Advanced Wireless Telecommunications Networks, Networking and Infrastructure Technology, Cybersecurity, Embedded Systems"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "The program is intended for engineers working in the telecommunication sector to improve their knowledge and understanding in telecommunications and information engineering through four different specializations:"
+      - "Engineer working in the telecommunication sector"
+    # note: the page gives no date: "Online registration for the program opens at the beginning of October each year."
+    # page: not stated
+    opens_on: null
+    # page: "اخر موعد للتسجيل وسداد الرسوم هو يوم الخميس الموافق 15 أكتوبر 2026"
+    closes_on: 2026-10-15
+    allowed_fields:
+      # page: "The program is intended for engineers working in the telecommunication sector to improve their knowledge and understanding in telecommunications and information engineering through four different specializations:"
+      - engineering
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/dip/dipEng.html
+    source_url: https://www.nti.sci.eg/dip/dipEng.html
+    # page: not stated
+    registration_open: null
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-28
+    # page https://www.nti.sci.eg/dip/dipEng.html: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: diploma-professional
+    # page: "البرنامج المهني"
+    name_ar: "البرنامج المهني"
+    name_en: "Professional Diploma in Engineering"
+    kind: program
+    track: "Artificial Intelligence and Data Science, AI- Powered Software Development, Applied Cybersecurity"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "The program aims to enhance the scientific and practical proficiency of ambitious professionals."
+      - "Ambitious professionals who want to develop their skills and career prospects"
+    # note: the page gives no date: "Online registration for the program opens at the beginning of October each year."
+    # page: not stated
+    opens_on: null
+    # page: "اخر موعد للتسجيل وسداد الرسوم هو يوم الخميس الموافق 15 أكتوبر 2026"
+    closes_on: 2026-10-15
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/dip/dipPro.html
+    source_url: https://www.nti.sci.eg/dip/dipPro.html
+    # page: not stated
+    registration_open: null
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-28
+    # page https://www.nti.sci.eg/dip/dipPro.html: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: international-academies
+    # name_ar: aliases.yaml (mt: Arabic translation of "International Academies"; the page has no Arabic name)
+    name_ar: "الاكاديميات الدولية"
+    name_en: "NTI International Academies"
+    kind: training
+    track: "International ICT academies"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    # page: not stated
+    conditions: []
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/vendor_academies.html
+    source_url: https://www.nti.sci.eg/vendor_academies.html
+    # page: not stated
+    registration_open: null
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/vendor_academies.html: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: specialized-courses
+    # name_ar: aliases.yaml (mt: Arabic translation of "Specialized Courses"; the page has no Arabic name)
+    name_ar: "الكورسات المتخصصة"
+    name_en: "NTI Specialized Courses"
+    kind: training
+    track: "Specialized Courses"
+    # page: not stated
+    min_qualification: null
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    # page: not stated
+    conditions: []
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/specialized_courses.html
+    source_url: https://www.nti.sci.eg/specialized_courses.html
+    # page: not stated
+    registration_open: null
+    # scraped_at in the page's front matter
+    registration_seen_on: 2026-11-27
+    # page https://www.nti.sci.eg/specialized_courses.html: not stated
+    contact_email: null
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+  - id: erp
+    # name_ar: not on the page and not in aliases.yaml; the English name is a placeholder
+    name_ar: "NTI & Odoo ERP Training"
+    name_en: "NTI & Odoo ERP Training"
+    kind: training
+    track: "Odoo ERP"
+    # page: "Egyptian University Graduates (Maximum 3 Years from the graduation year) or University Students in Final Years."
+    min_qualification: undergraduate
+    # page: not stated
+    max_age: null
+    # page: not stated
+    required_skills: []
+    conditions:
+      # page: "Egyptian Nationality."
+      - "Egyptian nationality"
+      # page: "Egyptian University Graduates (Maximum 3 Years from the graduation year) or University Students in Final Years."
+      - "University graduate of the last 3 years, or a university student in the final years"
+      # page: "Fulfilment of the course Prerequisites."
+      - "Fulfil the prerequisites of the course"
+      # page: "Passing admission tests."
+      - "Pass the admission tests"
+      # page: "Copy of the national ID."
+      - "Document: copy of the national ID"
+      # page: "Copy from the Graduation certificate (for graduates)."
+      - "Document: copy of the graduation certificate (for graduates)"
+      # page: "Certificate of enrolment for the academic year or student ID card for the current academic year (for final-year students)."
+      - "Document: certificate of enrolment or student ID card (for final-year students)"
+      # page: "One personal photo."
+      - "Document: one personal photo"
+      # page: "Commitment to achieve a minimum attendance rate of 75% of the total training hours."
+      - "Attendance of at least 75% of the training hours"
+    # page: not stated
+    opens_on: null
+    # page: not stated
+    closes_on: null
+    # page: not stated
+    allowed_fields: []
+    # the page gives no apply link, so apply_url is source_url
+    # page: not stated
+    apply_url: https://www.nti.sci.eg/erp/
+    source_url: https://www.nti.sci.eg/erp/
+    # page https://www.nti.sci.eg/erp/courses.php?catID=701: "Odoo ERP Functional (Registration closed for this course)"
+    registration_open: false
+    # the day this page line was read on the live page (2026-12-02), not a data/pages scraped_at
+    registration_seen_on: 2026-12-02
+    # page https://www.nti.sci.eg/erp/: "No messages will be considered except through the official e-mail of the program [Erp.courses@nti.sci.eg](mailto:Erp.courses@nti.sci.eg)"
+    contact_email: Erp.courses@nti.sci.eg
+    approved: true
+    needs_review: false
+    checked_on: 2026-12-02
+
+# Example entry (every field). Delete the `#` at the start of each line to use it.
+#
+#  - id: example-program                    # unique, lower-case, no spaces
+#    name_ar: اسم البرنامج
+#    name_en: Example Program
+#    kind: training                         # program, scholarship, training, job, initiative, event
+#    track: software                        # the track as the NTI page names it
+#    min_qualification: bachelor            # a QUALIFICATION_RANK key, or null when none is required
+#    max_qualification: master              # highest QUALIFICATION_RANK key the program accepts; null = no upper limit
+#    max_age: 30                            # null when there is no age limit
+#    required_skills: [python, sql]
+#    conditions: [Egyptian nationality, Completed military service]
+#    opens_on: 2026-12-01                   # null when the page gives no opening date
+#    closes_on: 2026-12-31                  # null when the page gives no closing date
+#    apply_url: https://www.nti.sci.eg/apply/example-program.html
+#    source_url: https://www.nti.sci.eg/dey/example_program.html
+#    approved: false                        # true only after the check described above
+#    needs_review: true                     # true = never loaded, whatever `approved` says
+#    allowed_fields: [computer_science, engineering]   # FIELD_CODES values; empty list = any field
+#    registration_open: true                # the page's Status lines; false = closed whatever the dates say
+#    registration_seen_on: 2026-11-27       # required when registration_open is not null: the page's scraped_at
+#    contact_email: Example@nti.sci.eg      # copied from the program's own page; null when the page has none
+#    checked_on: 2026-12-05                 # the day Mosap checked it against source_url
+#    apply_url_external: false              # true only when apply_url is another official NTI host

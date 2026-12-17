@@ -553,3 +553,22 @@ Copy `.env.example` to `.env` (it is git-ignored) and fill it in. The backend re
 - `GROQ_API_KEY` empty or missing: answers come from local Ollama, model `LLM_MODEL`.
 
 Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never commit a real key.
+
+## Agents (chat structure)
+
+`POST /chat` goes through `app/agents/orchestrator.py`, which picks one agent per message:
+
+| Message | Agent | Uses a model? |
+|---|---|---|
+| greeting, thanks, "who are you" | `courtesy` | no |
+| where is NTI / a Creativa hub | `location` | no |
+| which tracks does X have | `tracks` | no |
+| complaint | `complaint` (drafts an email; the visitor sends it) | writes the draft, template as fallback |
+| prepare an application / what is open | `programs` (`prepare`, `list_available`) | reads the profile only |
+| anything else | `question` = the RAG pipeline (retrieve, rerank, generate), unchanged | yes |
+
+Each agent is `(ctx, request, session) -> ChatResponse`; to add one, write the function, add its
+intent in `app/chat/intent.py` and register it in the orchestrator. Sessions live in memory
+(`app/agents/session.py`). The catalog (`app/catalog/*.yaml`) holds the approved programs, tracks
+and places; `data/pages/` holds the pages the catalog was checked against. `app/contract.py` only
+gained fields with defaults, so the other workstreams are unaffected.
