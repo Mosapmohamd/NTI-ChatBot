@@ -240,7 +240,7 @@ browser clicks. It also archives the fetched HTML and records each source page.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r pipelines\data\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pipelines.data.hierarchical_scraper
 
 # Use the output directory printed by the crawler:
@@ -249,7 +249,7 @@ python -m venv .venv
   --output-root data\rebuild_runs\<run>
 
 # Run the focused parser and converter tests:
-.\.venv\Scripts\python.exe -m pip install -r pipelines\data\requirements-test.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest tests\data\test_hierarchical_pipeline.py -q
 ```
 
@@ -324,7 +324,7 @@ Hybrid multilingual retrieval subsystem connecting Egyptian Arabic, Modern Stand
 - `backend/app/retrieval/query_processor.py`: Language and dialect detection (`ar-EG`, `ar-MSA`, `en`, `mixed`), conservative text normalization (preserving URLs, emails, percentages, dates, technical acronyms, and NTI track codes), Arabic clitic-aware alias matching across all 26 NTI track codes and 25 initiatives, controlled bilingual AR↔EN lexical expansion for sparse search, follow-up rewriting hook (`needs_clarification` guard when context is absent), and safe metadata filter extraction.
 - `backend/app/retrieval/retriever.py`: `Retriever` and `BM25SparseIndex` supporting `dense`, `sparse`, and `hybrid` (RRF, `rrf_k=60`) modes, mode-specific score thresholds (`DENSE_MIN_SCORE=0.35`, `SPARSE_MIN_SCORE=0.0`, `HYBRID_MIN_SCORE=0.0`), filter parity with `VectorStore._or_unknown()`, chunk/text deduplication, per-record capping (`MAX_CHUNKS_PER_RECORD=2`), optional adjacent-chunk expansion, fail-open Qdrant degradation, and atomic sparse-index lifecycle controls (`sparse_source`, `allow_chunks_fallback`, `refresh_sparse_index()`, `sync_with_vector_store()`, `rebuild_with_vector_store()`).
 - `backend/app/retrieval/evaluate.py`: Reproducible retrieval accuracy and uncached stage-latency benchmark CLI (`--backend bge-m3` or `--backend hash`, plus optional `--live-qdrant` to score against live Qdrant instead of in-memory `ExactDenseVectorStore`).
-- `backend/app/config.py` & `backend/requirements.txt`: Environment-configurable retrieval settings (preserving `MIN_SCORE=0.35`, `EMBEDDING_DIM=1024`, `ALLOWED_SOURCE_DOMAIN="nti.sci.eg"`) and runtime dependencies (`qdrant-client>=1.12,<2.0`, `sentence-transformers>=3.0`). `backend/app/contract.py` remains untouched (`RetrievalHit.to_contract()` and `RetrievalResponse.to_retrieved_chunks()` map to `RetrievedChunk`).
+- `backend/app/config.py` & `requirements.txt`: Environment-configurable retrieval settings (preserving `MIN_SCORE=0.35`, `EMBEDDING_DIM=1024`, `ALLOWED_SOURCE_DOMAIN="nti.sci.eg"`) and runtime dependencies (`qdrant-client>=1.12,<2.0`, `sentence-transformers>=3.0`). `backend/app/contract.py` remains untouched (`RetrievalHit.to_contract()` and `RetrievalResponse.to_retrieved_chunks()` map to `RetrievedChunk`).
 
 ### Quick Start & Complete Run Guide
 
@@ -343,7 +343,7 @@ python -m venv .venv
 # If PowerShell blocks script activation, run:
 # Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 python -m pip install --upgrade pip
-pip install -r backend\requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ```bash
@@ -351,7 +351,7 @@ pip install -r backend\requirements.txt
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -r backend/requirements.txt
+pip install -r requirements.txt
 ```
 
 #### 2. Environment Variables (Host Defaults)
@@ -362,9 +362,13 @@ Defaults in `backend/app/config.py` and `backend/app/retrieval/vector_store.py` 
 | `QDRANT_URL` | `http://localhost:6333` | `http://qdrant:6333` | Use `localhost:6333` from host scripts |
 | `QDRANT_COLLECTION` | `nti_chunks` | `nti_chunks` | Qdrant collection alias |
 | `EMBEDDING_BACKEND` | `bge-m3` | `bge-m3` | Set `hash` only for offline smoke tests |
+| `EMBEDDING_DEVICE` | `auto` | `auto` | Set `cpu` if no CUDA GPU or when sharing 4 GB VRAM with Ollama |
 | `EMBEDDING_DIM` | `1024` | `1024` | Must match `BAAI/bge-m3` |
 | `MIN_SCORE` | `0.35` | `0.35` | Applied to dense cosine scores only |
 | `RETRIEVAL_MODE` | `hybrid` | `hybrid` | `dense`, `sparse`, or `hybrid` |
+| `HF_HUB_OFFLINE` | unset | unset | Set `1` once `BAAI/bge-m3` is cached locally for faster startup |
+
+Copy `.env.example` to `.env` before running the chat server (see **LLM settings (.env)** below).
 
 #### 3. Start Qdrant & Index the Knowledge Base (First-Time Setup)
 Ensure Docker Desktop is running, then start the Qdrant service from the **repository root**:
@@ -390,20 +394,22 @@ python -m app.retrieval.build_index info
   # macOS / Linux (inside backend/):
   # python -m app.retrieval.build_index rebuild --backend bge-m3 --chunks ../data/chunked/chunks.jsonl
   ```
-- Confirm it succeeded (`"points": 1123`):
+- Confirm it succeeded (`"points": 1137` for the current chunk snapshot):
   ```powershell
   python -m app.retrieval.build_index info
   Pop-Location
   ```
-- **Safety:** Do **not** run `docker compose down -v` (which deletes the `qdrant_data` volume), and do not re-run `rebuild` if `points` is already `1123` unless you updated `data/chunked/chunks.jsonl` (use `sync` for incremental updates).
+- **Safety:** Do **not** run `docker compose down -v` (which deletes the `qdrant_data` volume), and do not re-run `rebuild` if the collection is already populated unless you updated `data/chunked/chunks.jsonl` (use `sync` for incremental updates).
 
 #### 4. Run Tests, Live Search & Evaluations
 
 ```powershell
-# A. Run all 43 backend unit/integration tests (run inside backend/)
-Push-Location backend
-python -m pytest -v
-Pop-Location
+# A. Run all backend tests (196 tests) and evaluation tests (11 tests) from repo root
+$env:PYTHONPATH = "backend"
+.\.venv\Scripts\python.exe -m pytest backend\tests -q
+
+$env:PYTHONPATH = ".;backend"
+.\.venv\Scripts\python.exe -m pytest evaluation\tests -q
 
 # B. Quick CLI dense search against live Qdrant (run inside backend/)
 Push-Location backend
@@ -423,7 +429,19 @@ python -m backend.app.retrieval.evaluate --queries docs/retrieval_eval_queries_e
 python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --output docs/retrieval_latency_bge_m3.json
 ```
 
-#### 5. Python Usage & Backend Server
+#### 5. Run the Full App (FastAPI Backend + Frontend Chat UI)
+
+- **Start the backend + frontend UI together** (requires Docker Qdrant running and `.env` configured with either `GROQ_API_KEY` or local Ollama):
+  ```powershell
+  # From repository root (use `python -m uvicorn` so Windows App Control does not block .exe shims):
+  $env:EMBEDDING_DEVICE = "cpu"
+  $env:HF_HUB_OFFLINE = "1"   # optional after BAAI/bge-m3 is cached locally
+  .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+  ```
+  - NTI Website + floating chat widget: `http://127.0.0.1:8000/`
+  - Standalone chatbot page: `http://127.0.0.1:8000/chatbot.html`
+  - Health check / Chat API: `GET http://127.0.0.1:8000/health`, `POST http://127.0.0.1:8000/chat` (`{"session_id": "...", "message": "...", "lang": "ar|en"}`)
+  - Or start both containers via Compose: `docker compose up --build`
 - **Using `Retriever` directly in Python** (from `backend/`):
   ```python
   from app.retrieval.retriever import Retriever
@@ -431,22 +449,15 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
   retriever = Retriever.for_production()
   resp = retriever.retrieve("عايز تفاصيل تراك W005", mode="hybrid", top_k=5)
   ```
-- **Running the FastAPI service** (`GET /health` is live; `backend/app/chat/` integration is pending Member 4):
-  ```powershell
-  Push-Location backend
-  uvicorn app.main:app --host 0.0.0.0 --port 8000
-  Pop-Location
-  # Or start both qdrant + backend containers: docker compose up --build
-  ```
 
 ### Benchmark & Verification Status
 
-- **Backend test suite:** `43 passed` (`0` failed, `0` skipped) across `backend/tests/test_contract.py` (14), `backend/tests/test_query_processor.py` (13), and `backend/tests/test_retriever.py` (16).
+- **Backend & evaluation test suites:** `196 passed` in `backend/tests/` and `11 passed` in `evaluation/tests/` (`0` failed, `0` skipped).
 - **`BAAI/bge-m3` + `BM25` + `Hybrid (RRF)` evaluation:**
   - **Live Docker Qdrant baseline (`docs/retrieval_eval_live_qdrant.json`, 112 answerable queries, `1,123` points):** Dense `Hit@5 = 0.8571` (`MRR@10 = 0.7500`), Sparse `Hit@5 = 0.8393` (`MRR@10 = 0.7296`), **Hybrid `Hit@5 = 0.9196`**, **`Hit@10 = 0.9643`**, **`MRR@10 = 0.7768`**, `filter_false_exclusions = 0` (`12.886 ms` mean Hybrid retrieval latency over HTTP).
   - **Expanded 160-query benchmark (`docs/retrieval_eval_expanded_bge_m3.json`, 143 answerable across all 25 initiatives, in-memory `ExactDenseVectorStore`):** **Hybrid `Hit@5 = 0.9231`**, **`Hit@10 = 0.9650`**, **`MRR@10 = 0.7807`**, `filter_false_exclusions = 0`.
   - **In-memory baseline & GPU latency (`docs/retrieval_eval_bge_m3.json` & `docs/retrieval_latency_bge_m3.json`):** Hybrid `Hit@5 = 0.9196`, `Hit@10 = 0.9643`, `MRR@10 = 0.7768`; warm uncached GPU query latency `17.670 ms` mean (`17.612 ms` p50).
-- **Local Qdrant status:** Docker `qdrant/qdrant:v1.12.4` verified running on `localhost:6333` with `1,123` indexed chunks (`nti_chunks -> nti_chunks_v20261204115254`).
+- **Local Qdrant status:** Docker `qdrant/qdrant:v1.12.4` verified running on `localhost:6333` with `1,137` indexed chunks under alias `nti_chunks`.
 
 ### Documentation & Artifacts (`docs/`)
 
@@ -508,11 +519,11 @@ python -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_r
 
 A page to try the chatbot and see which chunks the model was given. Needs Qdrant (indexed) and Ollama running.
 
-```
-cd backend
-set DEBUG_UI=1
-set EMBEDDING_DEVICE=cpu
-uvicorn app.main:app
+```powershell
+# From repository root:
+$env:DEBUG_UI = "1"
+$env:EMBEDDING_DEVICE = "cpu"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
 Open http://localhost:8000/test. The routes do not exist unless `DEBUG_UI=1`.

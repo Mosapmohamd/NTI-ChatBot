@@ -86,8 +86,6 @@ Digital Egypt Youth (DEY) – CIT Career Launch > Industry Partners
 
 ![Industry Partners](https://www.nti.sci.eg/dey/images/partners-6m-1.png)
 
-Organizations visible in the source image: MCS, FABMISR, VOIS, WE, e&, iVolve
-
 ## Terms and General Regulations Governing the Initiative
 
 **Record type:** initiative_section

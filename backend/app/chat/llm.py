@@ -4,6 +4,7 @@ Deterministic: temperature 0, no streaming."""
 
 import os
 import re
+import time
 
 import httpx
 
@@ -36,8 +37,19 @@ class GroqLLM:
         self.client = client or httpx.Client(timeout=timeout)
 
     def __call__(self, messages: list[dict]) -> str:
-        r = self.client.post(f"{self.base_url}/chat/completions", headers=self._headers, json={
-            "model": self.model, "messages": messages, "temperature": 0, "stream": False})
+        payload = {"model": self.model, "messages": messages, "temperature": 0, "stream": False}
+        r = None
+        for attempt in range(3):
+            r = self.client.post(f"{self.base_url}/chat/completions", headers=self._headers, json=payload)
+            if r.status_code != 429 or attempt == 2:
+                break
+            retry_after = r.headers.get("retry-after") or r.headers.get("Retry-After")
+            try:
+                delay = min(max(float(retry_after), 1.0), 12.0) if retry_after else 3.0 * (attempt + 1)
+            except ValueError:
+                delay = 3.0 * (attempt + 1)
+            time.sleep(delay)
+        assert r is not None
         r.raise_for_status()
         choice = r.json()["choices"][0]
         text = _THINK.sub("", choice["message"].get("content") or "").strip()

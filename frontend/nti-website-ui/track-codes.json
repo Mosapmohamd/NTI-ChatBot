@@ -1,10 +1,10 @@
 [
   {
-    "name": "Electronics and PCB Design for Industry",
+    "name": "Analog IC Design",
     "categoryPath": "/dey/courses4m.php?catID=301",
-    "dataTarget": "5006",
-    "trackCode": "E006",
-    "modulePath": "/dey/pages/modules/5006.html",
+    "dataTarget": "5005",
+    "trackCode": "E005",
+    "modulePath": "/dey/pages/modules/5005.html",
     "careerModulePath": "/dey/pages/modules/careerDev4m.html",
     "moduleAvailable": true
   },
@@ -45,15 +45,6 @@
     "moduleAvailable": true
   },
   {
-    "name": "Microsoft Azure Administration",
-    "categoryPath": "/dey/courses4m.php?catID=302",
-    "dataTarget": "5507",
-    "trackCode": "I007",
-    "modulePath": "/dey/pages/modules/5507.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
     "name": "NOC (Network Operations Center) Automation Engineer",
     "categoryPath": "/dey/courses4m.php?catID=302",
     "dataTarget": "5106",
@@ -63,29 +54,47 @@
     "moduleAvailable": true
   },
   {
-    "name": "Defensive Security Solutions",
-    "categoryPath": "/dey/courses4m.php?catID=303",
-    "dataTarget": "5208",
-    "trackCode": "S008",
-    "modulePath": "/dey/pages/modules/5208.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
-    "name": "Security Operation Center (SOC) Engineering",
-    "categoryPath": "/dey/courses4m.php?catID=303",
-    "dataTarget": "5205",
-    "trackCode": "S005",
-    "modulePath": "/dey/pages/modules/5205.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
     "name": "Professional Security Administrator",
     "categoryPath": "/dey/courses4m.php?catID=303",
     "dataTarget": "5206",
     "trackCode": "S006",
     "modulePath": "/dey/pages/modules/5206.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Blue Team Cyber Security",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5209",
+    "trackCode": "S009",
+    "modulePath": "/dey/pages/modules/5209.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Governance, Risk, and Compliance (GRC) Analyst",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5212",
+    "trackCode": "S012",
+    "modulePath": "/dey/pages/modules/5212.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "SecOps: Threat Hunting and Incident Response",
+    "categoryPath": "/dey/courses4m.php?catID=303",
+    "dataTarget": "5213",
+    "trackCode": "S013",
+    "modulePath": "/dey/pages/modules/5213.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Cloud DevOps Accelerator",
+    "categoryPath": "/dey/courses4m.php?catID=304",
+    "dataTarget": "5301",
+    "trackCode": "D001",
+    "modulePath": "/dey/pages/modules/5301.html",
     "careerModulePath": "/dey/pages/modules/careerDev4m.html",
     "moduleAvailable": true
   },
@@ -117,11 +126,38 @@
     "moduleAvailable": true
   },
   {
+    "name": "AI-Powered Mobile Networks",
+    "categoryPath": "/dey/courses4m.php?catID=305",
+    "dataTarget": "5405",
+    "trackCode": "W005",
+    "modulePath": "/dey/pages/modules/5405.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Service Oriented Architecture (SOA) and Microservices",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5505",
+    "trackCode": "I005",
+    "modulePath": "/dey/pages/modules/5505.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
     "name": "Software Testing Engineer",
     "categoryPath": "/dey/courses4m.php?catID=306",
     "dataTarget": "5511",
     "trackCode": "I011",
     "modulePath": "/dey/pages/modules/5511.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "Agentic AI Developer",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5517",
+    "trackCode": "I017",
+    "modulePath": "/dey/pages/modules/5517.html",
     "careerModulePath": "/dey/pages/modules/careerDev4m.html",
     "moduleAvailable": true
   },
@@ -135,6 +171,24 @@
     "moduleAvailable": true
   },
   {
+    "name": "Computer Vision and LLM Engineering",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5522",
+    "trackCode": "I020",
+    "modulePath": "/dey/pages/modules/5522.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "AIOps Engineer",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5521",
+    "trackCode": "I021",
+    "modulePath": "/dey/pages/modules/5521.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
     "name": "Enterprise Java Developer",
     "categoryPath": "/dey/courses4m.php?catID=306",
     "dataTarget": "5214",
@@ -144,11 +198,20 @@
     "moduleAvailable": true
   },
   {
-    "name": "Application Development and Integration",
+    "name": "Big Data Engineering",
     "categoryPath": "/dey/courses4m.php?catID=306",
-    "dataTarget": "5508",
-    "trackCode": "I008",
-    "modulePath": "/dey/pages/modules/5508.html",
+    "dataTarget": "5509",
+    "trackCode": "I009",
+    "modulePath": "/dey/pages/modules/5509.html",
+    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
+    "moduleAvailable": true
+  },
+  {
+    "name": "AI in Data Analysis",
+    "categoryPath": "/dey/courses4m.php?catID=306",
+    "dataTarget": "5215",
+    "trackCode": "S015",
+    "modulePath": "/dey/pages/modules/5215.html",
     "careerModulePath": "/dey/pages/modules/careerDev4m.html",
     "moduleAvailable": true
   },
@@ -167,42 +230,6 @@
     "dataTarget": "5524",
     "trackCode": "I024",
     "modulePath": "/dey/pages/modules/5524.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
-    "name": "Agentic AI Developer",
-    "categoryPath": "/dey/courses4m.php?catID=307",
-    "dataTarget": "5517",
-    "trackCode": "I017",
-    "modulePath": "/dey/pages/modules/5517.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
-    "name": "Computer Vision and LLM Engineering",
-    "categoryPath": "/dey/courses4m.php?catID=307",
-    "dataTarget": "5522",
-    "trackCode": "I020",
-    "modulePath": "/dey/pages/modules/5522.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
-    "name": "AIOps Engineer",
-    "categoryPath": "/dey/courses4m.php?catID=307",
-    "dataTarget": "5521",
-    "trackCode": "I021",
-    "modulePath": "/dey/pages/modules/5521.html",
-    "careerModulePath": "/dey/pages/modules/careerDev4m.html",
-    "moduleAvailable": true
-  },
-  {
-    "name": "AI in Data Analysis",
-    "categoryPath": "/dey/courses4m.php?catID=307",
-    "dataTarget": "5215",
-    "trackCode": "S015",
-    "modulePath": "/dey/pages/modules/5215.html",
     "careerModulePath": "/dey/pages/modules/careerDev4m.html",
     "moduleAvailable": true
   },

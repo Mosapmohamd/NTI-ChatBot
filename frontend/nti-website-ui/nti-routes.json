@@ -715,7 +715,7 @@
   "/dip/logout.php": "/demo-forms/dip-logout.html",
   "/pcbfab/signin.php": "/demo-forms/pcbfab-signin.html",
   "/dey/help.html": "/dey/help.html",
-  "/dip/help.php": "/dip/help.html",
+  "/dip/help.php": "/demo-forms/dip-help.html",
   "/pcbfab/PCBCreateAccount.php": "/pcbfab/account-preview.html",
   "/dey/modReg4m.php": "/demo-forms/dey-modReg4m.html",
   "/dey/modReg6m.php": "/demo-forms/dey-modReg6m.html",
@@ -842,16 +842,5 @@
   "/summertraining/modulesSumm.php?catID=505": "/summertraining/catalog-505.html",
   "/summertraining/modulesSumm.php?catID=506": "/summertraining/catalog-506.html",
   "/summertraining/modulesSumm.php?catID=507": "/summertraining/catalog-507.html",
-  "/summertraining/modulesSumm.php?catID=508": "/summertraining/catalog-508.html",
-  "/dey/courses4m.php?catID=307": "/dey/courses4m-a3986d6e36cc.html",
-  "/dey/pages/modules/5006.html": "/dey/pages/modules/5006.html",
-  "/dey/pages/modules/5205.html": "/dey/pages/modules/5205.html",
-  "/dey/pages/modules/5208.html": "/dey/pages/modules/5208.html",
-  "/dey/pages/modules/5507.html": "/dey/pages/modules/5507.html",
-  "/dey/pages/modules/5508.html": "/dey/pages/modules/5508.html",
-  "/dey/images/tracks/S005.jpg": "/dey/images/tracks/S005.jpg",
-  "/dey/images/tracks/S008.jpg": "/dey/images/tracks/S008.jpg",
-  "/dey/images/tracks/I007.jpg": "/dey/images/tracks/I007.jpg",
-  "/dey/images/tracks/I008.jpg": "/dey/images/tracks/I008.jpg",
-  "/dip/preMenu.php": "/demo-forms/dip-help.html"
+  "/summertraining/modulesSumm.php?catID=508": "/summertraining/catalog-508.html"
 }
