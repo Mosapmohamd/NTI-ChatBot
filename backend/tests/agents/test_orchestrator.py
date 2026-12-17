@@ -93,3 +93,30 @@ def test_a_complaint_can_be_cancelled(bot):
 def test_sessions_are_separate(bot):
     ask(bot, "عايز اقدم شكوى", sid="a")
     assert bot.sessions.get("b").pending is None
+
+
+def test_a_recommendation_request_asks_what_is_missing_before_recommending(bot, question):
+    r = ask(bot, "رشحلي تراك مناسب ليا")
+    assert question.messages == [] and not r.refused
+    assert r.profile_missing  # it asked for the qualification and the field of study
+    assert bot.sessions.get("s1").pending == "recommend"
+
+
+def test_an_answer_to_the_ask_continues_the_same_request(bot, question):
+    ask(bot, "رشحلي تراك مناسب ليا")
+    r = ask(bot, "انا خريج كلية حاسبات ومعلومات وعايز ابقى data scientist")
+    assert question.messages == []
+    assert r.answer
+
+
+def test_what_programs_are_open_is_a_catalog_list_not_a_rag_question(bot, question):
+    r = ask(bot, "ايه البرامج المتاحة دلوقتي؟")
+    assert question.messages == []
+    assert r.answer
+
+
+def test_an_unrelated_reply_while_pending_is_handed_to_the_rag_agent(bot, question):
+    ask(bot, "رشحلي تراك مناسب ليا")
+    ask(bot, "كام الحد الاقصى لتمويل مبادرة ProGIG")
+    assert question.messages  # it told us nothing about the profile: a question of its own
+    assert bot.sessions.get("s1").pending is None
