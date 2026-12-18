@@ -10,11 +10,29 @@
   const send = document.getElementById("send");
   const status = document.getElementById("status");
   const sessionKey = "nti-chat-session-v1";
+  const newSessionId = () => crypto.randomUUID ? crypto.randomUUID() : "nti-" + Date.now() + "-" + Math.random().toString(16).slice(2);
   let sessionId = sessionStorage.getItem(sessionKey);
   if (!sessionId) {
-    sessionId = crypto.randomUUID ? crypto.randomUUID() : "nti-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    sessionId = newSessionId();
     sessionStorage.setItem(sessionKey, sessionId);
   }
+  let sessionUsed = false;
+  function terminateSession(id, { useBeacon = false } = {}) {
+    if (!id || !base) return;
+    const encoded = encodeURIComponent(id);
+    if (useBeacon && typeof navigator.sendBeacon === "function") {
+      try { navigator.sendBeacon(base + "/sessions/" + encoded + "/terminate"); return; } catch {}
+    }
+    try { fetch(base + "/sessions/" + encoded, { method: "DELETE", keepalive: true }).catch(() => {}); } catch {}
+  }
+  window.addEventListener("pagehide", event => {
+    if (event.persisted || !sessionId || !sessionUsed) return;
+    const closingId = sessionId;
+    sessionId = "";
+    sessionUsed = false;
+    sessionStorage.removeItem(sessionKey);
+    terminateSession(closingId, { useBeacon: true });
+  });
   let controller = null;
   const langOf = text => /[\u0600-\u06FF]/.test(text) ? "ar" : "en";
   function addMessage(role, text, citations = [], cards = []) {
@@ -63,12 +81,28 @@
     const timer = setTimeout(() => controller?.abort(), timeoutMs);
     try {
       if (!base) throw new Error("لم يتم ضبط عنوان FastAPI في nti-chat-config.js");
-      const response = await fetch(base + endpoint, {
+      if (!sessionId) {
+        sessionId = newSessionId();
+        sessionStorage.setItem(sessionKey, sessionId);
+      }
+      sessionUsed = true;
+      let response = await fetch(base + endpoint, {
         method: "POST",
         headers: {"Content-Type":"application/json","Accept":"application/json"},
         body: JSON.stringify({session_id: sessionId, message, lang: langOf(message)}),
         signal: controller.signal
       });
+      if (response.status === 410) {
+        // Session expired or terminated on the backend: rotate to a fresh session_id and retry once.
+        sessionId = newSessionId();
+        sessionStorage.setItem(sessionKey, sessionId);
+        response = await fetch(base + endpoint, {
+          method: "POST",
+          headers: {"Content-Type":"application/json","Accept":"application/json"},
+          body: JSON.stringify({session_id: sessionId, message, lang: langOf(message)}),
+          signal: controller.signal
+        });
+      }
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.detail || payload.message || ("HTTP " + response.status));
       if (typeof payload.answer !== "string") throw new Error("استجابة API لا تطابق ChatResponse: الحقل answer غير موجود.");
@@ -88,9 +122,13 @@
   }
   form.addEventListener("submit", event => { event.preventDefault(); submitMessage(input.value); });
   document.getElementById("reset").addEventListener("click", () => {
-    controller?.abort(); controller = null; sessionStorage.removeItem(sessionKey);
-    sessionId = crypto.randomUUID ? crypto.randomUUID() : "nti-" + Date.now();
+    controller?.abort(); controller = null;
+    const oldSessionId = sessionId;
+    sessionStorage.removeItem(sessionKey);
+    sessionId = newSessionId();
+    sessionUsed = false;
     sessionStorage.setItem(sessionKey, sessionId);
+    terminateSession(oldSessionId, { useBeacon: false });
     messagesEl.replaceChildren(); addMessage("assistant", "بدأنا محادثة جديدة. أقدر أساعدك إزاي؟");
     status.textContent = ""; setBusy(false); input.focus();
   });

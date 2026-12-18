@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import json
 import os
 from pathlib import Path
@@ -7,9 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
-from app.assistant.graph import MainAssistantAgent, build_main_assistant
-from app.assistant.tools import build_default_registry
-from app.chat_api import build_assistant, create_router as create_assistant_router
+from app.assistant.graph import build_main_assistant
+from app.assistant.session_store import SessionStore
+from app.chat_api import (
+    build_assistant,
+    create_router as create_assistant_router,
+    get_default_session_store,
+    shutdown_default_session_store,
+)
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui"
 
@@ -21,8 +27,30 @@ def _cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
-def create_app(get_pipeline=None, get_assistant=None, get_llm=None) -> FastAPI:
-    app = FastAPI(title="NTI Chatbot")
+def create_app(
+    get_pipeline=None,
+    get_assistant=None,
+    get_llm=None,
+    session_store: SessionStore | None = None,
+) -> FastAPI:
+    use_default_store = get_assistant is None and get_pipeline is None and session_store is None
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        active_store = session_store
+        if active_store is None and use_default_store:
+            active_store = get_default_session_store()
+        if active_store is not None:
+            active_store.start_cleanup_loop()
+        try:
+            yield
+        finally:
+            if session_store is not None:
+                session_store.stop_cleanup_loop()
+            elif use_default_store:
+                shutdown_default_session_store()
+
+    app = FastAPI(title="NTI Chatbot", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=_cors_origins(),
@@ -36,20 +64,34 @@ def create_app(get_pipeline=None, get_assistant=None, get_llm=None) -> FastAPI:
         return {"status": "ok"}
 
     if get_assistant is not None:
-        app.include_router(create_assistant_router(get_assistant))
+        app.include_router(
+            create_assistant_router(
+                get_assistant,
+                get_session_store=(lambda: session_store) if session_store is not None else None,
+            )
+        )
     elif get_pipeline is not None:
         # Wrap an injected RagPipeline in the LLM-driven LangGraph MainAssistantAgent so
         # LangGraph remains the sole orchestration layer even with custom pipeline injection.
+        # Only enable SQLite persistence here if a session_store was explicitly supplied.
         app.include_router(
             create_assistant_router(
                 lambda: build_main_assistant(
                     get_pipeline(),
                     llm=get_llm() if get_llm is not None else None,
-                )
+                    session_store=session_store,
+                    enable_memory=session_store is not None,
+                ),
+                get_session_store=lambda: session_store,
             )
         )
     else:
-        app.include_router(create_assistant_router(build_assistant))
+        app.include_router(
+            create_assistant_router(
+                build_assistant,
+                get_session_store=lambda: session_store or get_default_session_store(),
+            )
+        )
 
     if get_pipeline is None:
         from app.debug_ui import build_pipeline

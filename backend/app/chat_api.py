@@ -1,11 +1,18 @@
-"""POST /chat: routes every request directly to the LangGraph Main Assistant Agent."""
+"""POST /chat and session termination endpoints for the LangGraph Main Assistant Agent."""
 
 from collections.abc import Callable
 from typing import Protocol
 
 from fastapi import APIRouter, HTTPException
 
+from app import config
 from app.assistant.graph import MainAssistantAgent
+from app.assistant.session_store import (
+    SessionExpiredError,
+    SessionLifecycleError,
+    SessionStore,
+    SessionTerminatedError,
+)
 from app.contract import ChatRequest, ChatResponse
 
 
@@ -13,7 +20,18 @@ class AssistantHandler(Protocol):
     def handle(self, request: ChatRequest) -> ChatResponse: ...
 
 
-def create_router(get_assistant: Callable[[], AssistantHandler]) -> APIRouter:
+def _validate_session_id(session_id: str) -> str:
+    cleaned = session_id.strip()
+    if not cleaned or len(cleaned) > 128:
+        raise HTTPException(status_code=422, detail="session_id must be 1..128 non-blank characters")
+    return cleaned
+
+
+def create_router(
+    get_assistant: Callable[[], AssistantHandler],
+    *,
+    get_session_store: Callable[[], SessionStore | None] | None = None,
+) -> APIRouter:
     router = APIRouter()
 
     @router.post("/chat", response_model=ChatResponse)
@@ -21,23 +39,69 @@ def create_router(get_assistant: Callable[[], AssistantHandler]) -> APIRouter:
         message = req.message.strip()
         if not message:
             raise HTTPException(status_code=422, detail="message must not be blank")
-        cleaned = req.model_copy(update={"message": message})
+        session_id = _validate_session_id(req.session_id)
+        cleaned = req.model_copy(update={"message": message, "session_id": session_id})
         try:
             return get_assistant().handle(cleaned)
+        except (SessionTerminatedError, SessionExpiredError, SessionLifecycleError) as exc:
+            raise HTTPException(status_code=410, detail=str(exc))
         except Exception as exc:  # Qdrant or the model is down: say so, don't crash
             raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
+
+    def _terminate(session_id: str) -> dict[str, object]:
+        sid = _validate_session_id(session_id)
+        store = get_session_store() if get_session_store is not None else None
+        if store is not None:
+            return store.terminate_session(sid)
+        assistant = get_assistant()
+        terminate_fn = getattr(assistant, "terminate_session", None)
+        if callable(terminate_fn):
+            return terminate_fn(sid)
+        return {"session_id": sid, "status": "terminated", "existed": False}
+
+    @router.delete("/sessions/{session_id}")
+    def delete_session(session_id: str) -> dict[str, object]:
+        """Explicitly terminate a chat session and delete its persisted SQLite memory."""
+        return _terminate(session_id)
+
+    @router.post("/sessions/{session_id}/terminate")
+    def terminate_session_beacon(session_id: str) -> dict[str, object]:
+        """Beacon-compatible POST termination endpoint for browser pagehide events."""
+        return _terminate(session_id)
 
     return router
 
 
+_session_store: SessionStore | None = None
 _assistant: MainAssistantAgent | None = None
 
 
+def get_default_session_store() -> SessionStore | None:
+    """Return the shared SessionStore singleton when SESSION_MEMORY_ENABLED is true."""
+    global _session_store
+    if not config.SESSION_MEMORY_ENABLED:
+        return None
+    if _session_store is None:
+        _session_store = SessionStore()
+    return _session_store
+
+
 def build_assistant() -> MainAssistantAgent:
-    """Built on the first request: LangGraph Main Assistant Agent with Knowledge Tool (RAG)."""
+    """Built on the first request: LangGraph Main Assistant Agent with Knowledge Tool & SQLite memory."""
     global _assistant
     if _assistant is None:
         from app.assistant.graph import build_main_assistant
         from app.debug_ui import build_pipeline
-        _assistant = build_main_assistant(build_pipeline())
+
+        store = get_default_session_store()
+        _assistant = build_main_assistant(build_pipeline(), session_store=store)
     return _assistant
+
+
+def shutdown_default_session_store() -> None:
+    """Stop TTL cleanup and close the shared SQLite session store on app shutdown."""
+    global _session_store, _assistant
+    if _session_store is not None:
+        _session_store.close()
+        _session_store = None
+    _assistant = None
