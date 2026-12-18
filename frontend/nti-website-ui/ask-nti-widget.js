@@ -120,7 +120,7 @@
           isolated.textContent = value;
           node.append(isolated);
         }
-        start = match.index + value.length;
+        start = match.index + match[0].length;
       }
       node.append(document.createTextNode(text.slice(start)));
     }
