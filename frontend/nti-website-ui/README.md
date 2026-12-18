@@ -53,9 +53,9 @@ For another environment, change only `API_BASE_URL`. Do not put secrets in this 
 
 ### Backend integration status
 
-At the time this frontend adapter was prepared, the team repository defines the Pydantic chat contract but `backend/app/main.py` exposes `/health` and an optional internal `/debug/chat`; it does **not yet expose the final `POST /chat` endpoint**. The widget is therefore ready against the agreed contract, but real answers will remain unavailable until the team mounts that endpoint.
+The current backend mounts `POST /chat` from `backend/app/chat/api.py` and returns the `ChatResponse` object directly (not nested under a `response` property). The widget sends `session_id`, `message`, and `lang`, then renders `answer`, `citations`, `cards`, `profile_missing`, and clarification `options`.
 
-When frontend and API use different origins, the FastAPI app must configure CORS to allow the frontend origin (for local use: `http://localhost:5500`).
+When frontend and API use different origins (for example, a Cloudflare Pages frontend calling a separately hosted FastAPI service), set `API_BASE_URL` to the deployed backend origin and configure the backend's `CORS_ORIGINS` environment variable to include the exact frontend origin. For local development, the defaults below use `http://localhost:8000`.
 
 ## Included behavior
 
