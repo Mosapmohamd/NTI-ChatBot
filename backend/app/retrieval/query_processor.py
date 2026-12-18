@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Any, Literal, Protocol, Sequence
+from typing import Any, Literal, Protocol, Self, Sequence
 
 from pydantic import BaseModel, Field
 
@@ -686,7 +686,7 @@ class MetadataFilters(BaseModel):
                 out[field_name] = val
         return out
 
-    def merge_explicit(self, explicit: MetadataFilters | dict[str, Any] | None) -> MetadataFilters:
+    def merge_explicit(self, explicit: Self | dict[str, Any] | None) -> Self:
         """Merge caller-provided explicit filters on top of auto-extracted filters."""
         if explicit is None:
             return self.model_copy(deep=True)
@@ -705,7 +705,7 @@ class MetadataFilters(BaseModel):
             if v is not None and v != "":
                 merged[k] = v
         merged["soft_preferences"] = merged_soft
-        return MetadataFilters(**merged)
+        return type(self)(**merged)
 
 
 class ProcessedQuery(BaseModel):

@@ -1429,10 +1429,19 @@ class Retriever:
         dense_info: dict[str, tuple[int, float]] = {}
         sparse_info: dict[str, tuple[int, float]] = {}
 
+        prev_dense_score: float | None = None
+        effective_dense_rank = 0
         for rank, item in enumerate(dense_hits, 1):
             key = _hit_key(item)
+            score = float(item["score"])
+            # Tied or non-positive dense scores (e.g. 0.0 on cross-lingual HashEmbedder
+            # queries) share the same rank so arbitrary point-ID order cannot beat sparse hits.
+            norm_score = 0.0 if score <= 0.0 else round(score, 9)
+            if prev_dense_score is None or norm_score < prev_dense_score:
+                effective_dense_rank = rank
+                prev_dense_score = norm_score
             if key not in dense_info:
-                dense_info[key] = (rank, float(item["score"]))
+                dense_info[key] = (effective_dense_rank, score)
             by_key.setdefault(key, item)
 
         for rank, item in enumerate(sparse_hits, 1):
@@ -1552,11 +1561,9 @@ class Retriever:
             selected.append(hit)
 
         allow_multi_branch_expansion = bool(
-            processed is not None
-            and (
-                getattr(processed, "decomposition_reason", None) == "multi_location_decomposition"
-                or bool(processed.filters.soft_preferences.get("locations"))
-            )
+            processed is None
+            or getattr(processed, "decomposition_reason", None) == "multi_location_decomposition"
+            or bool(processed.filters.soft_preferences.get("locations"))
         )
 
         for hit in candidates:
