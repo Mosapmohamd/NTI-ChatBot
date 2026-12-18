@@ -53,6 +53,7 @@ def test_post_chat_rejects_blank_message_and_handles_pipeline_errors():
 
 def test_cors_and_frontend_widget_assets_served(monkeypatch):
     monkeypatch.delenv("DEBUG_UI", raising=False)
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
     client = TestClient(create_app(get_pipeline=lambda: _FakeChatPipeline()))
 
     preflight = client.options(

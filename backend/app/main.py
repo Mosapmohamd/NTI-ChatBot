@@ -18,7 +18,7 @@ def _cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
-def create_app(get_pipeline=None) -> FastAPI:
+def create_app(get_pipeline=None, get_orchestrator=None) -> FastAPI:
     app = FastAPI(title="NTI Chatbot")
     app.add_middleware(
         CORSMiddleware,
@@ -28,16 +28,22 @@ def create_app(get_pipeline=None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    if get_pipeline is None:
-        from app.debug_ui import build_pipeline
-        get_pipeline = build_pipeline
-
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    from app.chat_api import build_orchestrator, create_router as create_chat_router
-    app.include_router(create_chat_router(build_orchestrator))
+    if get_orchestrator is not None:
+        from app.chat_api import create_router as create_orchestrator_router
+        app.include_router(create_orchestrator_router(get_orchestrator))
+    elif get_pipeline is None:
+        from app.chat_api import build_orchestrator, create_router as create_orchestrator_router
+        app.include_router(create_orchestrator_router(build_orchestrator))
+    else:
+        app.include_router(create_chat_router(get_pipeline))
+
+    if get_pipeline is None:
+        from app.debug_ui import build_pipeline
+        get_pipeline = build_pipeline
 
     if os.environ.get("DEBUG_UI") == "1":
         from app.debug_ui import create_router
