@@ -556,7 +556,20 @@ Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never com
 
 ## Agents (chat structure)
 
-`POST /chat` goes through `app/agents/orchestrator.py`, which picks one agent per message:
+`POST /chat` goes through `app/agents/orchestrator.py`, which runs a LangGraph `StateGraph`
+(`app/agents/graph/`): `detect` finds small talk or the intent, a conditional edge sends the message
+to one agent node, and `finish` counts it in the visitor's session.
+
+```mermaid
+graph TD;
+  START([start]) --> detect
+  detect -.-> courtesy & location & tracks & complaint & prepare & list_available & question
+  prepare -. question of its own .-> question
+  courtesy & location & tracks & complaint & list_available & question --> finish
+  prepare -.-> finish
+  finish --> END([end])
+```
+
 
 | Message | Agent | Uses a model? |
 |---|---|---|
@@ -567,8 +580,12 @@ Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never com
 | prepare an application / what is open | `programs` (`prepare`, `list_available`) | reads the profile only |
 | anything else | `question` = the RAG pipeline (retrieve, rerank, generate), unchanged | yes |
 
-Each agent is `(ctx, request, session) -> ChatResponse`; to add one, write the function, add its
-intent in `app/chat/intent.py` and register it in the orchestrator. Sessions live in memory
+A recommendation request ("رشحلي تراك") has no agent yet and goes to `question`.
+
+Each agent is `(ctx, request, session) -> ChatResponse`. To add one: write the function in
+`app/agents/`, its node in `app/agents/graph/nodes.py`, its intent in `app/chat/intent.py`, and
+the intent in `ENTRY` of `app/agents/graph/build.py` (an assert there fails until every intent has a
+branch). Print the real graph with `graph.get_graph().draw_mermaid()`. Sessions live in memory
 (`app/agents/session.py`). The catalog (`app/catalog/*.yaml`) holds the approved programs, tracks
 and places; `data/pages/` holds the pages the catalog was checked against. `app/contract.py` only
 gained fields with defaults, so the other workstreams are unaffected.
