@@ -1,7 +1,24 @@
 from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage, ToolMessage
 
 from app.contract import ChatResponse, Citation
 from app.main import create_app
+
+
+class _FakeToolLLM:
+    """Mock LLM that invokes the knowledge tool for /chat API contract tests."""
+
+    def bind_tools(self, tools):
+        return self
+
+    def invoke(self, messages):
+        if any(isinstance(m, ToolMessage) for m in messages):
+            return AIMessage(content="NTI Nasr City campus is at 5 Mahmoud El Miligui Street [1].")
+        user_msg = messages[-1].content
+        return AIMessage(
+            content="",
+            tool_calls=[{"id": "call_1", "name": "knowledge", "args": {"query": user_msg}}],
+        )
 
 
 class _FakeChatPipeline:
@@ -24,7 +41,7 @@ class _FakeChatPipeline:
 
 def test_post_chat_returns_chat_response():
     pipe = _FakeChatPipeline()
-    client = TestClient(create_app(get_pipeline=lambda: pipe))
+    client = TestClient(create_app(get_pipeline=lambda: pipe, get_llm=_FakeToolLLM))
 
     res = client.post(
         "/chat",
@@ -40,12 +57,17 @@ def test_post_chat_returns_chat_response():
 
 def test_post_chat_rejects_blank_message_and_handles_pipeline_errors():
     pipe = _FakeChatPipeline()
-    client = TestClient(create_app(get_pipeline=lambda: pipe))
+    client = TestClient(create_app(get_pipeline=lambda: pipe, get_llm=_FakeToolLLM))
     blank = client.post("/chat", json={"session_id": "s", "message": "   ", "lang": "ar"})
     assert blank.status_code == 422
     assert pipe.calls == []
 
-    broken_client = TestClient(create_app(get_pipeline=lambda: _FakeChatPipeline(exc=RuntimeError("Ollama offline"))))
+    broken_client = TestClient(
+        create_app(
+            get_pipeline=lambda: _FakeChatPipeline(exc=RuntimeError("Ollama offline")),
+            get_llm=_FakeToolLLM,
+        )
+    )
     err = broken_client.post("/chat", json={"session_id": "s", "message": "hi", "lang": "en"})
     assert err.status_code == 502
     assert "Ollama offline" in err.json()["detail"]

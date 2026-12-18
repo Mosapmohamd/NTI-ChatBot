@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
-from app.chat.api import create_chat_router
+from app.assistant.graph import MainAssistantAgent, build_main_assistant
+from app.assistant.tools import build_default_registry
+from app.chat_api import build_assistant, create_router as create_assistant_router
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui"
 
@@ -19,7 +21,7 @@ def _cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
-def create_app(get_pipeline=None, get_orchestrator=None) -> FastAPI:
+def create_app(get_pipeline=None, get_assistant=None, get_llm=None) -> FastAPI:
     app = FastAPI(title="NTI Chatbot")
     app.add_middleware(
         CORSMiddleware,
@@ -33,14 +35,21 @@ def create_app(get_pipeline=None, get_orchestrator=None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    if get_orchestrator is not None:
-        from app.chat_api import create_router as create_orchestrator_router
-        app.include_router(create_orchestrator_router(get_orchestrator))
-    elif get_pipeline is None:
-        from app.chat_api import build_orchestrator, create_router as create_orchestrator_router
-        app.include_router(create_orchestrator_router(build_orchestrator))
+    if get_assistant is not None:
+        app.include_router(create_assistant_router(get_assistant))
+    elif get_pipeline is not None:
+        # Wrap an injected RagPipeline in the LLM-driven LangGraph MainAssistantAgent so
+        # LangGraph remains the sole orchestration layer even with custom pipeline injection.
+        app.include_router(
+            create_assistant_router(
+                lambda: build_main_assistant(
+                    get_pipeline(),
+                    llm=get_llm() if get_llm is not None else None,
+                )
+            )
+        )
     else:
-        app.include_router(create_chat_router(get_pipeline))
+        app.include_router(create_assistant_router(build_assistant))
 
     if get_pipeline is None:
         from app.debug_ui import build_pipeline
