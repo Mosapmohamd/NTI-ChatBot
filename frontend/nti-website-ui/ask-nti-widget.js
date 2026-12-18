@@ -79,36 +79,15 @@
     const emails = new Set((Array.isArray(verifiedContacts) ? verifiedContacts : [])
       .filter(x=>typeof x==='string' && /^[a-z0-9._%+\-]+@nti\.sci\.eg$/i.test(x)).map(x=>x.toLowerCase()));
     function appendText(node, text) {
-      const tokens=/https?:\/\/[^\s<>()]+|[a-z0-9._%+-]+@nti\.sci\.eg\b|[A-Za-z][A-Za-z0-9+#._-]*/gi;
+      const tokens=/[a-z0-9._%+\\-]+@nti\\.sci\\.eg\\b|[A-Za-z][A-Za-z0-9+#._-]*/gi;
       let start=0;
       for(const match of text.matchAll(tokens)){
-        let value=match[0];
-        let trailing='';
-        if(/^https?:\/\//i.test(value)){
-          const trimMatch=value.match(/^(.*?)([.,;:!?؟،؛)\]]+)$/);
-          if(trimMatch){ value=trimMatch[1]; trailing=trimMatch[2]; }
-        }
+        const value=match[0];
+        if(value.includes('@')&&!emails.has(value.toLowerCase()))continue;
         node.append(document.createTextNode(text.slice(start,match.index)));
-        if(/^https?:\/\//i.test(value)){
-          const safeUrl=sourceUrl(value);
-          if(safeUrl){
-            const link=document.createElement('a');
-            link.href=safeUrl.href; link.textContent=value; link.dir='ltr';
-            link.className='nti-chat-inline-link nti-chat-ltr';
-            link.target='_blank'; link.rel='noopener noreferrer';
-            node.append(link);
-            used.add(sourceKey(safeUrl));
-          }else{
-            const isolated=document.createElement('bdi');
-            isolated.dir='ltr'; isolated.className='nti-chat-ltr';
-            isolated.textContent=value;
-            node.append(isolated);
-          }
-          if(trailing) node.append(document.createTextNode(trailing));
-        }else if(value.includes('@') && (emails.size === 0 || emails.has(value.toLowerCase()))){
+        if(value.includes('@')){
           const link=document.createElement('a');
           link.href='mailto:'+value; link.textContent=value; link.dir='ltr';
-          link.className='nti-chat-ltr';
           node.append(link);
         }else{
           const isolated=document.createElement('bdi');
@@ -116,7 +95,7 @@
           isolated.textContent=value;
           node.append(isolated);
         }
-        start=match.index+match[0].length;
+        start=match.index+value.length;
       }
       node.append(document.createTextNode(text.slice(start)));
     }
@@ -195,11 +174,7 @@
     try {
       const url = new URL(value, location.origin);
       if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
-      return (
-        url.origin === location.origin ||
-        url.hostname === 'nti.sci.eg' ||
-        url.hostname.endsWith('.nti.sci.eg')
-      ) ? url : null;
+      return url.origin === location.origin || url.origin === 'https://www.nti.sci.eg' ? url : null;
     } catch { return null; }
   }
 
