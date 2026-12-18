@@ -27,6 +27,7 @@
   let selection = '';
   let conversationState = null;
   let active;
+  window.ntiLocalLinks?.ready?.then(() => { if (turns.length) render(); });
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey));
     if (saved) {
@@ -99,10 +100,9 @@
           if (url) {
             const link = document.createElement('a');
             link.href = url.href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
             link.dir = 'ltr';
-            link.textContent = value;
+            link.className = 'nti-chat-inline-link nti-chat-ltr';
+            link.textContent = url.href;
             node.append(link);
             used.add(sourceKey(url));
           } else node.append(document.createTextNode(value));
@@ -195,6 +195,7 @@
 
 
   function sourceUrl(value) {
+    if (window.ntiLocalLinks?.resolve) return window.ntiLocalLinks.resolve(value, false);
     if (typeof value !== 'string' || !value) return null;
     try {
       const url = new URL(value, location.origin);
@@ -203,7 +204,7 @@
         url.origin === location.origin ||
         url.hostname === 'nti.sci.eg' ||
         url.hostname.endsWith('.nti.sci.eg')
-      ) ? url : null;
+      ) ? new URL(url.pathname + url.search + url.hash, location.origin) : null;
     } catch { return null; }
   }
 
@@ -556,6 +557,21 @@
     mic.title = 'Voice input is unavailable in this browser';
     mic.setAttribute('aria-label', mic.title);
   }
+  history.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href]');
+    if (!anchor || anchor.getAttribute('href')?.startsWith('mailto:')) return;
+    const resolved = sourceUrl(anchor.href);
+    if (!resolved) return;
+    if (resolved.href !== anchor.href) anchor.href = resolved.href;
+    const track = /^#track-([1-9]\d*)$/.exec(resolved.hash);
+    if (track && resolved.pathname === location.pathname && resolved.search === location.search) {
+      if (location.hash === resolved.hash) {
+        event.preventDefault();
+        document.querySelector('.courseLinks a[data-target="' + track[1] + '"]')?.click();
+      }
+    }
+  });
+
   syncSend();
   save();
   render();

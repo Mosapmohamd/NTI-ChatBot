@@ -12,10 +12,14 @@ Each chunk is prefixed with a one-line header (program, track, section, audience
 model sees the metadata, e.g. that a track is for graduates only.
 """
 
+import re
 from typing import Any
+from urllib.parse import urlparse
 
 from app.config import MIN_SCORE
 from app.contract import RetrievedChunk
+
+_TRACK_MODULE_ID_RE = re.compile(r"/(?:pages/)?modules/([1-9]\d*)\.html(?:$|[?#])", re.IGNORECASE)
 
 SPARSE_PASS_RANK = 3
 RETRIEVAL_DENSE_TOP_K = 100
@@ -96,6 +100,30 @@ def _display_title(hit) -> str:
     return raw_title or initiative
 
 
+def _chunk_url(hit) -> str:
+    """Attach `#track-<id>` when a track hit points to a category page so the UI opens its popup."""
+    url = getattr(hit, "url", "") or ""
+    if not url or "#" in url:
+        return url
+    parsed = urlparse(url)
+    is_category = (
+        url == getattr(hit, "category_url", None)
+        or "catid=" in parsed.query.lower()
+        or "centerid=" in parsed.query.lower()
+        or "/courses" in parsed.path.lower()
+        or "/modulessumm.php" in parsed.path.lower()
+    )
+    if not is_category:
+        return url
+    for candidate in (getattr(hit, "source_page_url", None), getattr(hit, "source_url", None)):
+        if not isinstance(candidate, str):
+            continue
+        match = _TRACK_MODULE_ID_RE.search(candidate)
+        if match:
+            return f"{url}#track-{match.group(1)}"
+    return url
+
+
 def _to_retrieved_chunk(hit) -> RetrievedChunk:
     adjacent = [
         f"[Adjacent {snippet.relation} chunk]\n{snippet.text}"
@@ -106,7 +134,7 @@ def _to_retrieved_chunk(hit) -> RetrievedChunk:
     text = "\n\n".join(p for p in (header, hit.text, *adjacent) if p)
     return RetrievedChunk(
         text=text,
-        url=hit.url,
+        url=_chunk_url(hit),
         title=_display_title(hit),
         kind=hit.kind,
         score=_score(hit),
