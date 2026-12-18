@@ -142,3 +142,36 @@ def test_retrieve_with_context_preserves_metadata_and_separate_scores():
     assert detail["registration_status"] == "open"
     assert detail["apply_url"] == "https://www.nti.sci.eg/apply/w005"
     assert detail["scraped_at"] == "2026-12-01T10:00:00Z"
+
+
+def test_track_category_url_gets_track_hash_from_source_page_url():
+    hits = [
+        _hit(
+            0.7,
+            url="https://www.nti.sci.eg/dey/courses4m.php?catID=307",
+            source_page_url="https://www.nti.sci.eg/dey/pages/modules/5517.html",
+            category_url="https://www.nti.sci.eg/dey/courses4m.php?catID=307",
+        ),
+        _hit(
+            0.65,
+            url="https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=501",
+            source_page_url="https://www.nti.sci.eg/summertraining/modules/9014.html",
+        ),
+        _hit(
+            0.6,
+            url="https://www.nti.sci.eg/dey/courses4m.php?catID=307#track-5522",
+            source_page_url="https://www.nti.sci.eg/dey/pages/modules/5522.html",
+        ),
+        _hit(
+            0.55,
+            url="https://www.nti.sci.eg/dey/HireReady.html",
+            source_page_url="https://www.nti.sci.eg/dey/HireReady.html",
+        ),
+    ]
+    out = HybridRetrieverAdapter(FakeRetriever(hits)).retrieve("Agentic AI", 5)
+    assert [c.url for c in out] == [
+        "https://www.nti.sci.eg/dey/courses4m.php?catID=307#track-5517",
+        "https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=501#track-9014",
+        "https://www.nti.sci.eg/dey/courses4m.php?catID=307#track-5522",
+        "https://www.nti.sci.eg/dey/HireReady.html",
+    ]

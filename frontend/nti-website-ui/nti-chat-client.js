@@ -16,6 +16,14 @@
     sessionStorage.setItem(sessionKey, sessionId);
   }
   let controller = null;
+  function resolveLocalUrl(rawUrl) {
+    if (window.ntiLocalLinks?.resolve) return window.ntiLocalLinks.resolve(rawUrl, true);
+    if (typeof rawUrl !== "string" || !rawUrl) return null;
+    try {
+      const url = new URL(rawUrl, location.origin);
+      return ["http:", "https:"].includes(url.protocol) ? url : null;
+    } catch { return null; }
+  }
   const langOf = text => /[\u0600-\u06FF]/.test(text) ? "ar" : "en";
   function addMessage(role, text, citations = [], cards = []) {
     const bubble = document.createElement("section");
@@ -26,9 +34,10 @@
       const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = "المصادر:";
       citations.forEach(c => {
         if (!c || typeof c.title !== "string" || typeof c.url !== "string") return;
-        let url; try { url = new URL(c.url); } catch { return; }
-        if (!["http:","https:"].includes(url.protocol)) return;
-        const a = document.createElement("a"); a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = c.title;
+        const url = resolveLocalUrl(c.url);
+        if (!url) return;
+        const a = document.createElement("a"); a.href = url.href; a.textContent = c.title;
+        if (url.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
         const line = document.createElement("div"); line.append(a); meta.append(line);
       });
       if (meta.children.length > 1) bubble.append(meta);
@@ -44,7 +53,8 @@
         box.append(conditions);
       }
       if (typeof card.apply_url === "string") {
-        try { const u = new URL(card.apply_url); if (["http:","https:"].includes(u.protocol)) { const a = document.createElement("a"); a.href=u.href; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="رابط التقديم"; box.append(a); } } catch {}
+        const u = resolveLocalUrl(card.apply_url);
+        if (u) { const a = document.createElement("a"); a.href = u.href; a.textContent = "رابط التقديم"; if (u.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener noreferrer"; } box.append(a); }
       }
       bubble.append(box);
     });
