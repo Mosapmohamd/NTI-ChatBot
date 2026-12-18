@@ -37,6 +37,12 @@ def ask(bot, text, sid="s1", lang="ar"):
     return bot.handle(ChatRequest(session_id=sid, message=text, lang=lang))
 
 
+def test_the_orchestrator_answers_through_the_langgraph_graph(bot):
+    start = {"request": ChatRequest(session_id="g", message="السلام عليكم", lang="ar")}
+    visited = [node for step in bot.graph.stream(start, stream_mode="updates") for node in step]
+    assert visited == ["detect", "courtesy", "finish"]
+
+
 def test_a_greeting_gets_a_fixed_reply_and_never_reaches_the_rag(bot, question):
     r = ask(bot, "السلام عليكم")
     assert r.reply_kind == "chat" and not r.refused
