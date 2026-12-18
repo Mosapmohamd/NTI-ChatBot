@@ -83,7 +83,15 @@
       const tokens = /https?:\/\/[^\s<>()]+|[a-z0-9._%+-]+@nti\.sci\.eg\b|[A-Za-z][A-Za-z0-9+#._-]*/gi;
       let start = 0;
       for (const match of text.matchAll(tokens)) {
-        const value = match[0];
+        let value = match[0];
+        let trailing = '';
+        if (/^https?:\/\//i.test(value)) {
+          const punctuation = value.match(/([.,;:!?؟،؛)\]]+)$/);
+          if (punctuation) {
+            trailing = punctuation[0];
+            value = value.slice(0, -trailing.length);
+          }
+        }
         if (value.includes('@') && !emails.has(value.toLowerCase())) continue;
         node.append(document.createTextNode(text.slice(start, match.index)));
         if (value.startsWith('http://') || value.startsWith('https://')) {
@@ -98,6 +106,7 @@
             node.append(link);
             used.add(sourceKey(url));
           } else node.append(document.createTextNode(value));
+          if (trailing) node.append(document.createTextNode(trailing));
         } else if (value.includes('@')) {
           const link = document.createElement('a');
           link.href = 'mailto:' + value;
@@ -190,7 +199,11 @@
     try {
       const url = new URL(value, location.origin);
       if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
-      return url.origin === location.origin || url.origin === 'https://www.nti.sci.eg' ? url : null;
+      return (
+        url.origin === location.origin ||
+        url.hostname === 'nti.sci.eg' ||
+        url.hostname.endsWith('.nti.sci.eg')
+      ) ? url : null;
     } catch { return null; }
   }
 
