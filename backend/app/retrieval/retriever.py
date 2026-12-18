@@ -14,6 +14,7 @@ import hashlib
 import logging
 import math
 from pathlib import Path
+import re
 from time import perf_counter
 from typing import Any, Literal, Sequence
 
@@ -24,9 +25,11 @@ try:
     from app.contract import RetrievedChunk
     from app.retrieval.embedding import Embedder, get_embedder
     from app.retrieval.query_processor import (
+        LOCATION_EQUIVALENCE,
         MetadataFilters,
         ProcessedQuery,
         QueryProcessor,
+        extract_canonical_locations,
         tokenize_for_lexical,
     )
     from app.retrieval.vector_store import DEFAULT_CHUNKS, VectorStore, load_chunks, to_payload
@@ -35,9 +38,11 @@ except ImportError:  # pragma: no cover - standalone import fallback
     from backend.app.contract import RetrievedChunk  # type: ignore
     from backend.app.retrieval.embedding import Embedder, get_embedder  # type: ignore
     from backend.app.retrieval.query_processor import (  # type: ignore
+        LOCATION_EQUIVALENCE,
         MetadataFilters,
         ProcessedQuery,
         QueryProcessor,
+        extract_canonical_locations,
         tokenize_for_lexical,
     )
     from backend.app.retrieval.vector_store import (  # type: ignore
@@ -157,6 +162,7 @@ class RetrievalResponse(BaseModel):
     sparse_source: str | None = None
     latency_ms: float = 0.0
     timings_ms: dict[str, float] = Field(default_factory=dict)
+    coverage_diagnostics: dict[str, Any] = Field(default_factory=dict)
     degraded: bool = False
     errors: list[str] = Field(default_factory=list)
 
@@ -563,6 +569,296 @@ def _build_hit(
     )
 
 
+_MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_MD_DEAD_LINK_RE = re.compile(
+    r"\[([^\]]*)\]\(\s*(?:javascript:[^)]*|#[^)]*)\s*\)",
+    re.IGNORECASE,
+)
+_MD_HTTP_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", re.IGNORECASE)
+_MD_HEADING_QUOTE_RE = re.compile(r"(?m)^\s{0,3}(?:#{1,6}|>+)\s*")
+_LOCATION_LINE_RE = re.compile(r"(?im)^\s*Location:\s*(.+)$")
+_GOVERNORATE_LINE_RE = re.compile(r"(?im)\bGovernorate:\s*([^\n>#]+)")
+_CAMPUS_LINE_RE = re.compile(r"(?im)^\s*([A-Za-z][A-Za-z\s-]{2,40}?\s+Campus)\s*$")
+
+
+def _dedup_text_key(text: str) -> str:
+    """Normalize irrelevant Markdown images/formatting while preserving meaningful links and text."""
+    cleaned = _MD_IMAGE_RE.sub(" ", text)
+    cleaned = _MD_DEAD_LINK_RE.sub(r"\1", cleaned)
+    cleaned = _MD_HTTP_LINK_RE.sub(r"\1 \2", cleaned)
+    cleaned = _MD_HEADING_QUOTE_RE.sub("", cleaned)
+    cleaned = cleaned.replace("**", "").replace("__", "")
+    return " ".join(cleaned.split()).casefold()
+
+
+def _distinct_location_key(hit: RetrievalHit) -> str | None:
+    """Return a sub-location key for multi-branch/governorate records so distinct locations aren't capped."""
+    url_norm = (hit.url or "").rstrip("/").lower()
+    is_dir_page = hit.initiative_id == "nti-contact" or url_norm.endswith(
+        ("/contact_us.html", "/nti_sites.html", "/creativa.html", "/cathuloc.php")
+    )
+    m = _LOCATION_LINE_RE.search(hit.text)
+    if m:
+        return " ".join(m.group(1).split()).casefold()
+    m_gov = _GOVERNORATE_LINE_RE.search(hit.title or "") or _GOVERNORATE_LINE_RE.search(hit.text)
+    if m_gov:
+        return " ".join(m_gov.group(1).split()).casefold()
+    m_campus = _CAMPUS_LINE_RE.search(hit.text)
+    if m_campus:
+        return " ".join(m_campus.group(1).split()).casefold()
+    if is_dir_page:
+        if hit.heading_path:
+            tail = " ".join(str(hit.heading_path[-1]).split()).casefold()
+            if tail and tail not in {"contact us", "creativa branches", "nti sites"}:
+                return tail
+        return hit.chunk_id or None
+    return None
+
+
+def _extract_declared_header_locations(hit: RetrievalHit) -> set[str]:
+    """Extract canonical locations from the chunk's declared location header (not street/highway body)."""
+    header_parts: list[str] = []
+    m_loc = _LOCATION_LINE_RE.search(hit.text)
+    if m_loc:
+        header_parts.append(m_loc.group(1))
+    m_gov = _GOVERNORATE_LINE_RE.search(hit.title or "") or _GOVERNORATE_LINE_RE.search(hit.text)
+    if m_gov:
+        header_parts.append(m_gov.group(1))
+    m_campus = _CAMPUS_LINE_RE.search(hit.text)
+    if m_campus:
+        header_parts.append(m_campus.group(1))
+    if not header_parts and (
+        hit.initiative_id == "nti-contact"
+        or (hit.url or "").rstrip("/").lower().endswith(("/contact_us.html", "/nti_sites.html"))
+    ):
+        if hit.heading_path:
+            header_parts.append(str(hit.heading_path[-1]))
+    if not header_parts:
+        return set()
+    return set(extract_canonical_locations(" ".join(header_parts)))
+
+
+def _apply_location_preference(
+    candidates: list[RetrievalHit], processed: ProcessedQuery
+) -> list[RetrievalHit]:
+    """Prefer chunks whose declared location header matches requested locations and demote mismatched branches."""
+    requested = processed.filters.soft_preferences.get("locations") or []
+    if not requested or not candidates:
+        return candidates
+    accepted: set[str] = set()
+    for loc in requested:
+        accepted.add(loc)
+        accepted.update(LOCATION_EQUIVALENCE.get(loc, ()))
+
+    def _tier(hit: RetrievalHit) -> int:
+        declared = _extract_declared_header_locations(hit)
+        if not declared:
+            return 1
+        return 2 if (declared & accepted) else 0
+
+    return sorted(candidates, key=_tier, reverse=True)
+
+
+def _apply_intent_preference(
+    candidates: list[RetrievalHit], processed: ProcessedQuery
+) -> list[RetrievalHit]:
+    """Adjust ranking conservatively for broad discovery & complete-list eligibility intents."""
+    if not candidates:
+        return candidates
+    intent = getattr(processed, "intent", "specific_fact")
+    reason = getattr(processed, "decomposition_reason", None)
+    locs = processed.filters.soft_preferences.get("locations") or []
+
+    if intent == "broad_discovery" and reason == "multi_location_decomposition":
+        # Prefer actual sites/contact directory entries over generic attendance FAQs
+        def _loc_tier(hit: RetrievalHit) -> int:
+            url_l = (hit.url or "").lower()
+            if hit.initiative_id == "nti-contact" or url_l.endswith(("/contact_us.html", "/nti_sites.html")):
+                return 2
+            if hit.section_type == "faq":
+                return 0
+            return 1
+
+        if any(_loc_tier(h) == 2 for h in candidates):
+            return sorted(candidates, key=_loc_tier, reverse=True)
+        return candidates
+
+    if intent == "broad_discovery" and not locs and processed.filters.track_code is None:
+        # Prefer initiative overviews and category indexes over individual course tracks
+        has_overviews = any(h.section_type in ("overview", "category_index", "category", "info") for h in candidates)
+        if has_overviews:
+            def _prog_tier(hit: RetrievalHit) -> int:
+                if hit.section_type in ("overview", "category_index"):
+                    return 2
+                if hit.section_type in ("category", "info"):
+                    return 1
+                if hit.section_type == "course":
+                    return 0
+                return 1
+
+            return sorted(candidates, key=_prog_tier, reverse=True)
+
+    if intent == "complete_list" and reason == "exhaustive_eligibility_decomposition":
+        # Prefer FAQ, terms, and overview chunks over individual track/course pages
+        has_policy = any(h.section_type in ("faq", "terms", "overview", "info") for h in candidates)
+        if has_policy:
+            def _elig_tier(hit: RetrievalHit) -> int:
+                if hit.section_type in ("faq", "terms"):
+                    return 2
+                if hit.section_type in ("overview", "info"):
+                    return 1
+                if hit.section_type == "course":
+                    return 0
+                return 1
+
+            return sorted(candidates, key=_elig_tier, reverse=True)
+
+    if intent == "comparison" and processed.filters.track_code is None:
+        mentioned_inits = processed.filters.soft_preferences.get("mentioned_initiatives") or []
+        mentioned_codes = processed.filters.soft_preferences.get("mentioned_track_codes") or []
+        if not mentioned_codes:
+            mentioned_set = set(mentioned_inits)
+            has_init_overviews = any(
+                (not mentioned_set or h.initiative_id in mentioned_set)
+                and (h.record_type == "initiative" or h.section_type in ("overview", "info", "terms", "faq"))
+                and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+                for h in candidates
+            )
+            if has_init_overviews:
+                q_toks = set(tokenize_for_lexical(processed.original_query))
+
+                def _cmp_track_matches(hit: RetrievalHit) -> bool:
+                    tname = (hit.track_name or "").strip()
+                    if not tname:
+                        return False
+                    # Exclude words that belong to the initiative/provider name itself
+                    # (e.g. "Huawei" in "Huawei Big Data Associate") so comparing the
+                    # Huawei initiative never promotes a single random Huawei course.
+                    init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
+                        "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+                        "upskilling", "summer", "training", "program", "course", "track",
+                        "associate", "professional", "engineer", "developer", "level",
+                    }
+                    t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 3 and t not in init_toks}
+                    return bool(t_toks & q_toks)
+
+                def _cmp_tier(hit: RetrievalHit) -> int:
+                    has_signal = (
+                        (hit.dense_score is not None and hit.dense_score >= 0.35)
+                        or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
+                    )
+                    if not has_signal:
+                        return -1
+                    in_target = (not mentioned_set) or (hit.initiative_id in mentioned_set)
+                    is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
+                    if is_course and _cmp_track_matches(hit):
+                        return 3
+                    if in_target and (hit.record_type == "initiative" or hit.section_type in ("overview", "info", "terms")):
+                        return 3
+                    if in_target and not is_course:
+                        return 2
+                    if not is_course:
+                        return 1
+                    return 0
+
+                return sorted(candidates, key=_cmp_tier, reverse=True)
+
+    if intent == "specific_fact" and processed.filters.initiative_id and processed.filters.track_code is None:
+        mentioned_codes = processed.filters.soft_preferences.get("mentioned_track_codes") or []
+        if not mentioned_codes:
+            target_init = processed.filters.initiative_id
+            # Detect whether the user is asking for courses/tracks/programs inside this initiative
+            # (e.g. "ايه كورسات الai المتاحه في هاير ريدى", "what AI tracks are in HireReady?").
+            is_course_discovery = bool(
+                re.search(
+                    r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
+                    r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
+                    processed.original_query,
+                    re.IGNORECASE,
+                )
+            ) and not bool(
+                re.search(
+                    r"(?:دعم|مالي|مكافأة|مكافاه|مواصلات|رسوم|مصاريف|شروط|حضور|غياب|مدة|مدته|مستندات|اوراق|"
+                    r"انترفيو|إنترفيو|مقابلة|مقابله|قبول|امتحان|اختبار|شهادة|شهاده|تأجيل|انسحاب|"
+                    r"\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b|\beligib|\battendance\b|\bdocuments?\b|"
+                    r"\bduration\b|\binterview\b|\bexam\b|\btest\b|\badmission\b|\bcertificate\b|\bwithdraw\b|\bdefer\b)",
+                    processed.original_query,
+                    re.IGNORECASE,
+                )
+            )
+            if is_course_discovery:
+                has_init_courses = any(
+                    h.initiative_id == target_init
+                    and (h.section_type in ("course", "category", "category_index") or h.record_type in ("track", "course", "category"))
+                    and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+                    for h in candidates
+                )
+                if has_init_courses:
+                    def _init_course_tier(hit: RetrievalHit) -> int:
+                        has_signal = (
+                            (hit.dense_score is not None and hit.dense_score >= 0.35)
+                            or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
+                        )
+                        if not has_signal:
+                            return -1
+                        is_course_or_cat = (
+                            hit.section_type in ("course", "category", "category_index")
+                            or hit.record_type in ("track", "course", "category")
+                        )
+                        if hit.initiative_id == target_init and is_course_or_cat:
+                            return 2
+                        if hit.initiative_id == target_init:
+                            return 1
+                        return 0
+
+                    return sorted(candidates, key=_init_course_tier, reverse=True)
+
+            has_init_policy = any(
+                h.initiative_id == target_init
+                and h.section_type in ("faq", "terms", "overview", "info")
+                and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+                for h in candidates
+            )
+            if has_init_policy:
+                # Split attached Arabic definite article before Latin tokens ("الai" -> "ai")
+                q_clean = re.sub(r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])", r" \1", processed.original_query)
+                q_toks = set(tokenize_for_lexical(q_clean))
+
+                def _track_matches_query(hit: RetrievalHit) -> bool:
+                    tname = (hit.track_name or "").strip()
+                    if not tname:
+                        return False
+                    init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
+                        "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+                        "upskilling", "summer", "training", "program", "course", "track",
+                        "associate", "professional", "engineer", "developer", "level",
+                    }
+                    t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 2 and t not in init_toks}
+                    return bool(t_toks & q_toks)
+
+                def _init_policy_tier(hit: RetrievalHit) -> int:
+                    has_signal = (
+                        (hit.dense_score is not None and hit.dense_score >= 0.35)
+                        or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
+                    )
+                    if not has_signal:
+                        return -1
+                    is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
+                    if hit.initiative_id == target_init:
+                        if hit.section_type in ("faq", "terms"):
+                            return 3
+                        if hit.section_type in ("overview", "info") or (is_course and _track_matches_query(hit)):
+                            return 2
+                        if not is_course:
+                            return 1
+                        return 0
+                    return 0 if is_course else 1
+
+                return sorted(candidates, key=_init_policy_tier, reverse=True)
+
+    return candidates
+
+
 class Retriever:
     """Orchestrates query processing, dense search, sparse BM25, RRF fusion, and selection."""
 
@@ -833,6 +1129,7 @@ class Retriever:
         expand_adjacent: bool | None = None,
         auto_filters: bool | None = None,
         enable_expansion: bool | None = None,
+        adaptive_k: bool = False,
     ) -> RetrievalResponse:
         """Run query processing and execute dense, sparse, or hybrid retrieval."""
         t0 = perf_counter()
@@ -887,6 +1184,18 @@ class Retriever:
         dense_raw: list[dict[str, Any]] = []
         sparse_raw: list[dict[str, Any]] = []
 
+        # Adaptive depth for broad discovery, complete-list, and comparison intents when enabled.
+        intent = getattr(processed, "intent", "specific_fact")
+        if adaptive_k and intent in ("broad_discovery", "complete_list", "comparison"):
+            k = min(12, max(k, 10))
+            d_k = max(d_k, 35)
+            s_k = max(s_k, 35)
+
+        subqueries = list(getattr(processed, "subqueries", None) or [processed.effective_query])
+        if not subqueries:
+            subqueries = [processed.effective_query]
+        candidates_per_subquery: dict[str, dict[str, int]] = {}
+
         # In dense mode, apply dense_min_score unless overridden; in hybrid mode, leave
         # candidate generation open (unless caller passed min_score for dense) and apply
         # hybrid_min_score to the fused score.
@@ -920,17 +1229,28 @@ class Retriever:
             try:
                 embedder = self.get_embedder()
                 store = self.get_vector_store()
-                t_emb0 = perf_counter()
-                q_vec = embedder.embed_query(processed.dense_query)
-                embed_ms = (perf_counter() - t_emb0) * 1000.0
-                t_den0 = perf_counter()
-                dense_raw = store.search(
-                    q_vec,
-                    top_k=dense_limit,
-                    min_score=dense_threshold,
-                    **filter_kwargs,
-                )
-                dense_search_ms = (perf_counter() - t_den0) * 1000.0
+                dense_by_key: dict[str, dict[str, Any]] = {}
+                for sq_idx, sq_text in enumerate(subqueries):
+                    sq_proc = processed if sq_idx == 0 else self.query_processor.process(
+                        sq_text, enable_auto_filters=False, enable_rewriting=False, enable_expansion=enable_expansion
+                    )
+                    t_emb0 = perf_counter()
+                    q_vec = embedder.embed_query(sq_proc.dense_query)
+                    embed_ms += (perf_counter() - t_emb0) * 1000.0
+                    t_den0 = perf_counter()
+                    sq_dense = store.search(
+                        q_vec,
+                        top_k=dense_limit,
+                        min_score=dense_threshold,
+                        **filter_kwargs,
+                    )
+                    dense_search_ms += (perf_counter() - t_den0) * 1000.0
+                    candidates_per_subquery.setdefault(sq_text, {"dense": 0, "sparse": 0})["dense"] = len(sq_dense)
+                    for item in sq_dense:
+                        key = _hit_key(item)
+                        if key not in dense_by_key or float(item["score"]) > float(dense_by_key[key]["score"]):
+                            dense_by_key[key] = item
+                dense_raw = sorted(dense_by_key.values(), key=lambda x: -float(x["score"]))
             except Exception as exc:
                 msg = f"dense_retrieval_error:{type(exc).__name__}:{exc}"
                 logger.warning("Dense retrieval failed: %s", exc)
@@ -947,14 +1267,25 @@ class Retriever:
             try:
                 sparse_index = self.get_sparse_index()
                 sparse_source = sparse_index.source
-                t_sp0 = perf_counter()
-                sparse_raw = sparse_index.search(
-                    processed.sparse_query,
-                    top_k=sparse_limit,
-                    filters=validated_filters,
-                    min_score=sparse_threshold,
-                )
-                sparse_search_ms = (perf_counter() - t_sp0) * 1000.0
+                sparse_by_key: dict[str, dict[str, Any]] = {}
+                for sq_idx, sq_text in enumerate(subqueries):
+                    sq_proc = processed if sq_idx == 0 else self.query_processor.process(
+                        sq_text, enable_auto_filters=False, enable_rewriting=False, enable_expansion=enable_expansion
+                    )
+                    t_sp0 = perf_counter()
+                    sq_sparse = sparse_index.search(
+                        sq_proc.sparse_query,
+                        top_k=sparse_limit,
+                        filters=validated_filters,
+                        min_score=sparse_threshold,
+                    )
+                    sparse_search_ms += (perf_counter() - t_sp0) * 1000.0
+                    candidates_per_subquery.setdefault(sq_text, {"dense": 0, "sparse": 0})["sparse"] = len(sq_sparse)
+                    for item in sq_sparse:
+                        key = _hit_key(item)
+                        if key not in sparse_by_key or float(item["score"]) > float(sparse_by_key[key]["score"]):
+                            sparse_by_key[key] = item
+                sparse_raw = sorted(sparse_by_key.values(), key=lambda x: -float(x["score"]))
             except Exception as exc:
                 msg = f"sparse_retrieval_error:{type(exc).__name__}:{exc}"
                 logger.warning("Sparse retrieval failed: %s", exc)
@@ -999,11 +1330,28 @@ class Retriever:
             fusion_ms = (perf_counter() - t_fus0) * 1000.0
 
         t_sel0 = perf_counter()
-        selected = self._select_results(candidates, top_k=k)
+        ranked_candidates = _apply_intent_preference(
+            _apply_location_preference(candidates, processed), processed
+        )
+        selected = self._select_results(ranked_candidates, top_k=k, processed=processed)
 
+        # Selective adjacent expansion: run globally if enabled, or automatically when caller left
+        # expand_adjacent=None and query is complete_list/broad_discovery or hits contain multi-chunk
+        # list sections ("terms", "overview", "category_index").
         do_expand = self.expand_adjacent if expand_adjacent is None else expand_adjacent
-        if do_expand and selected:
-            self._attach_adjacent_chunks(selected)
+        if selected:
+            if do_expand:
+                self._attach_adjacent_chunks(selected)
+            elif expand_adjacent is None and (
+                intent in ("complete_list", "broad_discovery")
+                or any(h.section_type in ("terms", "category_index") for h in selected)
+            ):
+                target_subset = [
+                    h for h in selected
+                    if intent == "complete_list" or h.section_type in ("terms", "overview", "category_index")
+                ]
+                if target_subset:
+                    self._attach_adjacent_chunks(target_subset)
         selection_ms = (perf_counter() - t_sel0) * 1000.0
         total_ms = (perf_counter() - t0) * 1000.0
         dense_scores = [h.dense_score for h in selected if h.dense_score is not None]
@@ -1022,6 +1370,21 @@ class Retriever:
             status = "needs_clarification"
         else:
             status = "ok"
+
+        coverage_diag = {
+            "original_query": processed.original_query,
+            "intent": intent,
+            "subqueries": subqueries,
+            "candidates_per_subquery": candidates_per_subquery,
+            "unique_records": len({h.record_id for h in selected if h.record_id}),
+            "unique_initiatives": len({h.initiative_id for h in selected if h.initiative_id}),
+            "selected_chunks": [h.chunk_id for h in selected if h.chunk_id],
+            "excluded_candidate_count": max(0, len(ranked_candidates) - len(selected)),
+            "incomplete_or_ambiguous": bool(
+                processed.needs_clarification
+                or (intent in ("broad_discovery", "complete_list") and len(ranked_candidates) > len(selected))
+            ),
+        }
 
         return RetrievalResponse(
             query=processed,
@@ -1043,6 +1406,7 @@ class Retriever:
                 "selection_ms": round(selection_ms, 3),
                 "total_ms": round(total_ms, 3),
             },
+            coverage_diagnostics=coverage_diag,
             degraded=degraded,
             errors=errors,
         )
@@ -1065,10 +1429,19 @@ class Retriever:
         dense_info: dict[str, tuple[int, float]] = {}
         sparse_info: dict[str, tuple[int, float]] = {}
 
+        prev_dense_score: float | None = None
+        effective_dense_rank = 0
         for rank, item in enumerate(dense_hits, 1):
             key = _hit_key(item)
+            score = float(item["score"])
+            # Tied or non-positive dense scores (e.g. 0.0 on cross-lingual HashEmbedder
+            # queries) share the same rank so arbitrary point-ID order cannot beat sparse hits.
+            norm_score = 0.0 if score <= 0.0 else round(score, 9)
+            if prev_dense_score is None or norm_score < prev_dense_score:
+                effective_dense_rank = rank
+                prev_dense_score = norm_score
             if key not in dense_info:
-                dense_info[key] = (rank, float(item["score"]))
+                dense_info[key] = (effective_dense_rank, score)
             by_key.setdefault(key, item)
 
         for rank, item in enumerate(sparse_hits, 1):
@@ -1109,11 +1482,22 @@ class Retriever:
         )
         return fused
 
-    def _select_results(self, candidates: list[RetrievalHit], *, top_k: int) -> list[RetrievalHit]:
+    def _select_results(
+        self,
+        candidates: list[RetrievalHit],
+        *,
+        top_k: int,
+        processed: ProcessedQuery | None = None,
+    ) -> list[RetrievalHit]:
         """Deduplicate chunks/identical texts and enforce optional per-record cap.
 
         With diversify_urls, a page's second and later chunks are held back while other pages
         can still fill the slots; they only fill leftover slots, in rank order.
+        Multi-location directory pages (contact_us / nti_sites) keep distinct branch locations
+        without letting max_chunks_per_record hide them.
+        Explicit track-code queries (e.g. S009, W005) preserve full sections of that matching
+        track record when the runtime default cap (>= 2) is in effect so certificates and
+        prerequisites chunks are not truncated.
         """
         selected: list[RetrievalHit] = []
         deferred: list[RetrievalHit] = []
@@ -1121,47 +1505,150 @@ class Retriever:
         seen_texts: set[str] = set()
         seen_urls: set[str] = set()
         per_record_counts: Counter[str] = Counter()
+        target_track = (
+            (processed.filters.track_code or "").upper()
+            if processed is not None
+            else ""
+        )
+        is_broad_unscoped = bool(
+            processed is not None
+            and not processed.filters.initiative_id
+            and not processed.filters.track_code
+            and not processed.filters.soft_preferences.get("locations")
+        )
+        is_track_listing_query = bool(
+            processed is not None
+            and not processed.filters.track_code
+            and re.search(
+                r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
+                r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
+                processed.original_query,
+                re.IGNORECASE,
+            )
+            and not re.search(
+                r"(?:دعم|مالي|مكافأة|مكافاه|مواصلات|رسوم|مصاريف|شروط|حضور|غياب|مدة|مدته|مستندات|اوراق|"
+                r"انترفيو|إنترفيو|مقابلة|مقابله|قبول|امتحان|اختبار|شهادة|شهاده|تأجيل|انسحاب|"
+                r"\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b|\beligib|\battendance\b|\bdocuments?\b|"
+                r"\bduration\b|\binterview\b|\bexam\b|\btest\b|\badmission\b|\bcertificate\b|\bwithdraw\b|\bdefer\b)",
+                processed.original_query,
+                re.IGNORECASE,
+            )
+        )
+        effective_diversify = self.diversify_urls or is_broad_unscoped or is_track_listing_query
 
-        def take(hit: RetrievalHit, norm_text: str) -> None:
+        def _cap_reached(hit: RetrievalHit, rec_key: str | None) -> bool:
+            if not self.max_chunks_per_record or not rec_key:
+                return False
+            if self.max_chunks_per_record >= 2:
+                if target_track and (hit.track_code or "").upper() == target_track:
+                    return False
+                if (
+                    processed is not None
+                    and getattr(processed, "intent", None) == "complete_list"
+                    and hit.section_type in ("terms", "category_index", "overview")
+                ):
+                    return per_record_counts[rec_key] >= min(4, top_k)
+            return per_record_counts[rec_key] >= self.max_chunks_per_record
+
+        def take(hit: RetrievalHit, norm_text: str, rec_key: str | None) -> None:
             if hit.chunk_id:
                 seen_chunk_ids.add(hit.chunk_id)
             if norm_text:
                 seen_texts.add(norm_text)
-            if hit.record_id:
-                per_record_counts[hit.record_id] += 1
+            if rec_key:
+                per_record_counts[rec_key] += 1
             hit.rank = len(selected) + 1
             selected.append(hit)
+
+        allow_multi_branch_expansion = bool(
+            processed is None
+            or getattr(processed, "decomposition_reason", None) == "multi_location_decomposition"
+            or bool(processed.filters.soft_preferences.get("locations"))
+        )
 
         for hit in candidates:
             if hit.chunk_id and hit.chunk_id in seen_chunk_ids:
                 continue
-            norm_text = " ".join(hit.text.split())
+            norm_text = _dedup_text_key(hit.text)
             if norm_text and norm_text in seen_texts:
                 continue
 
-            if self.max_chunks_per_record and hit.record_id:
-                if per_record_counts[hit.record_id] >= self.max_chunks_per_record:
-                    continue
+            loc_key = _distinct_location_key(hit) if allow_multi_branch_expansion else None
+            rec_key = (
+                f"{hit.record_id}::loc::{loc_key}"
+                if (hit.record_id and loc_key)
+                else hit.record_id
+            )
+            if _cap_reached(hit, rec_key):
+                continue
 
-            if self.diversify_urls and hit.url in seen_urls:
+            url_key = f"{hit.url}#loc={loc_key}" if (hit.url and loc_key) else hit.url
+            # On broad program discovery, multi-initiative comparison, or initiative course
+            # discovery, diversify in pass 1 so every distinct initiative/track gets represented
+            # before a second chunk from the same initiative/track repeats.
+            is_init_comparison = (
+                processed is not None
+                and getattr(processed, "intent", None) == "comparison"
+                and not processed.filters.track_code
+                and len(processed.filters.soft_preferences.get("mentioned_initiatives") or []) >= 2
+                and not (processed.filters.soft_preferences.get("mentioned_track_codes") or [])
+            )
+            is_track_listing = (
+                processed is not None
+                and not processed.filters.track_code
+                and (hit.section_type == "course" or hit.record_type in ("track", "course"))
+                and bool(hit.record_id)
+                and bool(
+                    re.search(
+                        r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
+                        r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
+                        processed.original_query,
+                        re.IGNORECASE,
+                    )
+                )
+            )
+            broad_init_key = (
+                f"init::{hit.initiative_id}"
+                if (
+                    processed is not None
+                    and hit.initiative_id
+                    and (
+                        (
+                            getattr(processed, "intent", None) == "broad_discovery"
+                            and getattr(processed, "decomposition_reason", None) == "broad_program_discovery"
+                        )
+                        or is_init_comparison
+                    )
+                )
+                else (f"track::{hit.record_id}" if is_track_listing else None)
+            )
+            div_key = broad_init_key or url_key
+            if effective_diversify and div_key in seen_urls:
                 deferred.append(hit)
                 continue
 
-            seen_urls.add(hit.url)
-            take(hit, norm_text)
+            seen_urls.add(div_key)
+            take(hit, norm_text, rec_key)
             if len(selected) >= top_k:
                 break
 
         for hit in deferred:
             if len(selected) >= top_k:
                 break
-            norm_text = " ".join(hit.text.split())
+            norm_text = _dedup_text_key(hit.text)
             if hit.chunk_id and hit.chunk_id in seen_chunk_ids:
                 continue
-            if self.max_chunks_per_record and hit.record_id:
-                if per_record_counts[hit.record_id] >= self.max_chunks_per_record:
-                    continue
-            take(hit, norm_text)
+            if norm_text and norm_text in seen_texts:
+                continue
+            loc_key = _distinct_location_key(hit) if allow_multi_branch_expansion else None
+            rec_key = (
+                f"{hit.record_id}::loc::{loc_key}"
+                if (hit.record_id and loc_key)
+                else hit.record_id
+            )
+            if _cap_reached(hit, rec_key):
+                continue
+            take(hit, norm_text, rec_key)
 
         return selected
 

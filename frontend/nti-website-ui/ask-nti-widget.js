@@ -79,23 +79,48 @@
     const emails = new Set((Array.isArray(verifiedContacts) ? verifiedContacts : [])
       .filter(x=>typeof x==='string' && /^[a-z0-9._%+\-]+@nti\.sci\.eg$/i.test(x)).map(x=>x.toLowerCase()));
     function appendText(node, text) {
-      const tokens=/[a-z0-9._%+\\-]+@nti\\.sci\\.eg\\b|[A-Za-z][A-Za-z0-9+#._-]*/gi;
-      let start=0;
-      for(const match of text.matchAll(tokens)){
-        const value=match[0];
-        if(value.includes('@')&&!emails.has(value.toLowerCase()))continue;
-        node.append(document.createTextNode(text.slice(start,match.index)));
-        if(value.includes('@')){
-          const link=document.createElement('a');
-          link.href='mailto:'+value; link.textContent=value; link.dir='ltr';
+      // Keep complete URLs and approved NTI email addresses as single LTR tokens.
+      const tokens = /https?:\/\/[^\s<>()]+|[a-z0-9._%+-]+@nti\.sci\.eg\b|[A-Za-z][A-Za-z0-9+#._-]*/gi;
+      let start = 0;
+      for (const match of text.matchAll(tokens)) {
+        let value = match[0];
+        let trailing = '';
+        if (/^https?:\/\//i.test(value)) {
+          const punctuation = value.match(/([.,;:!?؟،؛)\]]+)$/);
+          if (punctuation) {
+            trailing = punctuation[0];
+            value = value.slice(0, -trailing.length);
+          }
+        }
+        if (value.includes('@') && !emails.has(value.toLowerCase())) continue;
+        node.append(document.createTextNode(text.slice(start, match.index)));
+        if (value.startsWith('http://') || value.startsWith('https://')) {
+          const url = sourceUrl(value);
+          if (url) {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.dir = 'ltr';
+            link.textContent = value;
+            node.append(link);
+            used.add(sourceKey(url));
+          } else node.append(document.createTextNode(value));
+          if (trailing) node.append(document.createTextNode(trailing));
+        } else if (value.includes('@')) {
+          const link = document.createElement('a');
+          link.href = 'mailto:' + value;
+          link.textContent = value;
+          link.dir = 'ltr';
           node.append(link);
-        }else{
-          const isolated=document.createElement('bdi');
-          isolated.dir='ltr'; isolated.className='nti-chat-ltr';
-          isolated.textContent=value;
+        } else {
+          const isolated = document.createElement('bdi');
+          isolated.dir = 'ltr';
+          isolated.className = 'nti-chat-ltr';
+          isolated.textContent = value;
           node.append(isolated);
         }
-        start=match.index+value.length;
+        start = match.index + match[0].length;
       }
       node.append(document.createTextNode(text.slice(start)));
     }
@@ -174,7 +199,11 @@
     try {
       const url = new URL(value, location.origin);
       if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
-      return url.origin === location.origin || url.origin === 'https://www.nti.sci.eg' ? url : null;
+      return (
+        url.origin === location.origin ||
+        url.hostname === 'nti.sci.eg' ||
+        url.hostname.endsWith('.nti.sci.eg')
+      ) ? url : null;
     } catch { return null; }
   }
 
@@ -427,6 +456,18 @@
       turn.cards = Array.isArray(chatResult.cards) ? chatResult.cards : [];
       turn.refused = Boolean(chatResult.refused);
       turn.profileMissing = Array.isArray(chatResult.profile_missing) ? chatResult.profile_missing : [];
+      turn.replyKind = typeof chatResult.reply_kind === 'string' ? chatResult.reply_kind : null;
+      // Backend clarification options use {label, value}; adapt them to widget buttons.
+      turn.choices = Array.isArray(chatResult.options)
+        ? chatResult.options
+            .filter(option => typeof option?.label === 'string' && typeof option?.value === 'string')
+            .map((option, index) => ({
+              title: option.label,
+              question: option.value,
+              id: 'clarification-' + index,
+              kind: 'clarification'
+            }))
+        : [];
     } catch (error) {
       turn.answer = timedOut
         ? 'انتهت مهلة الاتصال. حاول مرة أخرى.'

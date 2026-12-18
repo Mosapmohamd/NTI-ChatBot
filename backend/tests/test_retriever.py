@@ -396,6 +396,8 @@ def test_unresolved_followup_returns_before_searching():
     def unexpected_search(*args, **kwargs):
         raise AssertionError("retrieval should not run before an ambiguous follow-up is clarified")
 
+    assert retriever._embedder is not None
+    assert retriever._sparse_index is not None
     retriever._embedder.embed_query = unexpected_search
     retriever._sparse_index.search = unexpected_search
     response = retriever.retrieve("طب والسن؟", mode="hybrid")
@@ -911,6 +913,14 @@ def test_expanded_benchmark_integrity_and_evaluation_reporting(tmp_path: Path):
     seen_q = set()
     all_chunks = load_chunks(DEFAULT_CHUNKS)
     valid_record_ids = {c["record_id"] for c in all_chunks}
+    # Record IDs from the pre-Dec-17 snapshot (PDF sections & retired tracks) that are
+    # no longer emitted in data/chunked/chunks.jsonl but kept in the frozen benchmark.
+    retired_snapshot_record_ids = {
+        "initiative_section-99acacce44467bcdcb52",
+        "initiative_section-91d8a0192db2d78630c2",
+        "track-3432a6bdb84ca9ad2bbb",
+        "track-ca37f74b3c2d9e29c6bb",
+    }
     corpus_initiatives = {c["initiative_id"] for c in all_chunks if c.get("initiative_id")}
     covered_initiatives = set()
 
@@ -930,7 +940,9 @@ def test_expanded_benchmark_integrity_and_evaluation_reporting(tmp_path: Path):
         if q["answerability"] == "answerable":
             assert q["source_record_ids"], f"Missing source_record_ids on {q['query_id']}"
             for rid in q["source_record_ids"]:
-                assert rid in valid_record_ids, f"Invalid record_id {rid} in {q['query_id']}"
+                assert rid in valid_record_ids or rid in retired_snapshot_record_ids, (
+                    f"Invalid record_id {rid} in {q['query_id']}"
+                )
         for ini in q.get("initiatives") or []:
             covered_initiatives.add(ini)
 
@@ -1009,3 +1021,408 @@ def test_diversify_urls_off_keeps_rank_order():
     r = _make_retriever(diversify_urls=False)
     cands = [_hit(1, "u/a"), _hit(2, "u/a"), _hit(3, "u/b")]
     assert [h.chunk_id for h in r._select_results(cands, top_k=3)] == ["c1", "c2", "c3"]
+
+
+def test_dedup_normalizes_irrelevant_markdown_while_preserving_meaningful_links():
+    r = _make_retriever(diversify_urls=True, max_chunks_per_record=2)
+    base_txt = (
+        "## About NTI\n\n"
+        "NTI has specialized laboratories across Cairo and governorates.\n"
+        "[Courses](javascript:;)"
+    )
+    near_dup_img = (
+        "About NTI\n\n"
+        "NTI has specialized   laboratories across Cairo and governorates.\n"
+        "Courses\n\n![](https://www.nti.sci.eg/images/directors/media1_1.jpg)"
+    )
+    meaningful_link_a = "Apply here: [Portal](https://www.nti.sci.eg/apply/program-a)"
+    meaningful_link_b = "Apply here: [Portal](https://www.nti.sci.eg/apply/program-b)"
+
+    cands = [
+        RetrievalHit(
+            chunk_id="about-1", record_id="rec-about", text=base_txt, title="NTI",
+            url="https://www.nti.sci.eg/about_nti.html", score=0.9, retrieval_method="hybrid",
+        ),
+        RetrievalHit(
+            chunk_id="about-2", record_id="rec-about", text=near_dup_img, title="NTI",
+            url="https://www.nti.sci.eg/about_nti.html", score=0.88, retrieval_method="hybrid",
+        ),
+        RetrievalHit(
+            chunk_id="apply-a", record_id="rec-a", text=meaningful_link_a, title="A",
+            url="https://www.nti.sci.eg/a.html", score=0.85, retrieval_method="hybrid",
+        ),
+        RetrievalHit(
+            chunk_id="apply-b", record_id="rec-b", text=meaningful_link_b, title="B",
+            url="https://www.nti.sci.eg/b.html", score=0.84, retrieval_method="hybrid",
+        ),
+    ]
+    selected = r._select_results(cands, top_k=4)
+    assert [h.chunk_id for h in selected] == ["about-1", "apply-a", "apply-b"]
+    # Original chunk text is returned intact without stripping Markdown
+    assert selected[0].text == base_txt
+
+
+def test_distinct_campus_locations_not_hidden_by_per_record_cap_or_diversify_urls():
+    r = _make_retriever(max_chunks_per_record=2, diversify_urls=True)
+    contact_url = "https://www.nti.sci.eg/contact_us.html"
+    cands = [
+        RetrievalHit(
+            chunk_id="loc-nasr", record_id="initiative-a12a2bb98b4b1daa19f0",
+            initiative_id="nti-contact", title="NTI Contact and Locations", url=contact_url,
+            text="Location: NTI Nasr City campus\nAddress: 5 Mahmoud El Miligui Street, Nasr City, Cairo",
+            score=0.9, retrieval_method="hybrid",
+        ),
+        RetrievalHit(
+            chunk_id="loc-smart", record_id="initiative-a12a2bb98b4b1daa19f0",
+            initiative_id="nti-contact", title="NTI Contact and Locations", url=contact_url,
+            text="Location: NTI Smart Village campus\nAddress: KM 28, Cairo Alexandria Desert Road",
+            score=0.88, retrieval_method="hybrid",
+        ),
+        RetrievalHit(
+            chunk_id="loc-capital", record_id="initiative-a12a2bb98b4b1daa19f0",
+            initiative_id="nti-contact", title="NTI Contact and Locations", url=contact_url,
+            text="Location: NTI New Capital campus\nAddress: B04 knowledge City.",
+            score=0.86, retrieval_method="hybrid",
+        ),
+        RetrievalHit(
+            chunk_id="loc-creativa-giza", record_id="initiative-a12a2bb98b4b1daa19f0",
+            initiative_id="nti-contact", title="NTI Contact and Locations", url=contact_url,
+            text="Location: NTI Giza Creativa branch\nAddress: Cairo University.",
+            score=0.84, retrieval_method="hybrid",
+        ),
+    ]
+    selected = r._select_results(cands, top_k=4)
+    assert [h.chunk_id for h in selected] == [
+        "loc-nasr",
+        "loc-smart",
+        "loc-capital",
+        "loc-creativa-giza",
+    ]
+
+
+def test_standalone_it_query_does_not_abort_retrieval():
+    retriever = _make_retriever()
+    resp = retriever.retrieve("What is IT and how does it relate to HireReady eligibility?", mode="hybrid", top_k=3)
+    assert resp.result_status != "needs_clarification"
+    assert resp.query.needs_clarification is False
+    assert len(resp.hits) >= 1
+
+
+def test_location_header_preference_demotes_highway_address_matches():
+    payloads = [
+        {
+            "chunk_id": "loc-minya",
+            "record_id": "initiative-a12a2bb98b4b1daa19f0",
+            "initiative_id": "nti-contact",
+            "title": "NTI Contact and Locations",
+            "url": "https://www.nti.sci.eg/contact_us.html",
+            "kind": "page",
+            "heading_path": ["NTI Contact and Locations", "Contact Us", "Creativa branches"],
+            "text": (
+                "NTI Contact and Locations > Contact Us > Creativa branches\n\n"
+                "Location: NTI Minya Creativa branch (مركز إبداع مصر الرقمية - المنيا)\n"
+                "Address (العنوان): مراكز إبداع مصر الرقمية - الطريق الزراعي القاهرة أسوان"
+            ),
+        },
+        {
+            "chunk_id": "loc-banha",
+            "record_id": "initiative-a12a2bb98b4b1daa19f0",
+            "initiative_id": "nti-contact",
+            "title": "NTI Contact and Locations",
+            "url": "https://www.nti.sci.eg/contact_us.html",
+            "kind": "page",
+            "heading_path": ["NTI Contact and Locations", "Contact Us", "Creativa branches"],
+            "text": (
+                "NTI Contact and Locations > Contact Us > Creativa branches\n\n"
+                "Location: NTI Banha Creativa branch (مركز إبداع مصر الرقمية - بنها)\n"
+                "Address (العنوان): مركز إبداع مصر الرقمية - بجانب طريق القاهرة الإسكندرية الزراعى"
+            ),
+        },
+        {
+            "chunk_id": "loc-nasr",
+            "record_id": "initiative-a12a2bb98b4b1daa19f0",
+            "initiative_id": "nti-contact",
+            "title": "NTI Contact and Locations",
+            "url": "https://www.nti.sci.eg/contact_us.html",
+            "kind": "page",
+            "heading_path": ["NTI Contact and Locations", "Contact Us", "Nasr City"],
+            "text": (
+                "NTI Contact and Locations > Contact Us > Nasr City\n\n"
+                "Location: NTI Nasr City campus (مدينة نصر)\n"
+                "Address: 5 Mahmoud El Miligui Street, 6th district - Nasr City. Cairo - Egypt."
+            ),
+        },
+        {
+            "chunk_id": "loc-alex",
+            "record_id": "initiative-a12a2bb98b4b1daa19f0",
+            "initiative_id": "nti-contact",
+            "title": "NTI Contact and Locations",
+            "url": "https://www.nti.sci.eg/contact_us.html",
+            "kind": "page",
+            "heading_path": ["NTI Contact and Locations", "Contact Us", "Creativa branches"],
+            "text": (
+                "NTI Contact and Locations > Contact Us > Creativa branches\n\n"
+                "Location: NTI Alexandria Creativa branch (مركز إبداع مصر الرقمية - الإسكندرية)\n"
+                "Address (العنوان): مركز إبداع مصر الرقمية - الإسكندرية"
+            ),
+        },
+    ]
+    retriever = _make_retriever(payloads, max_chunks_per_record=2)
+
+    cairo_resp = retriever.retrieve("فين فروع NTI في القاهرة؟", mode="hybrid", top_k=4)
+    assert cairo_resp.hits[0].chunk_id == "loc-nasr"
+
+    alex_resp = retriever.retrieve("فين فروع NTI في اسكندرية؟", mode="hybrid", top_k=4)
+    assert alex_resp.hits[0].chunk_id == "loc-alex"
+
+
+def test_evaluate_respects_configurable_max_chunks_per_record(tmp_path: Path):
+    import json
+    from app.retrieval.evaluate import run_evaluation
+
+    chunks_path = tmp_path / "chunks.jsonl"
+    queries_path = tmp_path / "queries.jsonl"
+    sample_chunks = [
+        {
+            "chunk_id": "c1",
+            "record_id": "r1",
+            "initiative_id": "dey-hireready",
+            "title": "HireReady",
+            "text": "HireReady is a 4-month training scholarship for graduates.",
+            "embedding_text": "HireReady is a 4-month training scholarship for graduates.",
+            "source_url": "https://www.nti.sci.eg/dey/HireReady.html",
+            "indexable": True,
+        },
+        {
+            "chunk_id": "c2",
+            "record_id": "r1",
+            "initiative_id": "dey-hireready",
+            "title": "HireReady",
+            "text": "HireReady attendance and rules for graduates.",
+            "embedding_text": "HireReady attendance and rules for graduates.",
+            "source_url": "https://www.nti.sci.eg/dey/HireReady.html",
+            "indexable": True,
+        },
+    ]
+    chunks_path.write_text("\n".join(json.dumps(c) for c in sample_chunks) + "\n", encoding="utf-8")
+    queries_path.write_text(
+        json.dumps(
+            {
+                "query_id": "q1",
+                "query": "What is HireReady?",
+                "language": "en",
+                "split": "development",
+                "category": "overview",
+                "answerability": "answerable",
+                "source_record_ids": ["r1"],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    report = run_evaluation(
+        chunks_path=chunks_path,
+        queries_path=queries_path,
+        backend="hash",
+        top_k=5,
+        max_chunks_per_record=1,
+    )
+    assert report["config"]["max_chunks_per_record"] == 1
+    assert report["modes"]["hybrid"]["overall"]["mean_results"] == 1
+
+
+def test_track_code_query_preserves_full_track_sections_past_default_record_cap():
+    payloads = [
+        {
+            "chunk_id": f"s009-{i}",
+            "record_id": "track-s009",
+            "initiative_id": "dey-hireready",
+            "initiative": "DEY HireReady",
+            "track_code": "S009",
+            "track_name": "Blue Team Cyber Security",
+            "section_type": "course",
+            "title": "Blue Team Cyber Security",
+            "source_url": "https://www.nti.sci.eg/dey/courses4m.php?catID=303",
+            "text": text,
+            "embedding_text": text,
+            "metadata": {"audience_type": ["graduates"]},
+        }
+        for i, text in enumerate(
+            [
+                "Blue Team Cyber Security Code: S009",
+                "Part 1: Technical Program Duration 294 Hours Overview.",
+                "Practical defense labs using FortiGate and FortiAnalyzer.",
+                "Certificates: FortiGate Administrator Voucher, Red Hat RHCSA Voucher.",
+            ]
+        )
+    ]
+    retriever = _make_retriever(payloads, max_chunks_per_record=2, diversify_urls=True)
+    resp = retriever.retrieve(
+        "In DEY HireReady Blue Team Cyber Security (S009), what international vouchers are included?",
+        mode="hybrid",
+        top_k=6,
+    )
+    texts = "\n".join(h.text for h in resp.hits)
+    assert len(resp.hits) == 4
+    assert "Voucher" in texts
+
+
+def test_cross_lingual_msa_queries_retrieve_english_general_nti_pages():
+    payloads = [
+        {
+            "chunk_id": "isdt-1",
+            "record_id": "rec-isdt",
+            "initiative_id": "nti-isdt",
+            "section_type": "overview",
+            "title": "NTI ISDT",
+            "source_url": "https://www.nti.sci.eg/isdt.html",
+            "text": "NTI Information Systems and Digital Transformation Center offers Web Services and IT Infrastructure Support.",
+            "embedding_text": "NTI Information Systems and Digital Transformation Center offers Web Services and IT Infrastructure Support.",
+        },
+        {
+            "chunk_id": "pub-1",
+            "record_id": "rec-pub",
+            "initiative_id": "nti-publications",
+            "section_type": "overview",
+            "title": "NTI Publications",
+            "source_url": "https://www.nti.sci.eg/puplication.html",
+            "text": "NTI Scientific Research and Publications in well-known scientific journals.",
+            "embedding_text": "NTI Scientific Research and Publications in well-known scientific journals.",
+        },
+        {
+            "chunk_id": "dept-1",
+            "record_id": "rec-dept",
+            "initiative_id": "nti-departments",
+            "section_type": "overview",
+            "title": "NTI Scientific Departments",
+            "source_url": "https://www.nti.sci.eg/scientific_departments.html",
+            "text": "NTI consists of five scientific departments including Network Planning Department.",
+            "embedding_text": "NTI consists of five scientific departments including Network Planning Department.",
+        },
+        {
+            "chunk_id": "contact-noise",
+            "record_id": "rec-contact",
+            "initiative_id": "nti-contact",
+            "section_type": "overview",
+            "title": "NTI Contact",
+            "source_url": "https://www.nti.sci.eg/contact_us.html",
+            "text": "NTI Contact Us branches and phone numbers.",
+            "embedding_text": "NTI Contact Us branches and phone numbers.",
+        },
+    ]
+    retriever = _make_retriever(payloads, max_chunks_per_record=2)
+
+    r_isdt = retriever.retrieve("ما الخدمات التي يقدمها مركز نظم المعلومات والتحول الرقمي بالمعهد القومي للاتصالات؟", mode="hybrid", top_k=3)
+    assert r_isdt.hits[0].url == "https://www.nti.sci.eg/isdt.html"
+
+    r_pub = retriever.retrieve("أين يمكن الاطلاع على الأبحاث والمنشورات العلمية الصادرة عن المعهد القومي للاتصالات؟", mode="hybrid", top_k=3)
+    assert "https://www.nti.sci.eg/puplication.html" in [h.url for h in r_pub.hits]
+    assert retriever.retrieve("أين يمكن الاطلاع على الأبحاث والمنشورات العلمية الصادرة عن المعهد القومي للاتصالات؟", mode="sparse", top_k=2).hits[0].url == "https://www.nti.sci.eg/puplication.html"
+
+    r_dept = retriever.retrieve("كم عدد الأقسام العلمية في المعهد القومي للاتصالات وما دور قسم تخطيط الشبكات؟", mode="hybrid", top_k=3)
+    assert r_dept.hits[0].url == "https://www.nti.sci.eg/scientific_departments.html"
+
+
+def test_broad_unscoped_query_diversifies_urls_across_programs():
+    payloads = [
+        {
+            "chunk_id": f"ev-{i}",
+            "record_id": f"rec-ev-{i}",
+            "initiative_id": "dey-upskilling",
+            "title": f"Career Development level {i}",
+            "source_url": "https://www.nti.sci.eg/dey/coursesev.php?catID=207",
+            "text": f"Upskilling training programs Career Development tracks level {i}.",
+            "embedding_text": f"Upskilling training programs Career Development tracks level {i}.",
+        }
+        for i in (1, 2, 3)
+    ] + [
+        {
+            "chunk_id": "cl-1",
+            "record_id": "rec-cl",
+            "initiative_id": "dey-career-launch",
+            "title": "CIT Career Launch",
+            "source_url": "https://www.nti.sci.eg/dey/CareerLaunch.html",
+            "text": "Training programs and tracks available in NTI CIT Career Launch.",
+            "embedding_text": "Training programs and tracks available in NTI CIT Career Launch.",
+        },
+        {
+            "chunk_id": "hr-1",
+            "record_id": "rec-hr",
+            "initiative_id": "dey-hireready",
+            "title": "HireReady",
+            "source_url": "https://www.nti.sci.eg/dey/HireReady.html",
+            "text": "Training programs and tracks available in NTI HireReady.",
+            "embedding_text": "Training programs and tracks available in NTI HireReady.",
+        },
+    ]
+    retriever = _make_retriever(payloads, diversify_urls=False)
+    resp = retriever.retrieve("إيه البرامج والمسارات التدريبية المتاحة؟", mode="hybrid", top_k=3)
+    urls = [h.url for h in resp.hits]
+    assert len(set(urls)) == 3
+
+
+def test_phase23_adaptive_depth_selective_adjacent_and_coverage_diagnostics():
+    payloads = [
+        {
+            "chunk_id": "hr-terms-1",
+            "record_id": "rec-hr-terms",
+            "initiative_id": "dey-hireready",
+            "section_type": "terms",
+            "title": "Terms and General Regulations",
+            "source_url": "https://www.nti.sci.eg/dey/HireReady.html",
+            "previous_chunk_id": None,
+            "next_chunk_id": "hr-terms-2",
+            "chunk_index": 0,
+            "text": "Terms and General Regulations: Submit graduation certificate.",
+            "embedding_text": "Terms and General Regulations: Submit graduation certificate.",
+        },
+        {
+            "chunk_id": "hr-terms-2",
+            "record_id": "rec-hr-terms",
+            "initiative_id": "dey-hireready",
+            "section_type": "terms",
+            "title": "Terms and General Regulations",
+            "source_url": "https://www.nti.sci.eg/dey/HireReady.html",
+            "previous_chunk_id": "hr-terms-1",
+            "next_chunk_id": None,
+            "chunk_index": 1,
+            "text": "Additional regulations: 75% attendance required and national ID card.",
+            "embedding_text": "Additional regulations: 75% attendance required and national ID card.",
+        },
+    ] + [
+        {
+            "chunk_id": f"prog-{i}",
+            "record_id": f"rec-prog-{i}",
+            "initiative_id": f"init-{i}",
+            "section_type": "overview",
+            "title": f"Program {i}",
+            "source_url": f"https://www.nti.sci.eg/p{i}.html",
+            "text": f"NTI training programs initiatives and tracks overview {i}.",
+            "embedding_text": f"NTI training programs initiatives and tracks overview {i}.",
+        }
+        for i in range(1, 9)
+    ]
+    retriever = _make_retriever(payloads, max_chunks_per_record=2, expand_adjacent=None)
+
+    # 1. Narrow specific query keeps top_k=5 (no adaptive expansion).
+    spec = retriever.retrieve("HireReady graduation certificate", mode="hybrid", top_k=5, adaptive_k=True)
+    assert spec.query.intent == "specific_fact"
+    assert len(spec.hits) <= 5
+
+    # 2. Broad discovery with adaptive_k=True expands to up to 10 diverse programs & reports diagnostics.
+    broad = retriever.retrieve("What programs does NTI offer?", mode="hybrid", top_k=5, adaptive_k=True)
+    assert broad.query.intent == "broad_discovery"
+    assert len(broad.hits) >= 7
+    diag = broad.coverage_diagnostics
+    assert diag["intent"] == "broad_discovery"
+    assert len(diag["subqueries"]) >= 2
+    assert diag["unique_initiatives"] >= 6
+
+    # 3. Complete-list terms query selectively attaches adjacent continuation chunk even with default False.
+    elig = retriever.retrieve("What are all the eligibility requirements for HireReady?", mode="hybrid", top_k=5, adaptive_k=True)
+    assert elig.query.intent == "complete_list"
+    terms_hits = [h for h in elig.hits if h.section_type == "terms"]
+    assert terms_hits
+    assert any(h.adjacent_chunks for h in terms_hits) or len(terms_hits) == 2
+
+

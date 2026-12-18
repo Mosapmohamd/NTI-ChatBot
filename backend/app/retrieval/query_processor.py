@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Any, Literal, Protocol, Sequence
+from typing import Any, Literal, Protocol, Self, Sequence
 
 from pydantic import BaseModel, Field
 
@@ -26,6 +26,15 @@ except ImportError:  # pragma: no cover - standalone import fallback
 LanguageCode = Literal["ar", "en", "mixed", "unknown"]
 DialectCode = Literal["ar-EG", "ar-MSA", "none", "unknown"]
 AudienceType = Literal["students", "graduates", "employees"]
+QueryIntent = Literal[
+    "specific_fact",
+    "broad_discovery",
+    "complete_list",
+    "comparison",
+    "followup",
+    "ambiguous_clarification",
+    "empty",
+]
 
 # ---------------------------------------------------------------------------
 # Unicode & pattern constants
@@ -94,11 +103,15 @@ INITIATIVE_ALIASES: dict[str, tuple[str, str]] = {
     "كارير لانش": ("dey-career-launch", "Career Launch"),
     "evening upskilling": ("dey-upskilling-evening", "Evening Upskilling"),
     "upskilling programs": ("dey-upskilling-evening", "Evening Upskilling"),
+    "upskilling": ("dey-upskilling-evening", "Upskilling Programs"),
+    "ابسكيلينج": ("dey-upskilling-evening", "Upskilling Programs"),
+    "أبسكيلينج": ("dey-upskilling-evening", "Upskilling Programs"),
     "التدريب المسائي": ("dey-upskilling-evening", "Evening Upskilling"),
     "البرنامج المسائي": ("dey-upskilling-evening", "Evening Upskilling"),
     "النسخة المسائية": ("dey-upskilling-evening", "Evening Upskilling"),
     "creativa": ("dey-creativa", "Creativa"),
     "كريتيفا": ("dey-creativa", "Creativa"),
+    "كرياتيفا": ("dey-creativa", "Creativa"),
     "huawei eta": ("nti-huawei-eta", "Huawei ETA"),
     "هواوي": ("nti-huawei-eta", "Huawei ETA"),
     "egyptian talents academy": ("nti-huawei-eta", "Huawei ETA"),
@@ -151,6 +164,11 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "التخصص": ("track", "specialization"),
     "تخصص": ("track", "specialization"),
     "تراك": ("track", "course"),
+    "تراكات": ("tracks", "courses"),
+    "كورس": ("course", "track", "training"),
+    "كورسات": ("courses", "tracks", "training"),
+    "دورة": ("course", "training"),
+    "دورات": ("courses", "training"),
     "مسار": ("track", "path"),
     "المسار": ("track", "path"),
     "مدة": ("duration", "months", "hours", "days"),
@@ -169,7 +187,49 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "عملي": ("practical", "hands-on"),
     "تطبيق": ("practical", "hands-on"),
     "نظري": ("theoretical",),
-    "مكافاة": ("allowance", "monthly"),
+    "انترفيو": ("interview", "admission"),
+    "مقابله": ("interview", "admission"),
+    "مقابلة": ("interview", "admission"),
+    "امتحان": ("exam", "test", "admission"),
+    "اختبار": ("exam", "test", "admission"),
+    "مكافاة": ("financial", "allowance", "incentives", "monthly"),
+    "دعم مالي": ("financial", "allowance", "incentives", "monthly"),
+    "مقابل مادي": ("financial", "allowance", "incentives", "monthly"),
+    "مالي": ("financial", "allowance", "incentives", "monthly"),
+    "مادي": ("financial", "allowance", "incentives", "monthly"),
+    "حافز": ("financial", "incentives", "allowance", "monthly"),
+    "حوافز": ("financial", "incentives", "allowance", "monthly"),
+    "بدل": ("allowance", "financial", "incentives", "monthly"),
+    "مرتب": ("salary", "allowance", "financial"),
+    "فلوس": ("fees", "cost", "free", "financial", "allowance"),
+    "مجاني": ("free", "scholarship", "funded"),
+    "مجانية": ("free", "scholarship", "funded"),
+    "رسوم": ("fees", "tuition", "cost", "registration"),
+    "مصاريف": ("fees", "tuition", "cost"),
+    "تكلفة": ("cost", "fees", "tuition"),
+    "قرض": ("loan", "financing", "repayment"),
+    "تمويل": ("financing", "loan", "laptop"),
+    "مواصلات": ("transportation", "free"),
+    "اوراق": ("documents", "required", "upload"),
+    "مستندات": ("documents", "required", "upload"),
+    "بطاقة": ("national", "ID", "documents"),
+    "تجنيد": ("military", "service", "certificate"),
+    "عسكرية": ("military", "service", "certificate"),
+    "سن": ("age", "years", "graduation"),
+    "عمر": ("age", "years", "graduation"),
+    "بكالوريوس": ("bachelor", "university", "graduates"),
+    "كلية": ("faculty", "faculties", "university"),
+    "كليات": ("faculties", "faculty", "university"),
+    "جامعة": ("university", "universities"),
+    "جامعات": ("universities", "university"),
+    "تفرغ": ("full-time", "commitment", "employed"),
+    "عمل حر": ("freelancing", "freelance", "career"),
+    "فريلانس": ("freelancing", "freelance"),
+    "توظيف": ("hiring", "employment", "job"),
+    "وظيفة": ("job", "employment", "hiring"),
+    "تليفون": ("telephone", "phone", "contact"),
+    "هاتف": ("telephone", "phone", "contact"),
+    "ايميل": ("email", "contact"),
     "شهادة": ("certificate", "certificates"),
     "شهادات": ("certificates", "certificate"),
     "تقدير": ("GPA", "grade"),
@@ -226,19 +286,26 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "عنوان": ("address", "location"),
     "فرع": ("branch", "address", "location"),
     "فروع": ("branches", "address", "location"),
+    "campus": ("location", "address", "sites"),
+    "campuses": ("location", "address", "sites"),
+    "branch": ("location", "address"),
+    "branches": ("location", "address"),
+    "located": ("location", "address"),
+    "where": ("location", "address"),
     # Arabic place names -> the English names used in the branch/address chunks.
     "مدينة نصر": ("Nasr", "City", "Cairo"),
     "القرية الذكية": ("Smart", "Village"),
     "العاصمة الادارية": ("New", "Capital", "Knowledge", "City"),
+    "مدينة المعرفة": ("Knowledge", "City", "New", "Capital"),
     "القاهرة": ("Cairo",),
     "الجيزة": ("Giza",),
     "الاسكندرية": ("Alexandria",),
     "اسكندرية": ("Alexandria",),
     "المنصورة": ("Mansoura", "Dakahlia"),
     "الدقهلية": ("Mansoura", "Dakahlia"),
-    "المنوفية": ("Monufia",),
-    "شبين الكوم": ("Monufia",),
-    "بني سويف": ("Bani", "sweif"),
+    "المنوفية": ("Monufia", "Menoufia"),
+    "شبين الكوم": ("Monufia", "Menoufia"),
+    "بني سويف": ("Beni", "Suef", "Bani", "sweif"),
     "المنيا": ("Minya",),
     "اسيوط": ("Asyut",),
     "سوهاج": ("Sohag",),
@@ -250,27 +317,223 @@ DEFAULT_EXPANSION_LEXICON: dict[str, tuple[str, ...]] = {
     "بورسعيد": ("Port", "Said"),
     "الفيوم": ("Fayoum",),
     "الزقازيق": ("Sharqia", "Zagazig"),
+    "الشرقية": ("Sharqia", "Zagazig"),
     "طنطا": ("Gharbia", "Tanta"),
+    "الغربية": ("Gharbia", "Tanta"),
+    "دمنهور": ("Beheira", "Damanhour"),
+    "البحيرة": ("Beheira", "Damanhour"),
+    "دمياط": ("Damietta", "Ras", "El-Bar"),
+    "راس البر": ("Damietta", "Ras", "El-Bar"),
+    "الاسماعيلية": ("Ismailia",),
+    "اسماعيلية": ("Ismailia",),
+    "شمال سيناء": ("North", "Sinai", "Arish"),
+    "العريش": ("North", "Sinai", "Arish"),
     # Reverse English -> Arabic for Arabic-only PDFs (ProGIG & Wazeefa-Tech)
     "laptop financing": ("تمويل", "حاسب", "محمول"),
     "wazeefa": ("وظيفة", "تك"),
     "progig": ("تمويل", "حاسب", "محمول"),
+    "كريتيفا": ("Creativa",),
+    "كرياتيفا": ("Creativa",),
+    "مقرات": ("locations", "sites", "campuses", "branches", "address", "contact"),
+    "مواقع": ("locations", "sites", "campuses", "branches"),
+    "برامج": ("programs", "initiatives", "tracks", "scholarships"),
+    "البرامج": ("programs", "initiatives", "tracks", "scholarships"),
+    "متاحة": ("available", "tracks", "programs"),
+    "متاح": ("available", "open"),
+    "خريجون": ("graduates", "alumni"),
+    "الخريجون": ("graduates", "alumni"),
+    "الموظفون": ("employees", "employed"),
+    "الطلاب": ("students",),
+    "مغلق": ("closed",),
+    "مغلقة": ("closed",),
+    "التزام": ("commitment",),
+    "يومي": ("daily", "basis"),
+    "اليومي": ("daily", "basis"),
+    "محاضرات": ("lectures",),
+    "المحاضرات": ("lectures",),
+    "مخصص": ("target", "designed", "graduates"),
+    "المستهدفة": ("audience", "target"),
+    "الفئة": ("audience", "target"),
+    "مبادرات": ("initiatives", "programs", "scholarships", "overview"),
+    "المبادرات": ("initiatives", "programs", "scholarships", "overview"),
+    "تراكات": ("tracks", "categories", "courses", "modules"),
+    "التراكات": ("tracks", "categories", "courses", "modules"),
+    "مسارات": ("tracks", "categories", "programs", "modules"),
+    "المسارات": ("tracks", "categories", "programs", "modules"),
+    "فئات": ("categories", "tracks"),
+    "الفئات": ("categories", "tracks"),
+    "المحافظات": ("governorates", "branches", "Creativa"),
+    "محافظات": ("governorates", "branches", "Creativa"),
+    "nti programs": ("initiatives", "scholarships", "overview", "categories"),
+    "nti tracks": ("categories", "modules", "tracks", "initiatives"),
+    "programs": ("initiatives", "scholarships", "overview", "categories"),
+    "tracks": ("categories", "modules", "courses"),
+    # Cross-lingual MSA -> English general NTI institutions, departments, research, & services
+    "مركز نظم المعلومات": ("Information", "Systems", "Digital", "Transformation", "ISDT"),
+    "نظم المعلومات": ("Information", "Systems", "ISDT", "website"),
+    "التحول الرقمي": ("Digital", "Transformation", "ISDT"),
+    "ابحاث": ("research", "publications", "journals"),
+    "الابحاث": ("research", "publications", "journals"),
+    "الابحاث العلمية": ("research", "publications", "journals"),
+    "منشورات": ("publications", "journals", "research"),
+    "المنشورات": ("publications", "journals", "research"),
+    "النشر العلمي": ("publications", "journals", "research"),
+    "الاقسام العلمية": ("scientific", "departments", "Network", "Planning"),
+    "اقسام علمية": ("scientific", "departments", "Network", "Planning"),
+    "قسم تخطيط الشبكات": ("Network", "Planning", "Department"),
+    "تخطيط الشبكات": ("Network", "Planning", "Department"),
+    "الحاسبات والنظم": ("Computers", "Systems", "Department"),
+    "الالكترونيات": ("Electronics", "Department"),
+    "الارسال": ("Transmission", "Department"),
+    "السنترالات": ("Switching", "Traffic", "Department"),
+    "استشارات": ("consultation", "feasibility", "studies"),
+    "دراسات جدوى": ("feasibility", "studies", "consultation"),
+    "معامل": ("labs", "laboratories"),
+    "المعامل": ("labs", "laboratories"),
 }
 
 _KNOWN_LOCATIONS: dict[str, str] = {
     "القاهرة": "Cairo",
     "cairo": "Cairo",
-    "الجيزة": "Giza",
-    "giza": "Giza",
-    "الاسكندرية": "Alexandria",
-    "alexandria": "Alexandria",
-    "القرية الذكية": "Smart Village",
-    "smart village": "Smart Village",
     "مدينة نصر": "Nasr City",
     "nasr city": "Nasr City",
     "العاصمة الادارية": "New Capital",
     "new capital": "New Capital",
+    "مدينة المعرفة": "New Capital",
+    "knowledge city": "New Capital",
+    "القرية الذكية": "Smart Village",
+    "smart village": "Smart Village",
+    "جامعة القاهرة": "Giza",
+    "cairo university": "Giza",
+    "الجيزة": "Giza",
+    "giza": "Giza",
+    "الاسكندرية": "Alexandria",
+    "اسكندرية": "Alexandria",
+    "alexandria": "Alexandria",
+    "المنصورة": "Mansoura",
+    "mansoura": "Mansoura",
+    "الدقهلية": "Dakahlia",
+    "dakahlia": "Dakahlia",
+    "المنوفية": "Monufia",
+    "شبين الكوم": "Monufia",
+    "monufia": "Monufia",
+    "menoufia": "Monufia",
+    "بني سويف": "Beni Suef",
+    "beni suef": "Beni Suef",
+    "bani sweif": "Beni Suef",
+    "المنيا": "Minya",
+    "minya": "Minya",
+    "اسيوط": "Asyut",
+    "asyut": "Asyut",
+    "assiut": "Asyut",
+    "سوهاج": "Sohag",
+    "sohag": "Sohag",
+    "قنا": "Qena",
+    "qena": "Qena",
+    "اسوان": "Aswan",
+    "aswan": "Aswan",
+    "الوادي الجديد": "New Valley",
+    "new valley": "New Valley",
+    "بنها": "Banha",
+    "banha": "Banha",
+    "القليوبية": "Qalyubia",
+    "qalyubia": "Qalyubia",
+    "بورسعيد": "Port Said",
+    "port said": "Port Said",
+    "الفيوم": "Fayoum",
+    "fayoum": "Fayoum",
+    "الزقازيق": "Zagazig",
+    "zagazig": "Zagazig",
+    "الشرقية": "Sharqia",
+    "sharqia": "Sharqia",
+    "طنطا": "Tanta",
+    "tanta": "Tanta",
+    "الغربية": "Gharbia",
+    "gharbia": "Gharbia",
+    "دمنهور": "Damanhour",
+    "damanhour": "Damanhour",
+    "البحيرة": "Beheira",
+    "beheira": "Beheira",
+    "دمياط": "Damietta",
+    "راس البر": "Damietta",
+    "damietta": "Damietta",
+    "ras el-bar": "Damietta",
+    "الاسماعيلية": "Ismailia",
+    "اسماعيلية": "Ismailia",
+    "ismailia": "Ismailia",
+    "شمال سيناء": "North Sinai",
+    "north sinai": "North Sinai",
+    "العريش": "Arish",
+    "arish": "Arish",
 }
+
+LOCATION_EQUIVALENCE: dict[str, frozenset[str]] = {
+    "Cairo": frozenset({"Cairo", "Nasr City", "New Capital"}),
+    "Nasr City": frozenset({"Nasr City", "Cairo"}),
+    "New Capital": frozenset({"New Capital", "Cairo"}),
+    "Giza": frozenset({"Giza", "Smart Village"}),
+    "Smart Village": frozenset({"Smart Village", "Giza"}),
+    "Dakahlia": frozenset({"Dakahlia", "Mansoura"}),
+    "Mansoura": frozenset({"Mansoura", "Dakahlia"}),
+    "Qalyubia": frozenset({"Qalyubia", "Banha"}),
+    "Banha": frozenset({"Banha", "Qalyubia"}),
+    "Gharbia": frozenset({"Gharbia", "Tanta"}),
+    "Tanta": frozenset({"Tanta", "Gharbia"}),
+    "Sharqia": frozenset({"Sharqia", "Zagazig"}),
+    "Zagazig": frozenset({"Zagazig", "Sharqia"}),
+    "Beheira": frozenset({"Beheira", "Damanhour"}),
+    "Damanhour": frozenset({"Damanhour", "Beheira"}),
+    "North Sinai": frozenset({"North Sinai", "Arish"}),
+    "Arish": frozenset({"Arish", "North Sinai"}),
+}
+
+_LOCATION_SUB_EXPANSIONS: dict[str, tuple[str, ...]] = {
+    "Cairo": ("Nasr", "City", "New", "Capital", "Smart", "Village", "Knowledge"),
+    "New Capital": ("Knowledge", "City"),
+    "Giza": ("Cairo", "University", "Smart", "Village"),
+    "Dakahlia": ("Mansoura",),
+    "Mansoura": ("Dakahlia",),
+    "Qalyubia": ("Banha",),
+    "Banha": ("Qalyubia",),
+    "Gharbia": ("Tanta",),
+    "Tanta": ("Gharbia",),
+    "Sharqia": ("Zagazig",),
+    "Zagazig": ("Sharqia",),
+    "Beheira": ("Damanhour",),
+    "Damanhour": ("Beheira",),
+    "Damietta": ("Ras", "El-Bar"),
+    "North Sinai": ("Arish",),
+    "Arish": ("North", "Sinai"),
+    "Beni Suef": ("Bani", "sweif"),
+    "Monufia": ("Menoufia",),
+    "Asyut": ("Assiut",),
+}
+
+
+def extract_canonical_locations(text: str) -> list[str]:
+    """Extract canonical NTI corpus locations using clitic-aware boundaries, longest match first."""
+    if not text or not text.strip():
+        return []
+    norm = normalize_arabic_for_lexical(text).casefold()
+    norm = re.sub(r"([\u0621-\u064a\u066e-\u06d3])([a-z0-9])", r"\1 \2", norm)
+    norm = re.sub(r"([a-z0-9])([\u0621-\u064a\u066e-\u06d3])", r"\1 \2", norm)
+    cleaned = re.sub(r"[^a-z0-9\u0621-\u064a\u066e-\u06d3-]+", " ", norm)
+    cleaned = re.sub(r"(?:^|\s)[وبفك](?=ال)", " ", cleaned)
+    cleaned = re.sub(r"(?:^|\s)لل(?=[\u0621-\u064a])", " ال", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    padded = f" {cleaned} "
+
+    found: list[str] = []
+    for loc_key in sorted(_KNOWN_LOCATIONS.keys(), key=len, reverse=True):
+        norm_key = normalize_arabic_for_lexical(loc_key).casefold()
+        pattern = f" {norm_key} "
+        if pattern in padded:
+            label = _KNOWN_LOCATIONS[loc_key]
+            if label not in found:
+                found.append(label)
+            # Mask matched span so "جامعة القاهرة" (Giza) does not also trigger "القاهرة" (Cairo).
+            padded = padded.replace(pattern, " ")
+    return found
 
 _FOLLOWUP_PREFIX_RE = re.compile(
     r"^(?:طب|طيب|وبالنسبة|امال|أمال|و\s*(?:كم|كام|ايه|امتى|فين|مين|هل|الشروط|المواعيد|التفاصيل|الساعات)|what about|how about|and)\b",
@@ -279,12 +542,103 @@ _FOLLOWUP_PREFIX_RE = re.compile(
 _DEICTIC_REF_RE = re.compile(
     r"(?:البرنامج ده|المنحة دي|التراك ده|المبادرة دي|المسار ده|الدورة دي|"
     r"\b(?:بتاعه|بتاعته|بتاعها|بتاعتها|شروطه|شروطها|مدته|مدتها|تفاصيله|تفاصيلها|مواعيده|مواعيدها)\b|"
-    r"\bthis program\b|\bthis track\b|\bthis scholarship\b|\bthis initiative\b|\bit\b)",
+    r"\bthis program\b|\bthis track\b|\bthis scholarship\b|\bthis initiative\b|\bthis course\b)",
+    re.IGNORECASE,
+)
+_ENGLISH_IT_PRONOUN_RE = re.compile(r"\b(?:it|its)\b")
+_STANDALONE_ENGLISH_TOPIC_RE = re.compile(
+    r"\b(?:nti|auc|university|institute|diploma|scholarship|scholarships|"
+    r"branch|branches|campus|campuses|location|locations|address|"
+    r"master|masters|degree|program|programs|track|tracks|course|courses|"
+    r"academy|lab|labs|hub|hubs|initiative|initiatives|training|internship|"
+    r"cairo|giza|alexandria|smart village|nasr city|new capital|"
+    r"creativa|hireready|career launch|progig|wazeefa)\b",
+    re.IGNORECASE,
+)
+_LOCATION_LOOKUP_RE = re.compile(
+    r"(?:(?<![\u0621-\u064a])(?:[وبف])?فين(?![\u0621-\u064a])"
+    r"|(?<![\u0621-\u064a])(?:[وبفل])?(?:ال)?(?:عنوان|عناوين|فرع|فروع|مقرات|مكان|اماكن)(?:ها|هم|ه|كم|نا)?(?![\u0621-\u064a])"
+    r"|\bwhere\b|\blocation\b|\blocations\b|\baddress\b|\baddresses\b"
+    r"|\bbranch\b|\bbranches\b|\bcampus\b|\bcampuses\b)|"
+    r"(?:^|\s)(?:مقر|المقر)(?=\s+(?:الرئيسي|المعهد|في|ب))",
+    re.IGNORECASE,
+)
+_PHYSICAL_LOC_NOUN_RE = re.compile(
+    r"(?:(?<![\u0621-\u064a])(?:[وبفل])?(?:ال)?(?:عنوان|عناوين|فرع|فروع|مقرات|اماكن)(?:ها|هم|ه|كم|نا)?(?![\u0621-\u064a])"
+    r"|\blocations?\b|\baddress(?:es)?\b|\bbranch(?:es)?\b|\bcampus(?:es)?\b|\bsites?\b)"
+    r"|(?:^|\s)(?:مقر|المقر)(?=\s+(?:الرئيسي|المعهد|في|ب))",
+    re.IGNORECASE,
+)
+_URL_OR_CONTENT_FIND_RE = re.compile(
+    r"(?:(?<![\u0621-\u064a])(?:[وبفل])?(?:ال)?(?:محتوى|محتوي|وحدات|تراك|تراكات|مسار|مسارات|"
+    r"صفحه|صفحة|لينك|رابط|استماره|استمارة|تفاصيل|شروط)(?![\u0621-\u064a])"
+    r"|\b(?:link|url|page|website|portal|syllabus|content|curriculum|modules?|track|details|form)\b)",
+    re.IGNORECASE,
+)
+_EXPLICIT_COMPARISON_RE = re.compile(
+    r"(?:(?<![\u0621-\u064a])(?:مقارنه|قارن)(?![\u0621-\u064a])"
+    r"|(?<![\u0621-\u064a])الفرق\s+بين(?![\u0621-\u064a])"
+    r"|\bcompare\b|\bcomparison\b|\bvs\.?\b|\bversus\b)",
+    re.IGNORECASE,
+)
+_MULTI_ENTITY_COMPARISON_CUE_RE = re.compile(
+    r"(?:(?<![\u0621-\u064a])(?:مقارنه|قارن|فرق|الفرق|ولا|ايهما|انهي|ايهم)(?![\u0621-\u064a])"
+    r"|\bbetween\b|\bdifference\b|\bcompare\b|\bcomparison\b|\bvs\.?\b|\bversus\b|\bor\b|\bwhich\b)",
+    re.IGNORECASE,
+)
+
+
+_NON_LOCATION_DEPT_RE = re.compile(
+    r"(?:(?:مين|اي|أي)\s+(?:ال)?قسم|القسم\s+المسؤول|\bwhich\s+department\b|\bresponsible\s+department\b|\blms\b)",
+    re.IGNORECASE,
+)
+_EXPLICIT_ADDR_ASK_RE = re.compile(
+    r"(?:فين|أين|اين|عنوان|عناوين|خريطة|موقع|\bwhere\b|\baddress(?:es)?\b|\blocations?\b|\bmap\b)",
+    re.IGNORECASE,
+)
+
+
+def _is_physical_location_query(norm_lex: str) -> bool:
+    """Return True when query seeks physical NTI/Creativa sites rather than URLs, departments, or syllabus content."""
+    if _NON_LOCATION_DEPT_RE.search(norm_lex) and not _EXPLICIT_ADDR_ASK_RE.search(norm_lex):
+        return False
+    if _PHYSICAL_LOC_NOUN_RE.search(norm_lex):
+        return True
+    if not _LOCATION_LOOKUP_RE.search(norm_lex):
+        return False
+    return not bool(_URL_OR_CONTENT_FIND_RE.search(norm_lex))
+_EXTERNAL_COMPARISON_RE = re.compile(
+    r"(?:\bother\b|\banother\b|\belse\b|غيره|غيرها|تاني|تانية|ثاني|ثانية|اخرى|أخرى|باقي)",
     re.IGNORECASE,
 )
 _ACCOUNT_HELP_RE = re.compile(
     r"(?:انشاء حساب|حساب مستخدم|صفحه التاكيد|رفع المستندات|تسجيل الدخول|خطوات التسجيل|"
     r"\buser profile\b|\bcreate account\b|\bconfirmation page\b|\bdocument upload\b|\bsign in\b|\badd course\b)",
+    re.IGNORECASE,
+)
+_NARROW_ATTR_RE = re.compile(
+    r"\b(?:deadline|deadlines|fee|fees|tuition|cost|price|free|duration|hours|phone|telephone|"
+    r"fax|email|date|dates|status|open|closed|salary|stipend)\b"
+    r"|رسوم|مصاريف|سعر|بكام|مجاني|مجاناً|تليفون|هاتف|فاكس|ايميل|بريد|ميعاد|موعد|"
+    r"اخر ميعاد|مدته|مدتها|كم ساعه|كم شهر|مفتوح|مغلق|هل التقديم|مرتب",
+    re.IGNORECASE,
+)
+_EXHAUSTIVE_LIST_RE = re.compile(
+    r"(?:\b(?:list|show|give)\s+all\b"
+    r"|\ball\s+(?:(?:the|available|official|training|full|current|nti)\s+){0,4}(?:eligibility|requirements|conditions|terms|locations|branches|campuses|categories|tracks|programs|initiatives|modules)\b"
+    r"|\bwhat\s+are\s+(?:(?:all|the|available|official|training|full|current|nti)\s+){1,5}(?:eligibility\s+requirements|requirements|conditions|terms|locations|branches|campuses|categories|tracks|programs|initiatives)\b"
+    r"|(?:كل|جميع|كافه)\s+(?:ال)?(?:شروط|متطلبات|مقرات|فروع|اماكن|تراكات|مسارات|فئات|برامج|مبادرات)"
+    r"|(?:شروط|متطلبات)\s+(?:ال)?(?:تقديم|تسجيل|التحاق|قبول)\b)",
+    re.IGNORECASE,
+)
+_BROAD_PROGRAMS_RE = re.compile(
+    r"(?:\b(?:programs|initiatives|tracks|scholarships|courses|categories)\b"
+    r"|برامج|مبادرات|تراكات|مسارات|منح|فئات|تخصصات)",
+    re.IGNORECASE,
+)
+_BROAD_LOCATIONS_RE = re.compile(
+    r"(?:\b(?:branches|campuses|locations|sites|addresses|governorates)\b"
+    r"|مقرات|فروع|اماكن|عناوين|محافظات)",
     re.IGNORECASE,
 )
 
@@ -332,7 +686,7 @@ class MetadataFilters(BaseModel):
                 out[field_name] = val
         return out
 
-    def merge_explicit(self, explicit: MetadataFilters | dict[str, Any] | None) -> MetadataFilters:
+    def merge_explicit(self, explicit: Self | dict[str, Any] | None) -> Self:
         """Merge caller-provided explicit filters on top of auto-extracted filters."""
         if explicit is None:
             return self.model_copy(deep=True)
@@ -351,7 +705,7 @@ class MetadataFilters(BaseModel):
             if v is not None and v != "":
                 merged[k] = v
         merged["soft_preferences"] = merged_soft
-        return MetadataFilters(**merged)
+        return type(self)(**merged)
 
 
 class ProcessedQuery(BaseModel):
@@ -366,6 +720,9 @@ class ProcessedQuery(BaseModel):
     retrieval_queries: list[str] = Field(default_factory=list)
     language: LanguageCode = "unknown"
     dialect: DialectCode = "unknown"
+    intent: QueryIntent = "specific_fact"
+    subqueries: list[str] = Field(default_factory=list)
+    decomposition_reason: str | None = None
     expanded_terms: list[str] = Field(default_factory=list)
     filters: MetadataFilters = Field(default_factory=MetadataFilters)
     is_empty: bool = False
@@ -550,6 +907,8 @@ class QueryProcessor:
                 retrieval_queries=[],
                 language="unknown",
                 dialect="unknown",
+                intent="empty",
+                subqueries=[],
                 filters=merged_empty,
                 is_empty=True,
                 warnings=["empty_query"],
@@ -601,6 +960,16 @@ class QueryProcessor:
         if sparse_query and sparse_query not in retrieval_queries:
             retrieval_queries.append(sparse_query)
 
+        intent, subqueries, decomp_reason = self._classify_intent_and_decompose(
+            effective_query=effective_query,
+            filters=final_filters,
+            needs_clarification=needs_clarification,
+            rewrite_applied=rewrite_applied,
+        )
+        for sq in subqueries:
+            if sq not in retrieval_queries:
+                retrieval_queries.append(sq)
+
         return ProcessedQuery(
             original_query=raw_query,
             normalized_query=normalized,
@@ -611,6 +980,9 @@ class QueryProcessor:
             retrieval_queries=retrieval_queries,
             language=language,
             dialect=dialect,
+            intent=intent,
+            subqueries=subqueries,
+            decomposition_reason=decomp_reason,
             expanded_terms=expanded_terms,
             filters=final_filters,
             is_empty=False,
@@ -620,16 +992,159 @@ class QueryProcessor:
         )
 
     # ------------------------------------------------------------------
+    # Stage 2 & 3: Deterministic intent classification & query decomposition
+    # ------------------------------------------------------------------
+    def _classify_intent_and_decompose(
+        self,
+        *,
+        effective_query: str,
+        filters: MetadataFilters,
+        needs_clarification: bool,
+        rewrite_applied: bool,
+    ) -> tuple[QueryIntent, list[str], str | None]:
+        if needs_clarification:
+            return "ambiguous_clarification", [], "unresolved_followup"
+
+        norm_lex = normalize_arabic_for_lexical(effective_query).casefold()
+        soft = filters.soft_preferences
+        mentioned_inits = soft.get("mentioned_initiatives") or []
+        mentioned_codes = soft.get("mentioned_track_codes") or []
+        locs = soft.get("locations") or []
+
+        has_cmp_cue = bool(_MULTI_ENTITY_COMPARISON_CUE_RE.search(norm_lex))
+        is_cmp = bool(
+            soft.get("audience_comparison")
+            or _EXPLICIT_COMPARISON_RE.search(norm_lex)
+            or ((len(mentioned_inits) >= 2 or len(mentioned_codes) >= 2) and has_cmp_cue)
+        )
+        if is_cmp:
+            subqs = [effective_query]
+            for iid in mentioned_inits:
+                label = next((lbl for _, (i_id, lbl) in self.initiative_aliases.items() if i_id == iid), iid)
+                sq = f"{label} {effective_query}".strip()
+                if sq not in subqs:
+                    subqs.append(sq)
+            if len(subqs) == 1:
+                m_vs = re.search(
+                    r"(?:\bbetween\s+(.+?)\s+and\s+(.+?)(?:\s+in|\s+for|\?|$)|بين\s+(.+?)\s+و\s*(.+?)(?:\s+في|\؟|$))",
+                    effective_query,
+                    re.IGNORECASE,
+                )
+                if m_vs:
+                    sides = [s.strip() for s in m_vs.groups() if s and s.strip()]
+                    for side in sides[:2]:
+                        sq = f"{side} {effective_query}".strip()
+                        if sq not in subqs:
+                            subqs.append(sq)
+            return "comparison", subqs, "comparison_split"
+
+        is_loc_q = _is_physical_location_query(norm_lex)
+        has_narrow_attr = bool(_NARROW_ATTR_RE.search(norm_lex))
+
+        # Broad multi-location queries (all NTI locations, branches, Cairo campuses, governorates)
+        if is_loc_q and (
+            _BROAD_LOCATIONS_RE.search(norm_lex)
+            or not locs
+            or locs == ["Cairo"]
+            or len(locs) > 1
+        ):
+            subqs = [
+                effective_query,
+                f"{effective_query} NTI Sites campus contact address",
+                f"{effective_query} Creativa branches governorates",
+            ]
+            intent: QueryIntent = (
+                "complete_list" if _EXHAUSTIVE_LIST_RE.search(norm_lex) else "broad_discovery"
+            )
+            return intent, subqs, "multi_location_decomposition"
+
+        # Exhaustive list queries (requirements, terms, categories, tracks)
+        if not has_narrow_attr and _EXHAUSTIVE_LIST_RE.search(norm_lex):
+            if re.search(r"(?:شروط|متطلبات|\beligib|\brequir|\bterms|\bconditions)", norm_lex, re.IGNORECASE):
+                subqs = [
+                    effective_query,
+                    f"{effective_query} eligible eligibility requirements GPA nationality employees previously benefited",
+                    f"{effective_query} Terms General Regulations required documents attendance",
+                ]
+                return "complete_list", subqs, "exhaustive_eligibility_decomposition"
+            subqs = [
+                effective_query,
+                f"{effective_query} overview initiatives categories tracks modules",
+            ]
+            return "complete_list", subqs, "exhaustive_list_decomposition"
+
+        # Broad organizational discovery (no single track code and no narrow initiative/attribute)
+        if (
+            not has_narrow_attr
+            and filters.track_code is None
+            and filters.initiative_id is None
+            and _BROAD_PROGRAMS_RE.search(norm_lex)
+        ):
+            subqs = [
+                effective_query,
+                f"{effective_query} overview initiatives scholarships programs",
+                f"{effective_query} categories tracks courses academies diploma",
+            ]
+            return "broad_discovery", subqs, "broad_program_discovery"
+
+        if rewrite_applied or self._is_ambiguous_followup(effective_query):
+            return "followup", [effective_query], None
+
+        # When a user asks an initiative-wide policy question (interview, admission, allowance,
+        # attendance, documents, certificate, withdrawal) while also naming a specific track/course,
+        # emit a second initiative-level policy subquery so dense retrieval fetches BOTH the track
+        # details and the initiative's FAQ/policy chunks (which rarely repeat every track name).
+        if filters.initiative_id:
+            _POLICY_SUBQ_RULES = (
+                (r"(?:انترفيو|إنترفيو|مقابله|مقابلة|قبول|\binterview\b|\badmission\b|\baccepted\b)", "interview admission accepted FAQ"),
+                (r"(?:امتحان|اختبار|\bexam\b|\btest\b)", "admission exam test FAQ"),
+                (r"(?:دعم|مالي|مكافاه|مكافأة|رسوم|مصاريف|\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b)", "financial allowance stipend fees FAQ"),
+                (r"(?:حضور|غياب|اونلاين|\battendance\b|\bonsite\b|\bonline\b)", "attendance percentage onsite premises FAQ"),
+                (r"(?:مستندات|اوراق|ورق|\bdocuments?\b)", "required documents graduation certificate national ID FAQ"),
+                (r"(?:شهاده|شهادة|\bcertificate\b)", "certificate graduation requirements FAQ"),
+                (r"(?:تاجيل|تأجيل|انسحاب|اعتذار|\bwithdraw\b|\bdefer\b)", "withdraw defer apologize FAQ"),
+            )
+            matched_policy_kws = [kw for pat, kw in _POLICY_SUBQ_RULES if re.search(pat, norm_lex, re.IGNORECASE)]
+            has_track_mention = bool(
+                re.search(r"(?:تراك|مسار|كورس|دورة|\btrack\b|\bcourse\b|\bmodule\b)", norm_lex, re.IGNORECASE)
+                or filters.track_code
+            )
+            if matched_policy_kws and has_track_mention:
+                init_label = next(
+                    (lbl for _, (i_id, lbl) in self.initiative_aliases.items() if i_id == filters.initiative_id),
+                    filters.initiative_id,
+                )
+                policy_sq = f"{init_label} {' '.join(matched_policy_kws[:2])}".strip()
+                return "specific_fact", [effective_query, policy_sq], "track_policy_decomposition"
+
+        return "specific_fact", [effective_query], None
+
+    # ------------------------------------------------------------------
     # A.3 Controlled query rewriting
     # ------------------------------------------------------------------
     def _is_ambiguous_followup(self, normalized: str) -> bool:
         """Return True when the query looks like a context-dependent follow-up."""
         if self._find_initiative_mentions(normalized) or self._find_track_codes(normalized):
             return False
+        # Do not flag self-contained Arabic/mixed queries that explicitly name a specific track
+        # or course title (e.g. "هو تراك Graphic Design مدته كام ساعة؟").
+        if re.search(
+            r"(?:تراك|مسار|كورس|دورة|قسم|معمل)\s+[A-Za-z][A-Za-z0-9+#._-]{2,}(?:\s+[A-Za-z][A-Za-z0-9+#._-]{1,})+",
+            normalized,
+        ):
+            return False
         if _DEICTIC_REF_RE.search(normalized):
             return True
         words = normalized.split()
         if len(words) <= 6 and _FOLLOWUP_PREFIX_RE.search(normalized):
+            return True
+        # Only treat lowercase English "it"/"its" as context-dependent in short ellipsis queries
+        # without an explicit standalone subject/entity (never match uppercase "IT").
+        if (
+            len(words) <= 6
+            and _ENGLISH_IT_PRONOUN_RE.search(normalized)
+            and not _STANDALONE_ENGLISH_TOPIC_RE.search(normalized)
+        ):
             return True
         return False
 
@@ -691,30 +1206,51 @@ class QueryProcessor:
         norm_lex = normalize_arabic_for_lexical(text).casefold()
         norm_lex = re.sub(r"([\u0600-\u06FF])([a-z0-9])", r"\1 \2", norm_lex)
         norm_lex = re.sub(r"([a-z0-9])([\u0600-\u06FF])", r"\1 \2", norm_lex)
+        # Strip punctuation before phrase matching so trailing "؟"/"?" does not break multi-word keys.
+        phrase_clean = re.sub(r"[^\w\s]+", " ", norm_lex)
+        phrase_clean = re.sub(r"\s+", " ", phrase_clean).strip()
         existing_tokens = set(tokenize_for_lexical(text))
-        padded = f" {norm_lex} "
+        # Also match single-word lexicon keys after stripping attached Arabic clitic/article prefixes
+        # (e.g., "المكافأة", "بالحضور", "والرسوم", "للمواصلات") so morphological variants expand reliably.
+        stem_tokens = set(existing_tokens)
+        for tok in existing_tokens:
+            if len(tok) >= 4 and _ARABIC_CHAR_RE.search(tok):
+                for pref in ("وال", "بال", "كال", "فال", "لل", "ال", "و", "ب", "ل", "ف", "ك"):
+                    if tok.startswith(pref) and len(tok) - len(pref) >= 3:
+                        stem_tokens.add(tok[len(pref):])
+        padded = f" {phrase_clean} "
 
         # Match longer phrases first, then single words.
         ordered_keys = sorted(self.expansion_lexicon.keys(), key=lambda k: (-len(k), k))
         added: list[str] = []
         seen_added: set[str] = set()
 
+        def _append_term(term: str) -> bool:
+            low = term.casefold()
+            if low in existing_tokens or low in seen_added:
+                return False
+            added.append(term)
+            seen_added.add(low)
+            return len(added) >= self.max_expansion_terms
+
         for key in ordered_keys:
             norm_key = normalize_arabic_for_lexical(key).casefold()
             if " " in norm_key:
                 matched = f" {norm_key} " in padded
             else:
-                matched = norm_key in existing_tokens
+                matched = norm_key in stem_tokens
             if not matched:
                 continue
             for term in self.expansion_lexicon[key]:
-                low = term.casefold()
-                if low in existing_tokens or low in seen_added:
-                    continue
-                added.append(term)
-                seen_added.add(low)
-                if len(added) >= self.max_expansion_terms:
+                if _append_term(term):
                     return added
+
+        # General location sub-expansion across all corpus locations (governorate <-> city/campus/spelling)
+        if _is_physical_location_query(normalize_arabic_for_lexical(phrase_clean).casefold()):
+            for loc_label in extract_canonical_locations(text):
+                for term in _LOCATION_SUB_EXPANSIONS.get(loc_label, ()):
+                    if _append_term(term):
+                        return added
         return added
 
     # ------------------------------------------------------------------
@@ -740,6 +1276,12 @@ class QueryProcessor:
                 if init_id not in seen_ids:
                     found.append((init_id, label))
                     seen_ids.add(init_id)
+        if "nti-summer-training" not in seen_ids and re.search(
+            r"(?:^|\s)(?:ال)?تدريب\s+.{1,50}?\s+(?:ال)?صيفي(?:\s|$)",
+            cleaned_norm,
+        ):
+            found.append(("nti-summer-training", "Summer Training"))
+            seen_ids.add("nti-summer-training")
         return found
 
     def _find_track_codes(self, text: str) -> list[str]:
@@ -761,24 +1303,64 @@ class QueryProcessor:
         if language:
             soft["query_language"] = language
 
-        # 1. Initiative ID: only set hard filter when exactly ONE initiative is mentioned
-        #    and the query is not a cross-program comparison.
+        # 1. Initiative ID: set hard filter when ONE initiative is clearly targeted.
+        #    Do not lock to one initiative on multi-initiative comparisons, account-help lookups,
+        #    or Creativa physical location/branch queries (whose addresses live in nti-contact).
         norm_for_cmp = normalize_arabic_for_lexical(text).casefold()
-        is_comparison = bool(
-            re.search(
-                r"(?:مقارنه|قارن|الفرق بين|\bcompare\b|\bcomparison\b|\bvs\.?\b|\bversus\b)",
-                norm_for_cmp,
-            )
-        )
+        is_comparison = bool(_EXPLICIT_COMPARISON_RE.search(norm_for_cmp))
         is_account_help = bool(_ACCOUNT_HELP_RE.search(norm_for_cmp))
+        is_location_lookup = _is_physical_location_query(norm_for_cmp)
         inits = self._find_initiative_mentions(text)
+
+        # Collect all audience mentions using Arabic-clitic-aware boundaries so
+        # "للطلاب ولا للخريجين" and "students or graduates" both capture all audiences.
+        norm_lex = normalize_arabic_for_lexical(text).casefold()
+        mentioned_audiences: list[AudienceType] = []
+        audience_mention_patterns: tuple[tuple[str, AudienceType], ...] = (
+            (
+                r"(?:(?<![\u0621-\u064a])(?:و|ف|ب|ك|ل|لل|ال|وال|بال|كال)?(?:خريجين|خريجي|خريج)(?![\u0621-\u064a])"
+                r"|\bgraduates?\b)",
+                "graduates",
+            ),
+            (
+                r"(?:(?<![\u0621-\u064a])(?:و|ف|ب|ك|ل|لل|ال|وال|بال|كال)?(?:طلاب|طلبه|طالب)(?![\u0621-\u064a])"
+                r"|\bstudents?\b)",
+                "students",
+            ),
+            (
+                r"(?:(?<![\u0621-\u064a])(?:و|ف|ب|ك|ل|لل|ال|وال|بال|كال)?(?:موظفين|موظف)(?![\u0621-\u064a])"
+                r"|\bemployees?\b)",
+                "employees",
+            ),
+        )
+        for pat, aud_val in audience_mention_patterns:
+            if re.search(pat, norm_lex) and aud_val not in mentioned_audiences:
+                mentioned_audiences.append(aud_val)
+
+        is_audience_comparison = len(mentioned_audiences) > 1
+        external_cmp = bool(_EXTERNAL_COMPARISON_RE.search(norm_for_cmp))
+        # If only ONE initiative is mentioned and the query is an internal comparison (such as
+        # comparing audiences "students or graduates" / "students vs graduates" for HireReady),
+        # keep the initiative_id filter unless comparing against unnamed other programs.
+        block_single_init_for_cmp = is_comparison and (not is_audience_comparison or external_cmp)
+        creativa_location_lookup = (
+            is_location_lookup and len(inits) == 1 and inits[0][0] == "dey-creativa"
+        )
+
         initiative_id: str | None = None
-        if len(inits) == 1 and not is_comparison and not is_account_help:
+        if (
+            len(inits) == 1
+            and not block_single_init_for_cmp
+            and not is_account_help
+            and not creativa_location_lookup
+        ):
             initiative_id = inits[0][0]
         elif inits:
             soft["mentioned_initiatives"] = [iid for iid, _ in inits]
             if is_account_help:
                 soft["account_help_cue"] = True
+            if creativa_location_lookup:
+                soft["location_lookup_cue"] = True
 
         # 2. Track code: only set hard filter when exactly ONE verified track code is mentioned.
         codes = self._find_track_codes(text)
@@ -788,37 +1370,35 @@ class QueryProcessor:
         elif len(codes) > 1:
             soft["mentioned_track_codes"] = codes
 
-        # 3. Audience: only extract hard filter on explicit program-target phrasing
-        #    (e.g., "برامج للخريجين", "tracks for students"), NOT personal questions like
-        #    "أنا موظف، ينفع أقدم؟".
-        norm_lex = normalize_arabic_for_lexical(text).casefold()
+        # 3. Audience: only extract hard filter on unambiguous program-search phrasing
+        #    (e.g., "برامج للخريجين", "tracks for students"), NEVER on multi-audience comparison
+        #    ("students or graduates"), personal questions ("أنا موظف، ينفع أقدم؟"), or
+        #    single-initiative eligibility checks ("is HireReady for students?").
         audience: AudienceType | None = None
-        if re.search(
-            r"(?:برامج|منح|منحه|مسارات|تراكات|كورسات|تدريب|programs?|tracks?|courses?|scholarships?)"
-            r"\s+(?:ل|لل)?(?:خريجين|graduates)\b|\bfor\s+(?:fresh\s+)?graduates\b",
-            norm_lex,
-        ):
-            audience = "graduates"
-        elif re.search(
-            r"(?:برامج|منح|منحه|مسارات|تراكات|كورسات|تدريب|programs?|tracks?|courses?|scholarships?)"
-            r"\s+(?:ل|لل)?(?:طلاب|طلبه|students)\b|\bfor\s+(?:university\s+)?students\b",
-            norm_lex,
-        ):
-            audience = "students"
-        elif re.search(
-            r"(?:برامج|منح|منحه|مسارات|تراكات|كورسات|تدريب|programs?|tracks?|courses?|scholarships?)"
-            r"\s+(?:ل|لل)?(?:موظفين|employees)\b|\bfor\s+employees\b",
-            norm_lex,
-        ):
-            audience = "employees"
+        if len(mentioned_audiences) == 1:
+            if re.search(
+                r"(?:برامج|منح|منحه|مسارات|تراكات|كورسات|تدريب|programs?|tracks?|courses?|scholarships?)"
+                r"\s+(?:ل|لل|for)?\s*(?:fresh\s+)?(?:خريجين|graduates)\b",
+                norm_lex,
+            ):
+                audience = "graduates"
+            elif re.search(
+                r"(?:برامج|منح|منحه|مسارات|تراكات|كورسات|تدريب|programs?|tracks?|courses?|scholarships?)"
+                r"\s+(?:ل|لل|for)?\s*(?:university\s+)?(?:طلاب|طلبه|students)\b",
+                norm_lex,
+            ):
+                audience = "students"
+            elif re.search(
+                r"(?:برامج|منح|منحه|مسارات|تراكات|كورسات|تدريب|programs?|tracks?|courses?|scholarships?)"
+                r"\s+(?:ل|لل|for)?\s*(?:موظفين|employees)\b",
+                norm_lex,
+            ):
+                audience = "employees"
 
-        # Capture soft audience mentions without restricting retrieval.
-        for kw, aud_val in (
-            ("خريجين", "graduates"), ("خريج", "graduates"), ("graduates", "graduates"),
-            ("طلاب", "students"), ("طالب", "students"), ("students", "students"),
-            ("موظف", "employees"), ("موظفين", "employees"), ("employees", "employees"),
-        ):
-            if re.search(rf"\b{kw}\b", norm_lex) and audience != aud_val:
+        if is_audience_comparison:
+            soft["audience_comparison"] = True
+        for aud_val in mentioned_audiences:
+            if audience != aud_val:
                 soft.setdefault("mentioned_audience", [])
                 if aud_val not in soft["mentioned_audience"]:
                     soft["mentioned_audience"].append(aud_val)
@@ -857,11 +1437,9 @@ class QueryProcessor:
             years_since_graduation = int(grad_match.group(1))
 
         # 6. Non-indexed cues (location / delivery mode) go strictly to soft_preferences.
-        for loc_key, loc_label in _KNOWN_LOCATIONS.items():
-            if normalize_arabic_for_lexical(loc_key) in norm_lex:
-                soft.setdefault("locations", [])
-                if loc_label not in soft["locations"]:
-                    soft["locations"].append(loc_label)
+        locs = extract_canonical_locations(text)
+        if locs:
+            soft["locations"] = locs
 
         # Note: Do NOT auto-set `language` as a hard filter because 1093/1128 NTI chunks
         # are in English even when queried in Arabic.

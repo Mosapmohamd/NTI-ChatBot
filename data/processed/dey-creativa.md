@@ -167,7 +167,7 @@ Digital Egypt Youth (DEY) – Creativa Innovation Hubs > Terms and General Regul
     at least 48 Hours before course start date.
   + No messages will be considered except through
     the official e-mail of the initiative
-    [DEY\_Creativa@nti.sci.eg.](mailto:DEY_Creativa@nti.sci.eg.)
+    [DEY\_Creativa@nti.sci.eg.](mailto:DEY_Creativa@nti.sci.eg)
 
 ## Frequently Asked Questions
 

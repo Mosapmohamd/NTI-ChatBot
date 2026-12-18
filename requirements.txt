@@ -1,0 +1,45 @@
+# Backend & API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.2
+pgvector>=0.3
+httpx>=0.27
+trafilatura>=1.12
+pyyaml>=6.0
+qdrant-client>=1.12,<2.0
+sentence-transformers>=3.0
+langgraph>=1.2,<2
+
+# ASR & Audio
+torch
+transformers
+accelerate
+soundfile
+librosa
+
+# Chunking
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3
+
+# Scraping & Data Pipeline
+beautifulsoup4==4.15.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.20
+markdownify==1.2.4
+requests==2.34.2
+soupsieve==4.1.3
+typing_extensions==4.16.0
+urllib3==2.8.0
+
+# Testing
+pytest>=8.0
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0

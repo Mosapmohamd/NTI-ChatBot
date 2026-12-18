@@ -97,3 +97,48 @@ def test_make_retriever_defaults_to_the_offline_stub():
     from app.chat.demo import make_retriever
     from app.chat.stub_retriever import KeywordRetriever
     assert isinstance(make_retriever(), KeywordRetriever)
+
+
+def test_retrieve_with_context_preserves_metadata_and_separate_scores():
+    hit = _hit(
+        rrf=0.032,
+        dense=0.71,
+        fusion_score=0.032,
+        sparse_score=8.4,
+        sparse_rank=1,
+        initiative="ETA",
+        track_name="Embedded Systems",
+        track_code="W005",
+        registration_status="open",
+        apply_url="https://www.nti.sci.eg/apply/w005",
+        scraped_at="2026-12-01T10:00:00Z",
+        metadata={"audience_type": ["graduates"]},
+        text="Track W005 training is free.",
+    )
+
+    class _DetailedRetriever:
+        def retrieve(self, q, top_k=10):
+            return NS(
+                hits=[hit],
+                result_status="ok",
+                degraded=False,
+                errors=[],
+                processed_query=NS(locations=["nasr_city"]),
+            )
+
+    chunks, ctx = HybridRetrieverAdapter(_DetailedRetriever()).retrieve_with_context("W005", 5)
+    assert len(chunks) == 1
+    assert "Code: W005" in chunks[0].text
+    assert "Status: open" in chunks[0].text
+    assert "Apply: https://www.nti.sci.eg/apply/w005" in chunks[0].text
+    assert "Updated: 2026-12-01" in chunks[0].text
+    assert ctx["result_status"] == "ok"
+    assert ctx["degraded"] is False
+    detail = ctx["hit_details"][0]
+    assert detail["dense_score"] == 0.71
+    assert detail["sparse_score"] == 8.4
+    assert detail["sparse_rank"] == 1
+    assert detail["fusion_score"] == 0.032
+    assert detail["registration_status"] == "open"
+    assert detail["apply_url"] == "https://www.nti.sci.eg/apply/w005"
+    assert detail["scraped_at"] == "2026-12-01T10:00:00Z"

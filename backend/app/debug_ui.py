@@ -12,6 +12,7 @@ from pydantic import BaseModel, field_validator
 
 from app import config
 from app.chat.demo import detect_lang
+from app.chat.generator import filter_usable_chunks
 from app.chat.rag_pipeline import RagPipeline
 
 _PAGE = Path(__file__).parent / "static" / "test.html"
@@ -48,10 +49,11 @@ def create_router(get_pipeline: Callable[[], RagPipeline]) -> APIRouter:
             response, chunks = pipeline.answer_with_trace(req.message, lang)
         except Exception as exc:  # Ollama/Qdrant down, etc.: show it, don't crash
             raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
+        usable_ids = {id(c) for c in filter_usable_chunks(req.message, chunks)}
         return {
             "response": response.model_dump(),
             "chunks": [{"title": c.title, "url": c.url, "score": c.score, "text": c.text,
-                        "passed_gate": c.score >= config.MIN_SCORE} for c in chunks],
+                        "passed_gate": id(c) in usable_ids} for c in chunks],
             "raw_reply": getattr(llm, "last_reply", None),
             "latency_ms": round((time.perf_counter() - start) * 1000, 1),
             "model": getattr(llm, "model", None) or config.LLM_MODEL,

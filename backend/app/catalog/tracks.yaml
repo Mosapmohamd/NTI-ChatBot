@@ -645,42 +645,6 @@ tracks:
     seen_on: 2026-12-01
     approved: true
     needs_review: false
-  - id: hireready-ai-in-data-analysis
-    program: hireready
-    name: "AI in Data Analysis"
-    code: "S015"
-    categories:
-      - "Software Engineering"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5215.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
-  - id: hireready-ai-powered-mobile-networks
-    program: hireready
-    name: "AI-Powered Mobile Networks"
-    code: "W005"
-    categories:
-      - "Telecom Engineering"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5405.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
-  - id: hireready-aiops-engineer
-    program: hireready
-    name: "AIOps Engineer"
-    code: "I021"
-    categories:
-      - "Software Engineering"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5521.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
   - id: hireready-advanced-voip-and-collaboration-networks
     program: hireready
     name: "Advanced VoIP and Collaboration Networks"
@@ -688,9 +652,9 @@ tracks:
     categories:
       - "Network Infrastructure and Enablers"
     url: "https://www.nti.sci.eg/dey/pages/modules/5107.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-agentic-ai-developer
@@ -698,59 +662,47 @@ tracks:
     name: "Agentic AI Developer"
     code: "I017"
     categories:
-      - "Software Engineering"
+      - "Artificial intelligence"
     url: "https://www.nti.sci.eg/dey/pages/modules/5517.html"
     registration: "closed"
     registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
-  - id: hireready-analog-ic-design
+  - id: hireready-ai-in-data-analysis
     program: hireready
-    name: "Analog IC Design"
-    code: "E005"
+    name: "AI in Data Analysis"
+    code: "S015"
     categories:
-      - "Electronics and Embedded Systems"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5005.html"
+      - "Artificial intelligence"
+    url: "https://www.nti.sci.eg/dey/pages/modules/5215.html"
     registration: "closed"
     registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
-  - id: hireready-big-data-engineering
+  - id: hireready-aiops-engineer
     program: hireready
-    name: "Big Data Engineering"
-    code: "I009"
+    name: "AIOps Engineer"
+    code: "I021"
+    categories:
+      - "Artificial intelligence"
+    url: "https://www.nti.sci.eg/dey/pages/modules/5521.html"
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
+    approved: true
+    needs_review: false
+  - id: hireready-application-development-and-integration
+    program: hireready
+    name: "Application Development and Integration"
+    code: "I008"
     categories:
       - "Software Engineering"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5509.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
-  - id: hireready-blue-team-cyber-security
-    program: hireready
-    name: "Blue Team Cyber Security"
-    code: "S009"
-    categories:
-      - "Cybersecurity"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5209.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
-  - id: hireready-cloud-devops-accelerator
-    program: hireready
-    name: "Cloud DevOps Accelerator"
-    code: "D001"
-    categories:
-      - "DevOps Engineering"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5301.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    url: "https://www.nti.sci.eg/dey/pages/modules/5508.html"
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-cloud-solutions-architect
@@ -760,9 +712,9 @@ tracks:
     categories:
       - "Network Infrastructure and Enablers"
     url: "https://www.nti.sci.eg/dey/pages/modules/5510.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-computer-vision-and-llm-engineering
@@ -770,11 +722,11 @@ tracks:
     name: "Computer Vision and LLM Engineering"
     code: "I020"
     categories:
-      - "Software Engineering"
+      - "Artificial intelligence"
     url: "https://www.nti.sci.eg/dey/pages/modules/5522.html"
     registration: "closed"
     registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-core-data-network-infrastructure
@@ -784,9 +736,9 @@ tracks:
     categories:
       - "Network Infrastructure and Enablers"
     url: "https://www.nti.sci.eg/dey/pages/modules/5102.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-dataops-engineering
@@ -796,9 +748,21 @@ tracks:
     categories:
       - "Software Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5523.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
+    approved: true
+    needs_review: false
+  - id: hireready-defensive-security-solutions
+    program: hireready
+    name: "Defensive Security Solutions"
+    code: "S008"
+    categories:
+      - "Cybersecurity"
+    url: "https://www.nti.sci.eg/dey/pages/modules/5208.html"
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-digital-twin-engineering
@@ -808,9 +772,21 @@ tracks:
     categories:
       - "Electronics and Embedded Systems"
     url: "https://www.nti.sci.eg/dey/pages/modules/5009.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
+    approved: true
+    needs_review: false
+  - id: hireready-electronics-and-pcb-design-for-industry
+    program: hireready
+    name: "Electronics and PCB Design for Industry"
+    code: "E006"
+    categories:
+      - "Electronics and Embedded Systems"
+    url: "https://www.nti.sci.eg/dey/pages/modules/5006.html"
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-enterprise-java-developer
@@ -820,21 +796,9 @@ tracks:
     categories:
       - "Software Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5214.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
-  - id: hireready-governance-risk-and-compliance-grc-analyst
-    program: hireready
-    name: "Governance, Risk, and Compliance (GRC) Analyst"
-    code: "S012"
-    categories:
-      - "Cybersecurity"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5212.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-m-nova-mobile-network-planning-optimization-virtualization-and-automation
@@ -844,21 +808,21 @@ tracks:
     categories:
       - "Telecom Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5408.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
-  - id: hireready-noc-network-operations-center-automation-engineer
+  - id: hireready-microsoft-azure-administration
     program: hireready
-    name: "NOC (Network Operations Center) Automation Engineer"
-    code: "N006"
+    name: "Microsoft Azure Administration"
+    code: "I007"
     categories:
       - "Network Infrastructure and Enablers"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5106.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    url: "https://www.nti.sci.eg/dey/pages/modules/5507.html"
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-next-generation-telecom-engineer
@@ -868,9 +832,21 @@ tracks:
     categories:
       - "Telecom Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5404.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
+    approved: true
+    needs_review: false
+  - id: hireready-noc-network-operations-center-automation-engineer
+    program: hireready
+    name: "NOC (Network Operations Center) Automation Engineer"
+    code: "N006"
+    categories:
+      - "Network Infrastructure and Enablers"
+    url: "https://www.nti.sci.eg/dey/pages/modules/5106.html"
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-odoo-erp-specialist
@@ -882,7 +858,7 @@ tracks:
     url: "https://www.nti.sci.eg/dey/pages/modules/5519.html"
     registration: "closed"
     registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-professional-devsecops-engineer
@@ -892,9 +868,9 @@ tracks:
     categories:
       - "DevOps Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5304.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-professional-security-administrator
@@ -904,9 +880,9 @@ tracks:
     categories:
       - "Cybersecurity"
     url: "https://www.nti.sci.eg/dey/pages/modules/5206.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-sap-erp-business-processes-and-applications-fico-module
@@ -916,33 +892,21 @@ tracks:
     categories:
       - "Software Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5524.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
-  - id: hireready-secops-threat-hunting-and-incident-response
+  - id: hireready-security-operation-center-soc-engineering
     program: hireready
-    name: "SecOps: Threat Hunting and Incident Response"
-    code: "S013"
+    name: "Security Operation Center (SOC) Engineering"
+    code: "S005"
     categories:
       - "Cybersecurity"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5213.html"
+    url: "https://www.nti.sci.eg/dey/pages/modules/5205.html"
     registration: "closed"
     registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
-    approved: true
-    needs_review: false
-  - id: hireready-service-oriented-architecture-soa-and-microservices
-    program: hireready
-    name: "Service Oriented Architecture (SOA) and Microservices"
-    code: "I005"
-    categories:
-      - "Software Engineering"
-    url: "https://www.nti.sci.eg/dey/pages/modules/5505.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: hireready-software-testing-engineer
@@ -952,9 +916,9 @@ tracks:
     categories:
       - "Software Engineering"
     url: "https://www.nti.sci.eg/dey/pages/modules/5511.html"
-    registration: "closed"
-    registration_text: "(Registration closed for this track)"
-    seen_on: 2026-12-01
+    registration: "open"
+    registration_text: null
+    seen_on: 2026-12-17
     approved: true
     needs_review: false
   - id: summer-training-2d-motion-graphics

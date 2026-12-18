@@ -1,23 +1,83 @@
+import json
 import os
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
+from app.chat.api import create_chat_router
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui"
 
 
-def create_app() -> FastAPI:
+def _cors_origins() -> list[str]:
+    raw = os.environ.get("CORS_ORIGINS", "*").strip()
+    if not raw or raw == "*":
+        return ["*"]
+    return [o.strip() for o in raw.split(",") if o.strip()]
+
+
+def create_app(get_pipeline=None, get_orchestrator=None) -> FastAPI:
     app = FastAPI(title="NTI Chatbot")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_cors_origins(),
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    from app.chat_api import build_orchestrator, create_router as create_chat_router
-    app.include_router(create_chat_router(build_orchestrator))
+    if get_orchestrator is not None:
+        from app.chat_api import create_router as create_orchestrator_router
+        app.include_router(create_orchestrator_router(get_orchestrator))
+    elif get_pipeline is None:
+        from app.chat_api import build_orchestrator, create_router as create_orchestrator_router
+        app.include_router(create_orchestrator_router(build_orchestrator))
+    else:
+        app.include_router(create_chat_router(get_pipeline))
+
+    if get_pipeline is None:
+        from app.debug_ui import build_pipeline
+        get_pipeline = build_pipeline
 
     if os.environ.get("DEBUG_UI") == "1":
-        from app.debug_ui import build_pipeline, create_router
-        app.include_router(create_router(build_pipeline))
+        from app.debug_ui import create_router
+        app.include_router(create_router(get_pipeline))
+
+    if FRONTEND_DIR.is_dir():
+        root = FRONTEND_DIR.resolve()
+        routes_path = root / "nti-routes.json"
+        routes: dict[str, str] = (
+            json.loads(routes_path.read_text(encoding="utf-8"))
+            if routes_path.is_file()
+            else {}
+        )
+
+        @app.middleware("http")
+        async def serve_frontend_fallback(request: Request, call_next):
+            response = await call_next(request)
+            if response.status_code != 404 or request.method not in ("GET", "HEAD"):
+                return response
+            path = request.url.path
+            full_target = f"{path}?{request.url.query}" if request.url.query else path
+            mapped = routes.get(full_target) or routes.get(path)
+            rel = (mapped or path).lstrip("/") or "index.html"
+            candidate = (root / rel).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                return response
+            if candidate.is_dir():
+                candidate = (candidate / "index.html").resolve()
+            if not candidate.is_file():
+                return response
+            return FileResponse(candidate)
 
     return app
 
