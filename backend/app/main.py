@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 
@@ -51,13 +52,22 @@ def create_app(get_pipeline=None, get_orchestrator=None) -> FastAPI:
 
     if FRONTEND_DIR.is_dir():
         root = FRONTEND_DIR.resolve()
+        routes_path = root / "nti-routes.json"
+        routes: dict[str, str] = (
+            json.loads(routes_path.read_text(encoding="utf-8"))
+            if routes_path.is_file()
+            else {}
+        )
 
         @app.middleware("http")
         async def serve_frontend_fallback(request: Request, call_next):
             response = await call_next(request)
             if response.status_code != 404 or request.method not in ("GET", "HEAD"):
                 return response
-            rel = request.url.path.lstrip("/") or "index.html"
+            path = request.url.path
+            full_target = f"{path}?{request.url.query}" if request.url.query else path
+            mapped = routes.get(full_target) or routes.get(path)
+            rel = (mapped or path).lstrip("/") or "index.html"
             candidate = (root / rel).resolve()
             try:
                 candidate.relative_to(root)

@@ -79,3 +79,23 @@ def test_cors_and_frontend_widget_assets_served(monkeypatch):
     assert client.get("/test").status_code == 404
     assert client.post("/debug/chat", json={"message": "hi"}).status_code == 404
     assert client.get("/../backend/app/config.py").status_code == 404
+
+
+def test_mirrored_php_and_query_routes_resolved(monkeypatch):
+    monkeypatch.delenv("DEBUG_UI", raising=False)
+    client = TestClient(create_app(get_pipeline=lambda: _FakeChatPipeline()))
+
+    cat4m = client.get("/dey/cat4m.php")
+    assert cat4m.status_code == 200
+    assert "catID=307" in cat4m.text
+
+    ai_cat = client.get("/dey/courses4m.php?catID=307")
+    assert ai_cat.status_code == 200
+    assert "Artificial intelligence" in ai_cat.text
+
+    active_users = client.get("/dey/includes/activeUsers.php")
+    assert active_users.status_code == 200
+
+    dip_help = client.get("/dip/help.php")
+    assert dip_help.status_code == 200
+    assert "How to Create Diploma Account" in dip_help.text
