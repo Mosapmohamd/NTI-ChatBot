@@ -74,6 +74,8 @@ BM25_B: float = _float("BM25_B", 0.75)
 MAX_CHUNKS_PER_RECORD: int = _int("MAX_CHUNKS_PER_RECORD", 2)
 # Prefer one chunk per page in the final results so broad questions show several programs.
 DIVERSIFY_URLS: bool = _bool("DIVERSIFY_URLS", False)
+# Ask the model which agent should answer when the routing rules find no intent.
+LLM_ROUTER: bool = _bool("LLM_ROUTER", True)
 ENABLE_QUERY_EXPANSION: bool = _bool("ENABLE_QUERY_EXPANSION", True)
 ENABLE_QUERY_REWRITING: bool = _bool("ENABLE_QUERY_REWRITING", True)
 ENABLE_AUTO_FILTERS: bool = _bool("ENABLE_AUTO_FILTERS", True)

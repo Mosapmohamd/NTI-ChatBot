@@ -575,6 +575,8 @@ to one agent node, and `finish` counts it in the visitor's session.
 graph TD;
   START([start]) --> detect
   detect -.-> courtesy & location & tracks & complaint & prepare & list_available & question
+  detect -. rules found no intent .-> llm_route
+  llm_route -.-> location & tracks & complaint & prepare & list_available & question
   prepare -. question of its own .-> question
   courtesy & location & tracks & complaint & list_available & question --> finish
   prepare -.-> finish
@@ -590,6 +592,11 @@ graph TD;
 | complaint | `complaint` (drafts an email; the visitor sends it) | writes the draft, template as fallback |
 | prepare an application / what is open | `programs` (`prepare`, `list_available`) | reads the profile only |
 | anything else | `question` = the RAG pipeline (retrieve, rerank, generate), unchanged | yes |
+
+Routing is rules first (`app/chat/intent.py`, no model). Only when the rules find no intent (they
+say `question`) and nothing is pending, `llm_route` asks the model which agent fits
+(`app/agents/llm_router.py`). A failure or an unknown label keeps the message on `question`. This
+adds one short model call to such messages; turn it off with `LLM_ROUTER=0`.
 
 A recommendation request ("رشحلي تراك") has no agent yet and goes to `question`.
 

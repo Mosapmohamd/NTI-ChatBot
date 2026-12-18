@@ -29,6 +29,7 @@ class AgentContext:
     contact_us_url: str
     allowed_domain: str = "nti.sci.eg"
     llm: LLMClient | None = None
+    llm_router: bool = False  # ask the model when the rules find no intent
     extras: dict = field(default_factory=dict)
 
 

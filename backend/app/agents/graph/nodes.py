@@ -11,6 +11,7 @@ from app.agents import programs as programs_agent
 from app.agents import tracks as tracks_agent
 from app.agents.base import Agent, AgentContext
 from app.agents.graph.state import AgentState
+from app.agents.llm_router import classify
 from app.agents.session import SessionStore
 from app.chat.intent import detect_courtesy, detect_intent, find_place
 
@@ -33,6 +34,7 @@ def detect(deps: GraphDeps, state: AgentState) -> AgentState:
     intent = detect_intent(request.message, ctx.programs, session.pending, places=ctx.locations,
                            topic=session.topic, last_place=session.last_place,
                            after_location=session.after_location)
+    was_pending = session.pending is not None
     after_location_before = session.after_location
     session.after_location = False  # any reply but a location reply ends the follow-up
     session.pending = None if intent in ("question", "recommend") else intent
@@ -40,7 +42,19 @@ def detect(deps: GraphDeps, state: AgentState) -> AgentState:
     if named is not None:
         session.last_place = named.id
     return {"small_talk": None, "intent": intent, "session": session,
-            "after_location_before": after_location_before, "to_question": False}
+            "after_location_before": after_location_before, "was_pending": was_pending,
+            "to_question": False}
+
+
+def llm_route(deps: GraphDeps, state: AgentState) -> AgentState:
+    """The rules found no intent: the model may move the message to another agent. The session's
+    `pending` follows, as `detect` sets it for an intent the rules found."""
+    request = state["request"]
+    intent = classify(deps.ctx.llm, request.message, request.lang)
+    if intent is None:
+        return {}
+    state["session"].pending = intent
+    return {"intent": intent}
 
 
 def courtesy(deps: GraphDeps, state: AgentState) -> AgentState:

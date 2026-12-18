@@ -1,7 +1,8 @@
 """build_graph: the chat graph, compiled once per Orchestrator.
 
     START -> detect -> (courtesy | location | tracks | complaint | prepare | list_available
-                        | question)
+                        | question | llm_route)
+    llm_route -> (location | tracks | complaint | prepare | list_available | question)
     prepare ---- a question of its own ----> question
     every agent node -> finish -> END
 
@@ -36,7 +37,7 @@ assert set(ENTRY) == set(get_args(Intent))  # a new intent needs a branch
 
 AGENTS: tuple[Entry, ...] = get_args(Entry)
 
-__all__ = ["ENTRY", "GraphDeps", "after_prepare", "build_graph", "route"]
+__all__ = ["ENTRY", "GraphDeps", "after_detect", "after_prepare", "build_graph", "route"]
 
 
 def route(state: AgentState) -> Entry:
@@ -44,6 +45,14 @@ def route(state: AgentState) -> Entry:
     if state.get("small_talk") is not None:
         return "courtesy"
     return ENTRY[state["intent"]]
+
+
+def after_detect(state: AgentState, llm_router: bool) -> Entry | Literal["llm_route"]:
+    """`route`, except that a message the rules found no intent for (a plain question, nothing
+    pending) goes to `llm_route` first when the model router is on."""
+    if llm_router and state.get("intent") == "question" and not state.get("was_pending"):
+        return "llm_route"
+    return route(state)
 
 
 def after_prepare(state: AgentState) -> Literal["question", "finish"]:
@@ -55,10 +64,17 @@ def build_graph(deps: GraphDeps) -> CompiledStateGraph:
     """The compiled graph. `deps` is bound to the nodes here, not put in the state. Sessions stay
     in `deps.sessions` (no checkpointer: the store keeps them, ids hashed, at most MAX_SESSIONS)."""
     graph = StateGraph(AgentState)
-    for name in ("detect", *AGENTS, "finish"):
+    router = deps.ctx.llm_router and deps.ctx.llm is not None
+    names = ("detect", *AGENTS, "finish", *(("llm_route",) if router else ()))
+    for name in names:
         graph.add_node(name, partial(getattr(nodes, name), deps))
     graph.add_edge(START, "detect")
-    graph.add_conditional_edges("detect", route, list(AGENTS))
+    if router:
+        graph.add_conditional_edges("detect", partial(after_detect, llm_router=True),
+                                    [*AGENTS, "llm_route"])
+        graph.add_conditional_edges("llm_route", route, [a for a in AGENTS if a != "courtesy"])
+    else:
+        graph.add_conditional_edges("detect", route, list(AGENTS))
     graph.add_conditional_edges("prepare", after_prepare, ["question", "finish"])
     for name in AGENTS:
         if name != "prepare":

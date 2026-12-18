@@ -18,5 +18,6 @@ class AgentState(TypedDict, total=False):
     intent: Intent | None  # set by `detect` (None for small talk)
     session: SessionState | None  # set by `detect` (None for small talk: it creates none)
     after_location_before: bool  # set by `detect`: the last reply was a location reply
+    was_pending: bool  # set by `detect`: the session was waiting for an answer to an ask
     to_question: bool  # set by `prepare`: the message is a question of its own
     response: ChatResponse  # set by the agent node that answered

@@ -33,5 +33,6 @@ def build_orchestrator(pipeline: RagPipeline) -> Orchestrator:
         contact_us_url=config.CONTACT_URL,
         allowed_domain=domain,
         llm=CallableLLM(pipeline.llm),
+        llm_router=config.LLM_ROUTER,
     )
     return Orchestrator(ctx, make_question_agent(pipeline))
