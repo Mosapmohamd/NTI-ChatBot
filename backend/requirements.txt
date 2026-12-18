@@ -10,6 +10,7 @@ trafilatura>=1.12
 pyyaml>=6.0
 pytest>=8.0
 qdrant-client>=1.12,<2.0
+langgraph>=1.2,<2
 sentence-transformers>=3.0
 # ASR
 torch
