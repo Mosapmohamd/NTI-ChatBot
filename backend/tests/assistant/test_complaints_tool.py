@@ -1,6 +1,6 @@
-"""The complaint node: the LLM picks the `complaints` tool, the node collects the problem and the
-program (at most two questions, across turns through the session checkpoint) and drafts an email
-the visitor sends themselves."""
+"""The complaints tool: the LLM picks it, the shared ToolNode runs it with the graph state injected,
+it collects the problem and the program (at most two questions, across turns through the session
+checkpoint) and drafts an email the visitor sends themselves."""
 
 from __future__ import annotations
 
@@ -89,9 +89,17 @@ def _ask(agent, text, sid="s1"):
 
 # ---- graph shape ----
 
-def test_the_graph_has_a_complaint_node():
+def test_complaints_runs_in_the_shared_tool_node_not_a_node_of_its_own():
     agent = _agent(_ScriptedToolLLM([]))
-    assert "complaint" in agent._graph.get_graph().nodes
+    nodes = {n for n in agent._graph.nodes if not n.startswith("__")}
+    assert nodes == {"agent", "tools", "update_memory"}
+
+
+def test_the_complaints_tool_reads_the_state_the_tool_node_injects():
+    tool = next(t for t in build_default_registry(_StubRag()).as_langchain_tools()
+                if t.name == "complaints")
+    visible = set(tool.tool_call_schema.model_json_schema()["properties"])
+    assert visible == {"query", "lang", "session_id"}  # the state is injected, not asked of the LLM
 
 
 def test_complaints_is_no_longer_a_placeholder():
@@ -112,7 +120,7 @@ def test_a_bare_complaint_asks_for_the_problem_without_the_rag_or_a_second_llm_p
     assert rag.calls == [] and len(llm.invocations) == 1
 
 
-def test_the_node_answers_the_tool_call_it_took():
+def test_the_tool_answers_the_tool_call_it_took():
     llm = _ScriptedToolLLM([_calls("complaints", "عايز اقدم شكوى", n=7)])
     state = _ask(_agent(llm), "عايز اقدم شكوى")
     tool_msgs = [m for m in state["messages"] if isinstance(m, ToolMessage)]

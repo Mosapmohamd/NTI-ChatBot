@@ -5,7 +5,7 @@ Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session i
     Knowledge:   START -> agent (Pass 1) -> tools (ToolNode) -> update_memory -> END
     Other Tools: START -> agent (Pass 1) -> tools (ToolNode) -> agent (Pass 2) -> update_memory -> END
     Greeting:    START -> agent (Pass 1) --------------------------------------> update_memory -> END
-    Complaint:   START -> agent (Pass 1) -> complaint ---------------------------> update_memory -> END
+    Complaint:   START -> agent (Pass 1) -> tools (ToolNode) ---------------------> update_memory -> END
 
 - ONE Main Assistant Agent Node (``agent``): uses native LLM tool calling with active session
   memory context (structured state, rolling summary, recent messages) to select a tool or
@@ -13,10 +13,10 @@ Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session i
 - ONE shared LangGraph ``ToolNode`` (``tools``): executes the 4 callable tools.
   - ``knowledge`` bypasses Pass 2 (routes directly to ``update_memory -> END``), preserving
     the exact grounded RAG ``ChatResponse`` verbatim.
+  - ``complaints`` also bypasses Pass 2 (the drafted email is returned as written). It reads the
+    graph state injected by the ToolNode and saves its progress in ``state['complaint']`` with a
+    ``Command``, so the next turn continues the complaint.
   - ``personalization`` and ``interview`` keep their Pass-2 behavior.
-- ONE ``complaint`` node: when the LLM selects ``complaints`` it runs instead of the ToolNode and
-  goes straight to ``update_memory`` (no Pass 2: the drafted email is returned as written). What
-  it has collected is kept in ``state['complaint']``, so the next turn continues the complaint.
 - ONE lightweight ``update_memory`` node (NO Agent LLM call): records the original user
   message and final assistant response, updates structured state and recent messages, and
   triggers incremental LLM rolling summarization only when the pending threshold is reached.
@@ -34,7 +34,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from app import config
-from app.assistant.complaint import ComplaintContext, run_complaint
+from app.assistant.complaint import ComplaintContext
 from app.assistant.llm_adapter import ToolCallingLLM, make_tool_calling_llm
 from app.assistant.memory import (
     TextLLM,
@@ -168,20 +168,17 @@ class MainAssistantAgent:
         tool_node = ToolNode(self._lc_tools, handle_tool_errors=False)
         builder.add_node("agent", self._node_agent)
         builder.add_node("tools", tool_node)
-        builder.add_node("complaint", self._node_complaint)
         builder.add_node("update_memory", self._node_update_memory)
 
         builder.add_edge(START, "agent")
         builder.add_conditional_edges(
             "agent",
-            self._route_after_agent,
+            tools_condition,
             {
                 "tools": "tools",
-                "complaint": "complaint",
                 "__end__": "update_memory",
             },
         )
-        builder.add_edge("complaint", "update_memory")
         builder.add_conditional_edges(
             "tools",
             self._route_after_tools,
@@ -196,19 +193,11 @@ class MainAssistantAgent:
         return builder.compile(checkpointer=checkpointer)
 
     @staticmethod
-    def _route_after_agent(state: AssistantState) -> str:
-        """``complaints`` goes to the complaint node; other tool calls to the ToolNode; none to END."""
-        messages = list(state.get("messages", []))
-        last = messages[-1] if messages else None
-        if isinstance(last, AIMessage) and last.tool_calls and last.tool_calls[0].get("name") == "complaints":
-            return "complaint"
-        return tools_condition(state)
-
-    @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Bypass Pass 2 for ``knowledge`` (go straight to ``update_memory``); loop to ``agent`` otherwise."""
+        """Bypass Pass 2 for ``knowledge`` and ``complaints`` (straight to ``update_memory``); loop to
+        ``agent`` otherwise."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
-        if tool_msg is not None and tool_msg.name == "knowledge":
+        if tool_msg is not None and tool_msg.name in ("knowledge", "complaints"):
             return "update_memory"
         return "agent"
 
@@ -464,37 +453,6 @@ class MainAssistantAgent:
             "messages": [AIMessage(content=final_resp.answer)],
             "execution_status": "not_implemented",
             "response": final_resp,
-        }
-
-    # ---- Complaint Node (runs the `complaints` tool call with the session's progress) ----
-
-    def _node_complaint(self, state: AssistantState) -> dict[str, Any]:
-        """Collect the complaint across turns and draft the email; never loops back to the agent."""
-        session_id = state.get("session_id", "default")
-        call = list(state.get("messages", []))[-1].tool_calls[0]
-        request = ChatRequest(session_id=session_id, message=state["message"], lang=state.get("lang", "ar"))
-        memory = state.get("structured_state") or {}
-        response, progress = run_complaint(
-            self._complaint_ctx, request, state.get("complaint"),
-            current_program=memory.get("current_program"),
-        )
-        tool_msg = ToolMessage(
-            content=json.dumps({"status": "executed", "tool": "complaints",
-                                "response": response.model_dump(mode="json")}, ensure_ascii=False),
-            tool_call_id=call["id"],
-            name="complaints",
-        )
-        print(
-            f"[Agent] session={session_id} | tool_used=complaints | status=executed | "
-            f"drafted={response.complaint is not None} | in_progress={progress is not None}",
-            flush=True,
-        )
-        return {
-            "messages": [tool_msg, AIMessage(content=response.answer)],
-            "selected_tool": "complaints",
-            "execution_status": "executed",
-            "complaint": progress,
-            "response": response,
         }
 
     # ---- Memory Update Node (NO Agent LLM call; preserves exact RAG ChatResponse) ----

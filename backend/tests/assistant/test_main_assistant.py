@@ -88,10 +88,10 @@ def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
     assert "[GREETING]" in ASSISTANT_SYSTEM_PROMPT
 
     # 3. Graph has ONE Main Assistant Agent Node ("agent"), ONE shared ToolNode ("tools"),
-    #    ONE memory-update node ("update_memory") and the multi-turn "complaint" node.
+    #    and ONE memory-update node ("update_memory") — NO separate per-tool nodes.
     assert agent._graph.checkpointer is None
     user_nodes = {n for n in agent._graph.nodes.keys() if not n.startswith("__")}
-    assert user_nodes == {"agent", "tools", "complaint", "update_memory"}
+    assert user_nodes == {"agent", "tools", "update_memory"}
 
     # 4. Placeholder registrations still forbid direct execution
     registry = agent.registry
@@ -224,7 +224,7 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
     assert st_p["execution_status"] == "not_implemented"
     assert pipe_p.calls == []
 
-    # 3. Complaint + farewell -> invokes `complaints` (the complaint node: no Pass 2)
+    # 3. Complaint + farewell -> invokes `complaints` (in the ToolNode, no Pass 2)
     pipe_c = _StubRagPipeline()
     llm_c = _MockToolCallingLLM(
         [

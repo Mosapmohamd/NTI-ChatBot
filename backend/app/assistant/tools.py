@@ -5,8 +5,9 @@ shared ``ToolNode`` (NOT as separate LangGraph graph nodes):
 
 1. ``knowledge``       — IMPLEMENTED: wraps the existing production ``RagPipeline``.
 2. ``personalization`` — PLACEHOLDER: profile analysis, eligibility checks, recommendations.
-3. ``complaints``      — IMPLEMENTED: the LLM selects it; the graph runs it in the dedicated
-                          ``complaint`` node (multi-turn, see ``app.assistant.complaint``).
+3. ``complaints``      — IMPLEMENTED: runs in the shared ToolNode with the graph state injected
+                          (``InjectedState``) and saves its progress with ``Command(update=...)``,
+                          so a complaint continues across turns (``app.assistant.complaint``).
 4. ``interview``       — PLACEHOLDER: interactive mock interview workflows.
 """
 
@@ -15,8 +16,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 import json
+from typing import Annotated, Any
 
-from langchain_core.tools import StructuredTool
+from langchain_core.messages import ToolMessage
+from langchain_core.tools import BaseTool, InjectedToolCallId, StructuredTool
+from langgraph.prebuilt import InjectedState
+from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from app import config
@@ -46,6 +51,8 @@ class ToolRegistration:
     description: str
     handler: ToolHandler | None = None
     future_integration_note: str = ""
+    # A tool that needs the graph state builds its own LangGraph tool (see make_complaints_tool).
+    graph_tool: Callable[[], BaseTool] | None = None
 
     def execute(self, request: ChatRequest) -> ChatResponse:
         if not self.implemented or self.handler is None:
@@ -56,6 +63,8 @@ class ToolRegistration:
 
     def to_langchain_tool(self) -> StructuredTool:
         """Build a LangChain/LangGraph callable StructuredTool for LLM binding & ToolNode."""
+        if self.graph_tool is not None:
+            return self.graph_tool()
         registration = self
 
         def _invoke(query: str, lang: Lang = "ar", session_id: str = "default") -> str:
@@ -151,24 +160,60 @@ def default_complaint_context(text_llm=None) -> ComplaintContext:
     )
 
 
+class ComplaintToolInput(AssistantToolInput):
+    """What the LLM fills in, plus what the ToolNode injects (hidden from the LLM)."""
+
+    state: Annotated[dict, InjectedState]
+    tool_call_id: Annotated[str, InjectedToolCallId]
+
+
 def make_complaints_tool(ctx: ComplaintContext) -> ToolRegistration:
-    """The complaint tool. In the graph the ``complaint`` node runs it with the session's progress;
-    this handler is the one-turn version (no progress), used if it is executed on its own."""
+    """The complaints tool. In the ToolNode it reads the complaint collected so far from the graph
+    state and saves the new progress and the response with ``Command(update=...)``; ``handler`` is
+    the one-turn version (no progress) for ``execute``."""
 
     def _run(request: ChatRequest) -> ChatResponse:
         response, _progress = run_complaint(ctx, request, held=None)
         return response
 
-    return ToolRegistration(
-        name="complaints",
-        implemented=True,
-        description=(
+    def _invoke(query: str, state: dict, tool_call_id: str, lang: Lang = "ar",
+                session_id: str = "default") -> Command:
+        # The visitor's own words (state["message"]), not the LLM's rewording of them.
+        request = ChatRequest(session_id=state.get("session_id", session_id),
+                              message=state.get("message") or query,
+                              lang=state.get("lang", lang))
+        memory: dict[str, Any] = state.get("structured_state") or {}
+        response, progress = run_complaint(ctx, request, state.get("complaint"),
+                                           current_program=memory.get("current_program"))
+        payload = json.dumps({"status": "executed", "tool": "complaints",
+                              "response": response.model_dump(mode="json")}, ensure_ascii=False)
+        print(
+            f"[Agent] session={request.session_id} | tool_used=complaints | status=executed | "
+            f"drafted={response.complaint is not None} | in_progress={progress is not None}",
+            flush=True,
+        )
+        return Command(update={
+            "messages": [ToolMessage(content=payload, tool_call_id=tool_call_id, name="complaints")],
+            "complaint": progress,
+            "execution_status": "executed",
+            "response": response,
+        })
+
+    description = (
             "Use when the user is unhappy with NTI, reports a problem with NTI services, training, "
             "staff, the website or administration, or wants to file a complaint. Also use for the "
             "user's answers while a complaint is in progress (what happened, which program) or to "
             "cancel it. It drafts a complaint email the user sends themselves; nothing is sent."
-        ),
+    )
+    return ToolRegistration(
+        name="complaints",
+        implemented=True,
+        description=description,
         handler=_run,
+        graph_tool=lambda: StructuredTool.from_function(
+            func=_invoke, name="complaints", description=description,
+            args_schema=ComplaintToolInput,
+        ),
     )
 
 

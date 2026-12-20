@@ -571,17 +571,18 @@ Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never com
 (SQLite checkpoint while the session is active):
 
 ```
-START -> agent --(knowledge, personalization, interview)--> tools (ToolNode) --> ... --> update_memory -> END
-         agent --(complaints)--> complaint ----------------------------------------> update_memory -> END
-         agent --(greeting, no tool)-------------------------------------------------> update_memory -> END
+START -> agent --(tool call)--> tools (ToolNode) --(knowledge, complaints)----------> update_memory -> END
+                                                 --(personalization, interview)--> agent (Pass 2) -> update_memory -> END
+         agent --(greeting, no tool)--------------------------------------------------> update_memory -> END
 ```
 
-- `agent`: the LLM picks a tool (`app/assistant/tools.py`) or answers a greeting.
-- `complaint` (`app/assistant/complaint.py`): runs when the LLM picks `complaints`. It asks for what
-  happened and which program (at most two questions), then drafts an email the visitor sends
-  themselves (`ChatResponse.complaint`); nothing is sent. Personal data is scrubbed before the model
-  writes the draft, and a fixed template is used if the model fails or its draft fails the checks
-  (`app/chat/complaint.py`). The progress is kept in `state["complaint"]`, so the next message
-  continues it; the agent is told a complaint is in progress. A different request drops an
-  unfinished complaint. With session memory off, a complaint is one message only.
+- `agent`: the LLM picks one of the four tools (`app/assistant/tools.py`) or answers a greeting.
+- `complaints` (`app/assistant/complaint.py`): runs in the shared ToolNode with the graph state
+  injected (`InjectedState`). It asks for what happened and which program (at most two
+  questions), then drafts an email the visitor sends themselves (`ChatResponse.complaint`); nothing
+  is sent. Personal data is scrubbed before the model writes the draft, and a fixed template is used
+  if the model fails or its draft fails the checks (`app/chat/complaint.py`). It saves its progress
+  in `state["complaint"]` with `Command(update=...)`, so the next message continues it; the agent is
+  told a complaint is in progress. A different request drops an unfinished complaint. With session
+  memory off, a complaint is one message only.
 - The catalog (`app/catalog/*.yaml`) holds the approved programs and their contact emails.
