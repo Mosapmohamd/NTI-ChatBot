@@ -227,10 +227,17 @@ class MainAssistantAgent:
             )
         held = state.get("complaint")
         if held:
-            waiting = "what happened" if not held.get("problem") else "which NTI program it is about"
+            if held.get("checked") and held.get("problem"):
+                asked = (
+                    "the assistant showed the official answer to the problem and asked whether the "
+                    "user still wants to file a complaint"
+                )
+            else:
+                waiting = "what happened" if not held.get("problem") else "which NTI program it is about"
+                asked = f"the assistant asked the user for {waiting}"
             system_parts.append(
-                "COMPLAINT IN PROGRESS: the assistant asked the user for "
-                f"{waiting}. If this message answers it, adds to the complaint or cancels it, "
+                f"COMPLAINT IN PROGRESS: {asked}. If this message answers it (including thanks, "
+                "'still not solved' or a request to write the email), adds to the complaint or cancels it, "
                 "call `complaints`. Otherwise choose the tool for the new request."
             )
         system_content = "\n\n".join(system_parts)

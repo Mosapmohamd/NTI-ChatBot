@@ -680,6 +680,24 @@ def complaint_ask_program(lang: Lang, names: Sequence[str]) -> str:
     return _COMPLAINT_ASK_PROGRAM[lang].format(names=_SEPARATOR[lang].join(names))
 
 
+_COMPLAINT_SOLUTION_FOLLOWUP = {
+    "ar": "لو ده حل مشكلتك فبكده خلصنا. ولو لسه عايز تقدم شكوى قولّي وأجهزلك إيميل الشكوى.",
+    "en": "If that settles it, we're done. If you still want to file a complaint, tell me and I'll prepare the email.",
+}
+_COMPLAINT_SOLVED = {
+    "ar": "حلو إن ده ساعدك! لو احتجت حاجة تانية أنا موجود.",
+    "en": "Glad that helped! I'm here if you need anything else.",
+}
+
+
+def complaint_solution_followup(lang: Lang) -> str:
+    return _COMPLAINT_SOLUTION_FOLLOWUP[lang]
+
+
+def complaint_solved(lang: Lang) -> str:
+    return _COMPLAINT_SOLVED[lang]
+
+
 def complaint_cancelled(lang: Lang) -> str:
     return _COMPLAINT_CANCELLED[lang]
 

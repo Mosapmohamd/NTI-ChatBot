@@ -667,6 +667,14 @@ _LEAD_INS = sorted(
             "i wish to",
             "i have a",
             "i have",
+            # the verb that goes with "complaint" ("submit a complaint"), so it is not left as the problem
+            "submit a",
+            "make a",
+            "file a",
+            "lodge a",
+            "raise a",
+            "send a",
+            "register a",
         )
     ),
     key=len,
@@ -691,6 +699,24 @@ def asks_to_cancel(text: str) -> bool:
     if not normalized or len(normalized.split()) > MAX_CANCEL_WORDS:
         return False
     return _contains(f" {normalized} ", _CANCEL)
+
+
+# After a documented solution was shown for a complaint: "thanks, that solved it" ends the complaint;
+# any sign the visitor is still unhappy (or asks for the email) keeps it going.
+_SOLVED = _phrases("شكرا", "متشكر", "تسلم", "تمام", "اتحلت", "اتحل", "حلت", "اشتغل", "اشتغلت",
+                   "thanks", "thank you", "solved", "worked")
+_STILL = _phrases("لا", "لسه", "لسة", "مش", "ابعت", "اكتب", "جهز", "اجهز", "شكوى", "اشتكي", "الشكوى",
+                  "still", "not", "no", "send", "draft", "but", "بس", "لكن")
+MAX_SOLVED_WORDS = 4
+
+
+def solved_my_problem(text: str) -> bool:
+    """True when the text is a few words that say the shown answer settled it ("شكرا", "اتحلت")."""
+    normalized = normalize(text)
+    if not normalized or len(normalized.split()) > MAX_SOLVED_WORDS:
+        return False
+    padded = f" {normalized} "
+    return _contains(padded, _SOLVED) and not _contains(padded, _STILL)
 
 
 def _is_phrase_at(words: Sequence[str | None], phrase: Sequence[str]) -> bool:

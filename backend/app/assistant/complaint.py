@@ -8,15 +8,15 @@ lives in the graph state, so the session checkpoint carries it to the next turn.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 import uuid
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from app.assistant.memory import TextLLM
 from app.chat import complaint as rules
 from app.chat import copy
-from app.chat.intent import asks_to_cancel, complaint_problem
+from app.chat.intent import asks_to_cancel, complaint_problem, solved_my_problem
 from app.chat.prompts import build_complaint_input, build_complaint_system
 from app.contract import ChatRequest, ChatResponse, Citation, ComplaintDraft, Lang, Program
 from app.privacy.scrub import scrub
@@ -26,6 +26,7 @@ class ComplaintProgress(TypedDict):
     program_id: str | None
     problem: str  # scrubbed
     asks: int  # questions asked so far
+    checked: NotRequired[bool]  # a documented solution was looked up (and shown, if there was one)
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,8 @@ class ComplaintContext:
     programs: Sequence[Program]  # the approved catalog: names, pages and contact emails
     contact_us_url: str
     text_llm: TextLLM | None = None  # writes the draft; None or a failure -> the template
+    # (scrubbed problem, lang) -> the sources' answer to it, or None. None here: no lookup.
+    find_solution: Callable[[str, Lang], ChatResponse | None] | None = None
 
 
 def _reply(answer: str, *, citations: Sequence[Citation] = (),
@@ -59,6 +62,9 @@ def run_complaint(
     if held is not None and asks_to_cancel(message):
         return _reply(copy.complaint_cancelled(lang)), None
     held = held or {"program_id": None, "problem": "", "asks": 0}
+    checked = bool(held.get("checked"))
+    if checked and solved_my_problem(message):
+        return _reply(copy.complaint_solved(lang)), None
     problem = held["problem"]
     if not rules.problem_is_enough(problem):
         piece = scrub(complaint_problem(message))
@@ -67,6 +73,15 @@ def run_complaint(
     if program is None and held["program_id"] is None:
         program = _program_of_conversation(current_program, ctx.programs)
     program_id = program.id if program is not None else held["program_id"]
+    if rules.problem_is_enough(problem) and not checked:
+        # The sources may already answer it: show that first and let the visitor decide.
+        found = _documented_solution(ctx, lang, problem)
+        if found is not None:
+            keep: ComplaintProgress = {"program_id": program_id, "problem": problem,
+                                       "asks": held["asks"], "checked": True}
+            return _reply(f"{found.answer}\n\n{copy.complaint_solution_followup(lang)}",
+                          citations=found.citations), keep
+        checked = True
     need = None
     if not rules.problem_is_enough(problem):
         need = "problem"
@@ -78,12 +93,29 @@ def run_complaint(
     elif need is not None:
         asks += 1
     progress: ComplaintProgress = {"program_id": program_id, "problem": problem, "asks": asks}
+    if checked:
+        progress["checked"] = True
     if need == "problem":
         return _reply(copy.complaint_ask_problem(lang)), progress
     if need == "program":
         names = [copy.program_name(lang, p) for p in ctx.programs]
         return _reply(copy.complaint_ask_program(lang, names)), progress
     return _draft(ctx, lang, progress), None
+
+
+def _documented_solution(ctx: ComplaintContext, lang: Lang, problem: str) -> ChatResponse | None:
+    """The sources' own answer to the problem, only when they really give one: not a refusal, not a
+    "could not reach the model", not a clarifying question, and with a source to cite."""
+    if ctx.find_solution is None:
+        return None
+    try:
+        found = ctx.find_solution(scrub(problem), lang)
+    except Exception:  # a lookup that fails must never block the complaint
+        return None
+    if (found is None or found.refused or found.unavailable or found.options
+            or not found.citations or not found.answer.strip()):
+        return None
+    return found
 
 
 def _draft(ctx: ComplaintContext, lang: Lang, progress: ComplaintProgress) -> ChatResponse:
