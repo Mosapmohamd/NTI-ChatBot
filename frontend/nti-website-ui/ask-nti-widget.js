@@ -3,7 +3,7 @@
   if (document.getElementById("nti-chat-preview")) return;
   const style = document.createElement("link");
   style.rel = "stylesheet";
-  style.href = "/ask-nti-chat-hd.css?v=5";
+  style.href = "/ask-nti-chat-hd.css?v=6";
   if (!document.querySelector('link[href^="/ask-nti-chat-hd.css"]')) document.head.append(style);
   document.body.insertAdjacentHTML("beforeend", "<aside class=\"nti-chat-preview\" id=\"nti-chat-preview\" aria-label=\"Ask NTI\" hidden>\n<header><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span><strong>Ask NTI</strong><button type=\"button\" id=\"nti-chat-reset\" aria-label=\"محادثة جديدة\" title=\"محادثة جديدة\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf2ea;</span></button><button type=\"button\" id=\"nti-chat-close\" aria-label=\"تصغير Ask NTI\" title=\"تصغير\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf068;</span></button></header>\n<div class=\"chat-body\"><p>أقدر أساعدك إزاي؟</p>\n<div class=\"chat-suggestions\"><button type=\"button\" data-nti-control=\"browse\" data-nti-choice=\"browse\">إيه البرامج والمسارات التدريبية المتاحة؟</button><button type=\"button\">إيه الفرق بين HireReady - Upskilling - Creativa؟</button><button type=\"button\">إيه شروط التقديم في برامج HireReady؟</button><button type=\"button\">مقرات المعهد</button></div>\n<div id=\"nti-chat-history\" aria-label=\"Conversation\"></div><p hidden role=\"status\" id=\"nti-chat-status\" dir=\"auto\"></p><ul id=\"nti-chat-sources\" hidden></ul></div>\n<form id=\"nti-chat-form\" data-demo-form><input aria-label=\"اكتب سؤالك\" placeholder=\"اكتب سؤالك هنا\" dir=\"auto\" required maxlength=\"500\"><button type=\"button\" id=\"nti-chat-mic\" aria-label=\"استخدم الميكروفون\" title=\"استخدم الميكروفون\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf130;</span></button><button type=\"submit\" hidden aria-label=\"إرسال\" title=\"إرسال\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf062;</span></button><button type=\"button\" id=\"nti-chat-stop\" aria-label=\"إيقاف الرد\" title=\"إيقاف الرد\" hidden><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf0c8;</span></button></form>\n</aside>\n<button type=\"button\" class=\"nti-chat-reopen\" id=\"nti-chat-reopen\" aria-controls=\"nti-chat-preview\" aria-expanded=\"false\"><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span>Ask NTI</button>");
 })();
@@ -27,6 +27,20 @@
   let selection = '';
   let conversationState = null;
   let active;
+  // What the visitor types into a complaint card (name, national ID, phone). Memory only: never
+  // saved with the turns and never sent; it goes into the visitor's own mail link.
+  const complaintState = new WeakMap();
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) throw new Error('copy failed');
+  }
   window.ntiLocalLinks?.ready?.then(() => { if (turns.length) render(); });
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey));
@@ -342,6 +356,14 @@
         }
         if (cards.childElementCount) reply.append(cards);
       }
+      if (turn.complaint && window.ntiComplaintMail) {
+        if (!complaintState.has(turn)) complaintState.set(turn, {});
+        reply.append(window.ntiComplaintMail.buildCard(document, turn.complaint, {
+          state: complaintState.get(turn),
+          copy: copyText,
+          safeUrl: value => { const url = sourceUrl(value); return url || null; }
+        }));
+      }
       const visibleChoices = (turn.choices ?? []).filter(choice => turn.browseTracks === true || choice?.kind === 'clarification' || choice?.id?.startsWith('account-'));
       if (index === turns.length - 1 && visibleChoices.length) {
         const options = document.createElement('div');
@@ -400,11 +422,34 @@
   const apiEndpoint = String(cfg.CHAT_ENDPOINT || "/chat");
   const requestTimeout = Number(cfg.REQUEST_TIMEOUT_MS) || 60000;
   const sessionKey = "nti-fastapi-session-id";
+  const createSessionId = () => window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
   let sessionId = sessionStorage.getItem(sessionKey);
   if (!sessionId) {
-    sessionId = window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+    sessionId = createSessionId();
     sessionStorage.setItem(sessionKey, sessionId);
   }
+  let sessionUsed = turns.length > 0;
+
+  function terminateSession(id, { useBeacon = false } = {}) {
+    if (!id || !apiBase) return;
+    const encoded = encodeURIComponent(id);
+    if (useBeacon && typeof navigator.sendBeacon === "function") {
+      try { navigator.sendBeacon(apiBase + "/sessions/" + encoded + "/terminate"); return; } catch {}
+    }
+    try { fetch(apiBase + "/sessions/" + encoded, { method: "DELETE", keepalive: true }).catch(() => {}); } catch {}
+  }
+
+  window.addEventListener("pagehide", event => {
+    if (event.persisted || !sessionId || !sessionUsed) return;
+    const closingId = sessionId;
+    sessionId = "";
+    sessionUsed = false;
+    try {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem(storageKey);
+    } catch {}
+    terminateSession(closingId, { useBeacon: true });
+  });
 
   async function ask(question, label = question, choice, browseTracks = false, control = '') {
     if (active || !label) return;
@@ -428,8 +473,13 @@
     }, requestTimeout);
     try {
       if (!apiBase) throw new Error('لم يتم ضبط عنوان FastAPI في إعدادات الشات.');
+      if (!sessionId) {
+        sessionId = createSessionId();
+        sessionStorage.setItem(sessionKey, sessionId);
+      }
+      sessionUsed = true;
       const endpoint = apiEndpoint.startsWith('/') ? apiEndpoint : '/' + apiEndpoint;
-      const response = await fetch(apiBase + endpoint, {
+      const sendChat = () => fetch(apiBase + endpoint, {
         method: 'POST',
         signal: request.signal,
         headers: {'Content-Type':'application/json','Accept':'application/json'},
@@ -439,6 +489,13 @@
           lang: /[\u0600-\u06ff]/u.test(question) ? 'ar' : 'en'
         })
       });
+      let response = await sendChat();
+      if (response.status === 410) {
+        // Session expired or terminated on the backend: rotate to a fresh session_id and retry once.
+        sessionId = createSessionId();
+        sessionStorage.setItem(sessionKey, sessionId);
+        response = await sendChat();
+      }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = result.detail ?? result.message ?? result.error;
@@ -456,6 +513,7 @@
       turn.sources = Array.isArray(chatResult.citations) ? chatResult.citations : [];
       turn.cards = Array.isArray(chatResult.cards) ? chatResult.cards : [];
       turn.refused = Boolean(chatResult.refused);
+      turn.complaint = window.ntiComplaintMail?.normalizeDraft(chatResult.complaint) ?? null;
       turn.profileMissing = Array.isArray(chatResult.profile_missing) ? chatResult.profile_missing : [];
       turn.replyKind = typeof chatResult.reply_kind === 'string' ? chatResult.reply_kind : null;
       // Backend clarification options use {label, value}; adapt them to widget buttons.
@@ -496,9 +554,13 @@
   byId('reset').onclick = () => {
     active?.abort();
     active = undefined;
+    const oldSessionId = sessionId;
     turns = [];
-    sessionId = window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+    sessionStorage.removeItem(sessionKey);
+    sessionId = createSessionId();
+    sessionUsed = false;
     sessionStorage.setItem(sessionKey, sessionId);
+    terminateSession(oldSessionId, { useBeacon: false });
     selection = '';
     conversationState = null;
     send.disabled = false;

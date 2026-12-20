@@ -35,6 +35,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Complaint card tests (node --test; the jsdom ones skip when jsdom is not installed)
+        run: node --test frontend/nti-website-ui/tests/*.test.js
       - name: Vitest (once widget/package.json exists)
         run: |
           if [ -f widget/package.json ]; then cd widget && npm ci && npx vitest run; else echo "no widget yet"; fi

@@ -75,7 +75,7 @@ class _MockToolCallingLLM:
 def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
     pipe = _StubRagPipeline()
     llm = _MockToolCallingLLM([AIMessage(content="[GREETING] Hello!")])
-    agent = build_main_assistant(pipe, llm=llm)
+    agent = build_main_assistant(pipe, llm=llm, enable_memory=False)
 
     # 1. All four tools are bound to the LLM with clear descriptions
     tool_names = {t.name for t in llm.bound_tools}
@@ -87,17 +87,20 @@ def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
     assert "NOT a general-purpose chatbot" in ASSISTANT_SYSTEM_PROMPT
     assert "[GREETING]" in ASSISTANT_SYSTEM_PROMPT
 
-    # 3. Graph has ONLY one Main Assistant Agent Node ("agent") + one shared ToolNode ("tools")
+    # 3. Graph has ONE Main Assistant Agent Node ("agent"), ONE shared ToolNode ("tools"),
+    #    and ONE memory-update node ("update_memory") — NO separate per-tool nodes.
     assert agent._graph.checkpointer is None
     user_nodes = {n for n in agent._graph.nodes.keys() if not n.startswith("__")}
-    assert user_nodes == {"agent", "tools"}
+    assert user_nodes == {"agent", "tools", "update_memory"}
 
-    # 4. Personalization is implemented; the other tools remain placeholders
+    # 4. Knowledge, Personalization and Complaints are implemented; Interview remains a placeholder
     registry = agent.registry
     assert registry.is_implemented("knowledge") is True
     assert registry.is_implemented("personalization") is True
     assert registry.get("personalization").handler is not None
-    for placeholder in ("complaints", "interview"):
+    assert registry.is_implemented("complaints") is True
+    assert registry.get("complaints").handler is not None
+    for placeholder in ("interview",):
         assert registry.is_implemented(placeholder) is False
         assert registry.get(placeholder).handler is None
         try:
@@ -146,7 +149,7 @@ def test_simple_english_and_arabic_greetings_respond_directly_without_tool_calls
     llm_en = _MockToolCallingLLM(
         [AIMessage(content="[GREETING] Hello! Welcome to NTI. How can I help you with NTI programs today?")]
     )
-    state_en = build_main_assistant(pipe_en, llm=llm_en).invoke_state(
+    state_en = build_main_assistant(pipe_en, llm=llm_en, enable_memory=False).invoke_state(
         ChatRequest(session_id="s-en", message="Hello!", lang="en")
     )
     assert len(llm_en.invocations) == 1
@@ -162,7 +165,7 @@ def test_simple_english_and_arabic_greetings_respond_directly_without_tool_calls
     llm_ar = _MockToolCallingLLM(
         [AIMessage(content="[GREETING] وعليكم السلام ورحمة الله وبركاته! أهلاً بيك في NTI، أقدر أساعدك إزاي؟")]
     )
-    state_ar = build_main_assistant(pipe_ar, llm=llm_ar).invoke_state(
+    state_ar = build_main_assistant(pipe_ar, llm=llm_ar, enable_memory=False).invoke_state(
         ChatRequest(session_id="s-ar", message="السلام عليكم", lang="ar")
     )
     assert len(llm_ar.invocations) == 1
@@ -190,7 +193,7 @@ def test_standalone_thanks_farewells_and_combined_conversational_respond_directl
     for user_msg, lang, scripted_reply in conversational_cases:
         pipe = _StubRagPipeline()
         llm = _MockToolCallingLLM([AIMessage(content=scripted_reply)])
-        state = build_main_assistant(pipe, llm=llm).invoke_state(
+        state = build_main_assistant(pipe, llm=llm, enable_memory=False).invoke_state(
             ChatRequest(session_id="s-conv", message=user_msg, lang=lang)
         )
         assert len(llm.invocations) == 1
@@ -229,7 +232,7 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
                 )
             ]
         )
-        state = build_main_assistant(pipe, llm=llm).invoke_state(
+        state = build_main_assistant(pipe, llm=llm, enable_memory=False).invoke_state(
             ChatRequest(session_id="s-mix", message=query, lang=lang)
         )
         # Bypassed Pass 2 and returned verbatim RAG response without prepending/appending greeting/farewell
@@ -249,14 +252,14 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
             ),
         ]
     )
-    st_p = build_main_assistant(pipe_p, llm=llm_p).invoke_state(
+    st_p = build_main_assistant(pipe_p, llm=llm_p, enable_memory=False).invoke_state(
         ChatRequest(session_id="s-mix-p", message="Thanks! Can you check my eligibility?", lang="en")
     )
     assert st_p["selected_tool"] == "personalization"
     assert st_p["execution_status"] == "executed"
     assert pipe_p.calls == []
 
-    # 3. Complaint + farewell -> invokes `complaints`
+    # 3. Complaint + farewell -> invokes `complaints` (in the ToolNode, no Pass 2)
     pipe_c = _StubRagPipeline()
     llm_c = _MockToolCallingLLM(
         [
@@ -264,14 +267,13 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
                 content="",
                 tool_calls=[{"id": "c_c", "name": "complaints", "args": {"query": "I want to submit a complaint. Goodbye!"}}],
             ),
-            AIMessage(content="The Complaints tool is not implemented yet."),
         ]
     )
-    st_c = build_main_assistant(pipe_c, llm=llm_c).invoke_state(
+    st_c = build_main_assistant(pipe_c, llm=llm_c, enable_memory=False).invoke_state(
         ChatRequest(session_id="s-mix-c", message="I want to submit a complaint. Goodbye!", lang="en")
     )
     assert st_c["selected_tool"] == "complaints"
-    assert st_c["execution_status"] == "not_implemented"
+    assert st_c["execution_status"] == "executed"
     assert pipe_c.calls == []
 
 
@@ -307,7 +309,7 @@ def test_knowledge_tool_skips_pass_2_and_preserves_exact_rag_response():
                 ),
             ]
         )
-        state = build_main_assistant(pipe, llm=llm).invoke_state(
+        state = build_main_assistant(pipe, llm=llm, enable_memory=False).invoke_state(
             ChatRequest(session_id="s-q", message=query, lang=lang)
         )
 
@@ -390,7 +392,7 @@ def test_personalization_returns_directly_without_agent_pass_2():
             ),
         ]
     )
-    agent = build_main_assistant(pipe, llm=llm)
+    agent = build_main_assistant(pipe, llm=llm, enable_memory=False)
     state = agent.invoke_state(ChatRequest(session_id="s-loop", message="Recommend a track", lang="en"))
 
     assert len(llm.invocations) == 1
@@ -400,7 +402,7 @@ def test_personalization_returns_directly_without_agent_pass_2():
 
 
 def test_placeholder_tools_retain_pass_2_post_tool_behavior_without_calling_rag():
-    for tool_name in ("complaints", "interview"):
+    for tool_name in ("interview",):
         pipe = _StubRagPipeline()
         llm = _MockToolCallingLLM(
             [
@@ -417,7 +419,7 @@ def test_placeholder_tools_retain_pass_2_post_tool_behavior_without_calling_rag(
                 AIMessage(content=f"Sorry, the {tool_name} tool is not available yet."),
             ]
         )
-        agent = build_main_assistant(pipe, llm=llm)
+        agent = build_main_assistant(pipe, llm=llm, enable_memory=False)
         state = agent.invoke_state(ChatRequest(session_id="s-ph", message="test request", lang="en"))
 
         # Placeholder tools still loop back to Agent (Pass 2)
@@ -570,7 +572,7 @@ def test_fastapi_invokes_llm_agent_and_preserves_api_contract():
             ),
         ]
     )
-    agent = build_main_assistant(pipe, llm=llm)
+    agent = build_main_assistant(pipe, llm=llm, enable_memory=False)
     client = TestClient(create_app(get_assistant=lambda: agent))
 
     r = client.post(
@@ -597,7 +599,7 @@ def test_fastapi_invokes_llm_agent_and_preserves_api_contract():
             ),
         ]
     )
-    broken_agent = build_main_assistant(_StubRagPipeline(exc=RuntimeError("LLM unavailable")), llm=broken_llm)
+    broken_agent = build_main_assistant(_StubRagPipeline(exc=RuntimeError("LLM unavailable")), llm=broken_llm, enable_memory=False)
     broken_client = TestClient(create_app(get_assistant=lambda: broken_agent))
     err = broken_client.post("/chat", json={"session_id": "web-1", "message": "What is NTI?", "lang": "en"})
     assert err.status_code == 502
