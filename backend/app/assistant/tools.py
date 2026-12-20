@@ -5,7 +5,8 @@ shared ``ToolNode`` (NOT as separate LangGraph graph nodes):
 
 1. ``knowledge``       — IMPLEMENTED: wraps the existing production ``RagPipeline``.
 2. ``personalization`` — PLACEHOLDER: profile analysis, eligibility checks, recommendations.
-3. ``complaints``      — PLACEHOLDER: complaint classification and handling.
+3. ``complaints``      — IMPLEMENTED: the LLM selects it; the graph runs it in the dedicated
+                          ``complaint`` node (multi-turn, see ``app.assistant.complaint``).
 4. ``interview``       — PLACEHOLDER: interactive mock interview workflows.
 """
 
@@ -18,7 +19,10 @@ import json
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 
+from app import config
+from app.assistant.complaint import ComplaintContext, run_complaint
 from app.assistant.state import ToolSlot
+from app.catalog.loader import load_programs
 from app.chat.rag_pipeline import RagPipeline
 from app.contract import ChatRequest, ChatResponse, Lang
 
@@ -138,8 +142,40 @@ def make_knowledge_tool(pipeline: RagPipeline) -> ToolRegistration:
     )
 
 
-def build_default_registry(pipeline: RagPipeline) -> ToolRegistry:
-    """Build the 4-tool registry with Knowledge implemented and 3 placeholders."""
+def default_complaint_context(text_llm=None) -> ComplaintContext:
+    """The approved programs (names, pages, contact emails) and the Contact Us page."""
+    return ComplaintContext(
+        programs=load_programs(allowed_domain=config.ALLOWED_SOURCE_DOMAIN),
+        contact_us_url=config.CONTACT_URL,
+        text_llm=text_llm,
+    )
+
+
+def make_complaints_tool(ctx: ComplaintContext) -> ToolRegistration:
+    """The complaint tool. In the graph the ``complaint`` node runs it with the session's progress;
+    this handler is the one-turn version (no progress), used if it is executed on its own."""
+
+    def _run(request: ChatRequest) -> ChatResponse:
+        response, _progress = run_complaint(ctx, request, held=None)
+        return response
+
+    return ToolRegistration(
+        name="complaints",
+        implemented=True,
+        description=(
+            "Use when the user is unhappy with NTI, reports a problem with NTI services, training, "
+            "staff, the website or administration, or wants to file a complaint. Also use for the "
+            "user's answers while a complaint is in progress (what happened, which program) or to "
+            "cancel it. It drafts a complaint email the user sends themselves; nothing is sent."
+        ),
+        handler=_run,
+    )
+
+
+def build_default_registry(
+    pipeline: RagPipeline, complaint_ctx: ComplaintContext | None = None
+) -> ToolRegistry:
+    """Build the 4-tool registry: Knowledge and Complaints implemented, 2 placeholders."""
     registry = ToolRegistry()
 
     registry.register(make_knowledge_tool(pipeline))
@@ -161,22 +197,7 @@ def build_default_registry(pipeline: RagPipeline) -> ToolRegistry:
         )
     )
 
-    registry.register(
-        ToolRegistration(
-            name="complaints",
-            implemented=False,
-            description=(
-                "Intended for complaint classification, formal complaint intake, and complaint "
-                "handling when the user wants to file or report a complaint about NTI services, "
-                "training, or administration. Placeholder only (not yet implemented)."
-            ),
-            handler=None,
-            future_integration_note=(
-                "Connect future complaints tool here "
-                "(can reuse app.chat.complaint and app.privacy.scrub)."
-            ),
-        )
-    )
+    registry.register(make_complaints_tool(complaint_ctx or default_complaint_context()))
 
     registry.register(
         ToolRegistration(

@@ -565,21 +565,23 @@ Copy `.env.example` to `.env` (it is git-ignored) and fill it in. The backend re
 
 Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never commit a real key.
 
-## Agents (chat structure)
+## Assistant (chat structure)
 
-`POST /chat` goes through `app/agents/orchestrator.py`, which picks one agent per message:
+`POST /chat` goes through `app/assistant/graph.py`, a LangGraph graph with per-session memory
+(SQLite checkpoint while the session is active):
 
-| Message | Agent | Uses a model? |
-|---|---|---|
-| greeting, thanks, "who are you" | `courtesy` | no |
-| where is NTI / a Creativa hub | `location` | no |
-| which tracks does X have | `tracks` | no |
-| complaint | `complaint` (drafts an email; the visitor sends it) | writes the draft, template as fallback |
-| prepare an application / what is open | `programs` (`prepare`, `list_available`) | reads the profile only |
-| anything else | `question` = the RAG pipeline (retrieve, rerank, generate), unchanged | yes |
+```
+START -> agent --(knowledge, personalization, interview)--> tools (ToolNode) --> ... --> update_memory -> END
+         agent --(complaints)--> complaint ----------------------------------------> update_memory -> END
+         agent --(greeting, no tool)-------------------------------------------------> update_memory -> END
+```
 
-Each agent is `(ctx, request, session) -> ChatResponse`; to add one, write the function, add its
-intent in `app/chat/intent.py` and register it in the orchestrator. Sessions live in memory
-(`app/agents/session.py`). The catalog (`app/catalog/*.yaml`) holds the approved programs, tracks
-and places; `data/pages/` holds the pages the catalog was checked against. `app/contract.py` only
-gained fields with defaults, so the other workstreams are unaffected.
+- `agent`: the LLM picks a tool (`app/assistant/tools.py`) or answers a greeting.
+- `complaint` (`app/assistant/complaint.py`): runs when the LLM picks `complaints`. It asks for what
+  happened and which program (at most two questions), then drafts an email the visitor sends
+  themselves (`ChatResponse.complaint`); nothing is sent. Personal data is scrubbed before the model
+  writes the draft, and a fixed template is used if the model fails or its draft fails the checks
+  (`app/chat/complaint.py`). The progress is kept in `state["complaint"]`, so the next message
+  continues it; the agent is told a complaint is in progress. A different request drops an
+  unfinished complaint. With session memory off, a complaint is one message only.
+- The catalog (`app/catalog/*.yaml`) holds the approved programs and their contact emails.
