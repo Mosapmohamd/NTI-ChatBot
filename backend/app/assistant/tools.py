@@ -139,25 +139,27 @@ def make_knowledge_tool(pipeline: RagPipeline) -> ToolRegistration:
 
 
 def build_default_registry(pipeline: RagPipeline) -> ToolRegistry:
-    """Build the 4-tool registry with Knowledge implemented and 3 placeholders."""
+    """Build the 4-tool registry with Knowledge and Personalization implemented."""
     registry = ToolRegistry()
 
     registry.register(make_knowledge_tool(pipeline))
 
+    from app.assistant.personalization import build_personalization_service
+
+    personalization = build_personalization_service(pipeline)
+
     registry.register(
         ToolRegistration(
             name="personalization",
-            implemented=False,
+            implemented=True,
             description=(
-                "Intended for user profile analysis, individual eligibility checks based on "
-                "the user's personal background, and personalized NTI program or track "
-                "recommendations. Placeholder only (not yet implemented)."
+                "Use for personal application and eligibility requests: 'I want to apply', "
+                "'عايز أقدم', 'عايزة أقدم', 'أقدر أقدم؟', 'check if I am eligible', "
+                "'recommend a program or track for me', or answers containing the visitor's "
+                "qualification, age, field of study, skills or goal. Do not use for general "
+                "facts about eligibility rules or application steps."
             ),
-            handler=None,
-            future_integration_note=(
-                "Connect future personalization tool here "
-                "(can reuse app.chat.profile and app.catalog.rules)."
-            ),
+            handler=personalization.handle,
         )
     )
 

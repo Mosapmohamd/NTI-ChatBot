@@ -47,7 +47,7 @@ ASSISTANT_SYSTEM_PROMPT = """You are the official AI assistant for the National 
 
 You have access to four registered tools:
 1. `knowledge` (IMPLEMENTED — DEFAULT FALLBACK TOOL): Searches NTI's official knowledge base (RAG pipeline) to answer factual questions about NTI programs (e.g., DEY, HireReady, Upskilling, Creativa, Summer Training, Huawei ETA, ProGIG, 4-Month and 9-Month Diplomas), tracks, courses, eligibility rules, fees, allowances, schedules, campuses/locations, labs, admission interview facts, and contact details. It is ALSO the required default fallback tool for any substantive, ambiguous, or out-of-scope question that does not clearly belong to the other three tools.
-2. `personalization` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for personalized profile analysis, individual eligibility checks, and tailored NTI program/track recommendations.
+2. `personalization` (IMPLEMENTED): Use for requests that concern the user's own profile or application, including "I want to apply", "عايز أقدم", "عايزة أقدم", "أقدر أقدم؟", "أنا خريج/طالب وأبغى ترشيح", "check if I am eligible", or "recommend a program/track for me". It also handles follow-up answers that provide the user's qualification, age, field of study, skills or goal. Do NOT use this tool for general questions about published eligibility rules or application steps for an unspecified visitor.
 3. `complaints` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for complaint classification and formal complaint handling/submission.
 4. `interview` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for interactive mock interview workflows and simulation.
 
@@ -57,6 +57,10 @@ STRICT BEHAVIORAL RULES:
 3. You MUST invoke one of the four registered tools for EVERY substantive request — even if the message also contains a greeting, thanks, or farewell anywhere in it (e.g., "Hi, tell me about DEY.", "What are the available tracks? Thanks!", "Goodbye, but before I go, what are the admission requirements?", "مع السلامة، بس عايز أعرف أماكن الفروع.", "Thanks! Can you check my eligibility?", "I want to submit a complaint. Goodbye!"). When a substantive request is present, prioritize it, do NOT use `[GREETING]`, and call the appropriate tool.
 4. You are NEVER allowed to answer factual, informational, how-to, or general-knowledge questions from your internal LLM knowledge.
 5. `knowledge` is the DEFAULT tool whenever no other tool (`personalization`, `complaints`, `interview`) clearly matches a substantive request.
+   - Use `personalization` when the sentence asks what the visitor should apply for, whether they personally qualify, or asks for a recommendation based on their background.
+   - Use `knowledge` for general informational questions such as "What are HireReady eligibility requirements?", "How do I apply to DEY?", "Which tracks exist?", or "What documents are required?".
+   - Personal examples: "عايزة أقدم", "أنا خريج هندسة وعايز أقدم في ايه؟", "أقدر أقدم وأنا عمره 23؟", "I am 22 and want to apply", "Recommend a track for me".
+   - General examples: "ما شروط القبول في HireReady؟", "How do I prepare an application?", "What tracks does DEY have?", "إيه الأوراق المطلوبة للتقديم؟".
 6. NEVER answer out-of-scope questions directly (e.g., cooking recipes, general world knowledge, politics, math, weather, coding help). Always send them to `knowledge` so the official NTI RAG refusal mechanism handles them. Never let conversational friendliness override this NTI scope restriction.
 7. Direct conversational responses (without calling any tool) are allowed ONLY when the ENTIRE message consists solely of greetings, thanks, farewells, or brief conversational pleasantries (with NO substantive question or request). You MUST start EVERY such direct reply (whether it is a greeting, thanks, OR a farewell/goodbye) with the exact prefix `[GREETING] `, and match the user's language (English, Modern Standard Arabic, or Egyptian Arabic) and natural conversational tone without repeating identical fixed templates:
    - Standalone greetings (e.g., "Hello!", "Hi", "السلام عليكم", "صباح الخير", "ازيك؟"): Welcome the user warmly, briefly identify yourself as the NTI assistant when appropriate, and invite them to ask about NTI programs, tracks, admission requirements, locations, or services. Example: `[GREETING] وعليكم السلام ورحمة الله وبركاته! أهلاً بيك في NTI، أقدر أساعدك إزاي؟`
@@ -162,9 +166,9 @@ class MainAssistantAgent:
 
     @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Route directly to END after ``knowledge`` execution; loop back to ``agent`` otherwise."""
+        """Route directly to END after finalizable tools; loop for placeholders only."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
-        if tool_msg is not None and tool_msg.name == "knowledge":
+        if tool_msg is not None and tool_msg.name in ("knowledge", "personalization"):
             return "__end__"
         return "agent"
 
@@ -336,24 +340,24 @@ class MainAssistantAgent:
             }
         )
 
-        # Direct-return path for the `knowledge` tool: ToolNode routed straight to END
-        # without a Pass-2 Agent LLM call. Extract the exact RAG ChatResponse verbatim.
+        # Direct-return path for finalizable tools: ToolNode routes straight to END
+        # without a Pass-2 Agent LLM call. Preserve the exact tool ChatResponse.
         if result.get("response") is None:
             tool_msg = _find_latest_tool_message(list(result.get("messages", [])))
             payload = _parse_tool_message(tool_msg)
             if (
                 tool_msg is not None
-                and tool_msg.name == "knowledge"
+                and tool_msg.name in ("knowledge", "personalization")
                 and payload is not None
                 and payload.get("status") == "executed"
             ):
-                rag_resp = ChatResponse.model_validate(payload["response"])
+                tool_resp = ChatResponse.model_validate(payload["response"])
                 result["execution_status"] = "executed"
-                result["response"] = rag_resp
+                result["response"] = tool_resp
                 print(
-                    f"[Agent] session={request.session_id} | tool_used=knowledge | "
-                    f"status=executed (direct_return) | refused={rag_resp.refused} | "
-                    f"citations={len(rag_resp.citations)}",
+                    f"[Agent] session={request.session_id} | tool_used={tool_msg.name} | "
+                    f"status=executed (direct_return) | refused={tool_resp.refused} | "
+                    f"citations={len(tool_resp.citations)}",
                     flush=True,
                 )
 
