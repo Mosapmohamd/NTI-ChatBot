@@ -118,3 +118,20 @@
 .nti-chat-program-card .nti-chat-program-en{margin:3px 0 6px;font-size:12px;color:#52697d}
 .nti-chat-program-card ul{margin:7px 0;padding-inline-start:20px}
 .nti-chat-program-card a{display:inline-block;margin-top:7px;color:#075599;font-weight:600;text-decoration:underline}
+
+/* Complaint email card: the visitor edits it and sends it from their own mail account. */
+.nti-chat-complaint-card{margin-top:10px;padding:12px;border:1px solid #d4e1eb;border-radius:10px;background:#f8fbfd;display:grid;gap:8px}
+.nti-chat-complaint-card p{margin:0}
+.nti-chat-complaint-intro{font-weight:600;color:#0c4c7d}
+.nti-chat-complaint-field{display:grid;gap:3px;font-size:13px;font-weight:600}
+.nti-chat-complaint-field input,.nti-chat-complaint-field textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #c9d9e6;border-radius:7px;padding:7px 8px;font:inherit;font-weight:400;background:#fff;color:#17324a}
+.nti-chat-complaint-field input[readonly]{background:#eef3f7;color:#52697d}
+.nti-chat-complaint-field textarea{resize:vertical;min-height:120px}
+.nti-chat-complaint-personal{margin:0;padding:8px;border:1px dashed #b9cbda;border-radius:8px;display:grid;gap:6px}
+.nti-chat-complaint-personal legend{padding:0 4px;font-size:13px;font-weight:600}
+.nti-chat-complaint-note{font-size:12px;color:#52697d}
+.nti-chat-complaint-actions{display:flex;flex-wrap:wrap;gap:6px}
+.nti-chat-complaint-btn{display:inline-block;border:0;border-radius:8px;background:#0c4c7d;color:#fff;padding:8px 11px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.nti-chat-complaint-btn[hidden]{display:none}
+.nti-chat-complaint-btn:hover,.nti-chat-complaint-btn:focus-visible{background:#053a68;color:#fff}
+.nti-chat-complaint-status{font-size:12px;color:#1c6b3a}
