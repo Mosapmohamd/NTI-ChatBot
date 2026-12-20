@@ -14,7 +14,7 @@ shared ``ToolNode`` (NOT as separate LangGraph graph nodes):
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from typing import Annotated, Any
 
@@ -242,7 +242,11 @@ def build_default_registry(
         )
     )
 
-    registry.register(make_complaints_tool(complaint_ctx or default_complaint_context()))
+    # The complaints tool looks for a documented solution in the same sources as `knowledge`.
+    ctx = complaint_ctx or default_complaint_context()
+    if ctx.find_solution is None:
+        ctx = replace(ctx, find_solution=pipeline.answer)
+    registry.register(make_complaints_tool(ctx))
 
     registry.register(
         ToolRegistration(
