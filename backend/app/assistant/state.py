@@ -1,37 +1,58 @@
-"""LangGraph state schema for the LLM-driven Single Main Assistant Agent Node with Tool Calling.
+"""LangGraph state schema for the Main Assistant Agent with Temporary Per-Session Memory.
 
-Stateless across requests in this phase (no Session Memory, no Checkpointer) while using
-LangGraph's standard ``messages`` channel for the Agent <-> ToolNode cycle and keeping
-``session_id`` ready for a future Memory phase.
+- ``messages`` holds ONLY the current turn's LangGraph tool-calling scratchpad
+  (HumanMessage -> AIMessage(tool_calls) -> ToolMessage -> optional AIMessage).
+  It resets cleanly on each new turn so intermediate tool payloads never pollute future turns.
+- ``structured_state``, ``recent_messages``, ``pending_summary_messages``, and
+  ``rolling_summary`` persist across turns within an active session via ``SqliteSaver``.
 """
 
 from __future__ import annotations
 
 from typing import Annotated, Literal, TypedDict
 
-from langchain_core.messages import AnyMessage
-from langgraph.graph.message import add_messages
+from langchain_core.messages import AnyMessage, HumanMessage
 
+from app.assistant.memory import ChatTurnMessage, StructuredMemory
 from app.contract import ChatResponse, Lang
 
 ToolSlot = Literal["personalization", "knowledge", "complaints", "interview"]
-ExecutionStatus = Literal["executed", "not_implemented", "direct"]
+ExecutionStatus = Literal["executed", "not_implemented", "direct", "clarification"]
+
+
+def _turn_messages_reducer(
+    existing: list[AnyMessage] | None,
+    update: list[AnyMessage] | None,
+) -> list[AnyMessage]:
+    """Reset the per-turn tool-calling scratchpad on a new HumanMessage; append within a turn."""
+    if not update:
+        return list(existing or [])
+    if len(update) == 1 and isinstance(update[0], HumanMessage):
+        return list(update)
+    return [*list(existing or []), *list(update)]
 
 
 class AssistantState(TypedDict, total=False):
-    """State passed between the single Main Assistant Agent Node and the shared ToolNode."""
+    """State persisted per active session (thread_id == session_id) in LangGraph SQLite."""
 
-    # Standard LangGraph tool-calling message channel (scoped to a single request; no persistence)
-    messages: Annotated[list[AnyMessage], add_messages]
+    # Per-turn tool-calling message channel (reset at the start of each new user turn)
+    messages: Annotated[list[AnyMessage], _turn_messages_reducer]
 
-    # Request inputs (session_id preserved for API contract & future Memory phase)
+    # Current request inputs (original user message kept separate from rewritten_query)
     session_id: str
     message: str
     lang: Lang
+    rewritten_query: str | None
 
-    # Observability metadata recorded from the LLM's tool-calling decision
+    # Temporary per-session conversational memory (persisted only while session is active)
+    structured_state: StructuredMemory
+    recent_messages: list[ChatTurnMessage]
+    pending_summary_messages: list[ChatTurnMessage]
+    rolling_summary: str
+
+    # Observability metadata recorded for the current turn
     selected_tool: ToolSlot | None
     execution_status: ExecutionStatus
 
-    # Final structured API response
+    # Final structured API response for the current turn
     response: ChatResponse | None

@@ -400,11 +400,34 @@
   const apiEndpoint = String(cfg.CHAT_ENDPOINT || "/chat");
   const requestTimeout = Number(cfg.REQUEST_TIMEOUT_MS) || 60000;
   const sessionKey = "nti-fastapi-session-id";
+  const createSessionId = () => window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
   let sessionId = sessionStorage.getItem(sessionKey);
   if (!sessionId) {
-    sessionId = window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+    sessionId = createSessionId();
     sessionStorage.setItem(sessionKey, sessionId);
   }
+  let sessionUsed = turns.length > 0;
+
+  function terminateSession(id, { useBeacon = false } = {}) {
+    if (!id || !apiBase) return;
+    const encoded = encodeURIComponent(id);
+    if (useBeacon && typeof navigator.sendBeacon === "function") {
+      try { navigator.sendBeacon(apiBase + "/sessions/" + encoded + "/terminate"); return; } catch {}
+    }
+    try { fetch(apiBase + "/sessions/" + encoded, { method: "DELETE", keepalive: true }).catch(() => {}); } catch {}
+  }
+
+  window.addEventListener("pagehide", event => {
+    if (event.persisted || !sessionId || !sessionUsed) return;
+    const closingId = sessionId;
+    sessionId = "";
+    sessionUsed = false;
+    try {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem(storageKey);
+    } catch {}
+    terminateSession(closingId, { useBeacon: true });
+  });
 
   async function ask(question, label = question, choice, browseTracks = false, control = '') {
     if (active || !label) return;
@@ -428,8 +451,13 @@
     }, requestTimeout);
     try {
       if (!apiBase) throw new Error('لم يتم ضبط عنوان FastAPI في إعدادات الشات.');
+      if (!sessionId) {
+        sessionId = createSessionId();
+        sessionStorage.setItem(sessionKey, sessionId);
+      }
+      sessionUsed = true;
       const endpoint = apiEndpoint.startsWith('/') ? apiEndpoint : '/' + apiEndpoint;
-      const response = await fetch(apiBase + endpoint, {
+      const sendChat = () => fetch(apiBase + endpoint, {
         method: 'POST',
         signal: request.signal,
         headers: {'Content-Type':'application/json','Accept':'application/json'},
@@ -439,6 +467,13 @@
           lang: /[\u0600-\u06ff]/u.test(question) ? 'ar' : 'en'
         })
       });
+      let response = await sendChat();
+      if (response.status === 410) {
+        // Session expired or terminated on the backend: rotate to a fresh session_id and retry once.
+        sessionId = createSessionId();
+        sessionStorage.setItem(sessionKey, sessionId);
+        response = await sendChat();
+      }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = result.detail ?? result.message ?? result.error;
@@ -496,9 +531,13 @@
   byId('reset').onclick = () => {
     active?.abort();
     active = undefined;
+    const oldSessionId = sessionId;
     turns = [];
-    sessionId = window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+    sessionStorage.removeItem(sessionKey);
+    sessionId = createSessionId();
+    sessionUsed = false;
     sessionStorage.setItem(sessionKey, sessionId);
+    terminateSession(oldSessionId, { useBeacon: false });
     selection = '';
     conversationState = null;
     send.disabled = false;
