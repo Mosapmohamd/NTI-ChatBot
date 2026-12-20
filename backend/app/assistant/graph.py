@@ -5,6 +5,7 @@ Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session i
     Knowledge:   START -> agent (Pass 1) -> tools (ToolNode) -> update_memory -> END
     Other Tools: START -> agent (Pass 1) -> tools (ToolNode) -> agent (Pass 2) -> update_memory -> END
     Greeting:    START -> agent (Pass 1) --------------------------------------> update_memory -> END
+    Complaint:   START -> agent (Pass 1) -> tools (ToolNode) ---------------------> update_memory -> END
 
 - ONE Main Assistant Agent Node (``agent``): uses native LLM tool calling with active session
   memory context (structured state, rolling summary, recent messages) to select a tool or
@@ -12,7 +13,10 @@ Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session i
 - ONE shared LangGraph ``ToolNode`` (``tools``): executes the 4 callable tools.
   - ``knowledge`` bypasses Pass 2 (routes directly to ``update_memory -> END``), preserving
     the exact grounded RAG ``ChatResponse`` verbatim.
-  - ``personalization``, ``complaints``, ``interview`` keep their Pass-2 behavior.
+  - ``complaints`` also bypasses Pass 2 (the drafted email is returned as written). It reads the
+    graph state injected by the ToolNode and saves its progress in ``state['complaint']`` with a
+    ``Command``, so the next turn continues the complaint.
+  - ``personalization`` and ``interview`` keep their Pass-2 behavior.
 - ONE lightweight ``update_memory`` node (NO Agent LLM call): records the original user
   message and final assistant response, updates structured state and recent messages, and
   triggers incremental LLM rolling summarization only when the pending threshold is reached.
@@ -30,6 +34,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from app import config
+from app.assistant.complaint import ComplaintContext
 from app.assistant.llm_adapter import ToolCallingLLM, make_tool_calling_llm
 from app.assistant.memory import (
     TextLLM,
@@ -40,7 +45,7 @@ from app.assistant.memory import (
 )
 from app.assistant.session_store import SessionStore
 from app.assistant.state import AssistantState, ToolSlot
-from app.assistant.tools import ToolRegistry, build_default_registry
+from app.assistant.tools import ToolRegistry, build_default_registry, default_complaint_context
 from app.chat.rag_pipeline import RagPipeline
 from app.contract import ChatRequest, ChatResponse
 
@@ -55,7 +60,7 @@ ASSISTANT_SYSTEM_PROMPT = """You are the official AI assistant for the National 
 You have access to four registered tools:
 1. `knowledge` (IMPLEMENTED — DEFAULT FALLBACK TOOL): Searches NTI's official knowledge base (RAG pipeline) to answer factual questions about NTI programs (e.g., DEY, HireReady, Upskilling, Creativa, Summer Training, Huawei ETA, ProGIG, 4-Month and 9-Month Diplomas), tracks, courses, eligibility rules, fees, allowances, schedules, campuses/locations, labs, admission interview facts, and contact details. It is ALSO the required default fallback tool for any substantive, ambiguous, or out-of-scope question that does not clearly belong to the other three tools.
 2. `personalization` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for personalized profile analysis, individual eligibility checks, and tailored NTI program/track recommendations.
-3. `complaints` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for complaint classification and formal complaint handling/submission.
+3. `complaints` (IMPLEMENTED): For a user who is unhappy, reports a problem with NTI services, training, staff, the website or administration, or wants to file a complaint. It asks for what happened and which program (at most two questions) and drafts a complaint email the user sends themselves. While a complaint is in progress, call it again for the user's answers or to cancel.
 4. `interview` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for interactive mock interview workflows and simulation.
 
 STRICT BEHAVIORAL RULES:
@@ -71,7 +76,7 @@ STRICT BEHAVIORAL RULES:
    - Standalone farewells / conversation closings (e.g., "Goodbye!", "Bye", "See you later.", "مع السلامة", "تمام مع السلامة", "تمام مع السلامة يصاحبي", "سلام", "أشوفك على خير"): Respond directly with a friendly, concise closing appropriate to the user's language, WITHOUT unnecessary follow-up questions and WITHOUT calling `knowledge`. ALWAYS include the `[GREETING] ` prefix on farewells too! Example: `[GREETING] مع السلامة! نتمنى لك التوفيق، ومستنيينك في أي وقت لو احتجت مساعدة.`
    - Combined conversational-only messages (e.g., "Hello, how are you? Goodbye!", "السلام عليكم، إزيك؟ مع السلامة.", "Thanks, goodbye!", "شكراً، مع السلامة."): Respond with one natural, concise direct reply prefixed with `[GREETING] ` without calling any tool.
    - Conversational continuity: Do not invent user details or claim to remember information not present in the available conversation context.
-8. Do NOT fabricate or invent results from placeholder tools (`personalization`, `complaints`, `interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
+8. Do NOT fabricate or invent results from placeholder tools (`personalization`, `interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
 9. Preserve the result returned by the selected tool. Always respond in the user's language (Arabic for Arabic queries, English for English queries).
 """
 
@@ -137,9 +142,11 @@ class MainAssistantAgent:
         summary_threshold: int | None = None,
         summary_max_chars: int | None = None,
         summary_timeout: float | None = None,
+        complaint_ctx: ComplaintContext | None = None,
         system_prompt: str = ASSISTANT_SYSTEM_PROMPT,
     ) -> None:
         self.registry = registry
+        self._complaint_ctx = complaint_ctx or default_complaint_context()
         self._llm = llm
         self.session_store = session_store
         self._summary_llm = summary_llm
@@ -187,9 +194,10 @@ class MainAssistantAgent:
 
     @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Bypass Pass 2 for ``knowledge`` (go straight to ``update_memory``); loop to ``agent`` otherwise."""
+        """Bypass Pass 2 for ``knowledge`` and ``complaints`` (straight to ``update_memory``); loop to
+        ``agent`` otherwise."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
-        if tool_msg is not None and tool_msg.name == "knowledge":
+        if tool_msg is not None and tool_msg.name in ("knowledge", "complaints"):
             return "update_memory"
         return "agent"
 
@@ -216,6 +224,14 @@ class MainAssistantAgent:
                 "ACTIVE SESSION CONVERSATION MEMORY (use ONLY to understand follow-up references; "
                 "NEVER treat memory as a substitute for the official NTI knowledge base):\n"
                 f"{memory_block}"
+            )
+        held = state.get("complaint")
+        if held:
+            waiting = "what happened" if not held.get("problem") else "which NTI program it is about"
+            system_parts.append(
+                "COMPLAINT IN PROGRESS: the assistant asked the user for "
+                f"{waiting}. If this message answers it, adds to the complaint or cancels it, "
+                "call `complaints`. Otherwise choose the tool for the new request."
             )
         system_content = "\n\n".join(system_parts)
 
@@ -494,6 +510,8 @@ class MainAssistantAgent:
         }
         if execution_status is not None:
             out["execution_status"] = execution_status
+        if state.get("selected_tool") != "complaints":
+            out["complaint"] = None  # the user moved on: an unfinished complaint is dropped
         return out
 
     # ---- Public API ----
@@ -545,9 +563,9 @@ def build_main_assistant(
     summary_llm: TextLLM | None = None,
     rewrite_llm: TextLLM | None = None,
     enable_memory: bool | None = None,
+    complaint_llm: TextLLM | None = None,
 ) -> MainAssistantAgent:
     """Build the production MainAssistantAgent with existing LLM, 4 tools, and optional SQLite memory."""
-    registry = build_default_registry(pipeline)
     tool_llm = llm or make_tool_calling_llm()
 
     use_memory = config.SESSION_MEMORY_ENABLED if enable_memory is None else enable_memory
@@ -566,10 +584,19 @@ def build_main_assistant(
         if r_llm is None:
             r_llm = shared_text_llm
 
+    c_llm = complaint_llm
+    if c_llm is None:
+        from app.chat.llm import make_llm
+
+        c_llm = make_llm(timeout=config.SESSION_SUMMARY_TIMEOUT)
+    complaint_ctx = default_complaint_context(text_llm=c_llm)
+    registry = build_default_registry(pipeline, complaint_ctx)
+
     return MainAssistantAgent(
         registry,
         tool_llm,
         session_store=store,
         summary_llm=s_llm,
         rewrite_llm=r_llm,
+        complaint_ctx=complaint_ctx,
     )

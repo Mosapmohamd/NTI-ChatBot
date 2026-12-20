@@ -96,7 +96,8 @@ def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
     # 4. Placeholder registrations still forbid direct execution
     registry = agent.registry
     assert registry.is_implemented("knowledge") is True
-    for placeholder in ("personalization", "complaints", "interview"):
+    assert registry.is_implemented("complaints") is True
+    for placeholder in ("personalization", "interview"):
         assert registry.is_implemented(placeholder) is False
         assert registry.get(placeholder).handler is None
         try:
@@ -223,7 +224,7 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
     assert st_p["execution_status"] == "not_implemented"
     assert pipe_p.calls == []
 
-    # 3. Complaint + farewell -> invokes `complaints`
+    # 3. Complaint + farewell -> invokes `complaints` (in the ToolNode, no Pass 2)
     pipe_c = _StubRagPipeline()
     llm_c = _MockToolCallingLLM(
         [
@@ -231,14 +232,13 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
                 content="",
                 tool_calls=[{"id": "c_c", "name": "complaints", "args": {"query": "I want to submit a complaint. Goodbye!"}}],
             ),
-            AIMessage(content="The Complaints tool is not implemented yet."),
         ]
     )
     st_c = build_main_assistant(pipe_c, llm=llm_c, enable_memory=False).invoke_state(
         ChatRequest(session_id="s-mix-c", message="I want to submit a complaint. Goodbye!", lang="en")
     )
     assert st_c["selected_tool"] == "complaints"
-    assert st_c["execution_status"] == "not_implemented"
+    assert st_c["execution_status"] == "executed"
     assert pipe_c.calls == []
 
 
@@ -374,7 +374,7 @@ def test_no_infinite_agent_tool_loops_on_placeholder_pass_2():
 
 
 def test_placeholder_tools_retain_pass_2_post_tool_behavior_without_calling_rag():
-    for tool_name in ("personalization", "complaints", "interview"):
+    for tool_name in ("personalization", "interview"):
         pipe = _StubRagPipeline()
         llm = _MockToolCallingLLM(
             [

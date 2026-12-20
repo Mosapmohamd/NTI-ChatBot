@@ -13,6 +13,7 @@ from typing import Annotated, Literal, TypedDict
 
 from langchain_core.messages import AnyMessage, HumanMessage
 
+from app.assistant.complaint import ComplaintProgress
 from app.assistant.memory import ChatTurnMessage, StructuredMemory
 from app.contract import ChatResponse, Lang
 
@@ -49,6 +50,10 @@ class AssistantState(TypedDict, total=False):
     recent_messages: list[ChatTurnMessage]
     pending_summary_messages: list[ChatTurnMessage]
     rolling_summary: str
+
+    # A complaint being collected (problem, program, questions asked); None when there is none.
+    # Persisted with the session, so the next turn continues it.
+    complaint: ComplaintProgress | None
 
     # Observability metadata recorded for the current turn
     selected_tool: ToolSlot | None
