@@ -351,9 +351,11 @@ class MainAssistantAgent:
                         args["query"] = rw.query
                         rewritten_query = rw.query
                     else:
-                        args["query"] = raw_query
+                        # Preserve the user's exact original query when no contextual rewrite occurred
+                        # so the Agent LLM cannot accidentally degrade RAG retrieval by rephrasing it.
+                        args["query"] = state["message"]
                 else:
-                    args["query"] = raw_query
+                    args["query"] = state["message"]
             else:
                 args["query"] = raw_query
 
@@ -365,11 +367,21 @@ class MainAssistantAgent:
             id=ai_msg.id,
         )
         chosen_name = normalized_calls[0]["name"]
+        final_query = normalized_calls[0]["args"].get("query")
+        llm_query = (ai_msg.tool_calls[0].get("args") or {}).get("query")
         if not already_logged:
             print(
                 f"[Agent] session={session_id} | tool_selected={chosen_name} | lang={lang}",
                 flush=True,
             )
+        print(
+            f"[Query]\n"
+            f"  Before Rewrite : {state['message']}\n"
+            f"  LLM Tool Query : {llm_query}\n"
+            f"  After Rewrite  : {final_query}\n"
+            f"  Memory Rewrite : {rewritten_query is not None}",
+            flush=True,
+        )
         return {
             "messages": [normalized_msg],
             "selected_tool": chosen_name,
