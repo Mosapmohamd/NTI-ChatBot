@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
 from app.assistant.graph import build_main_assistant
@@ -18,6 +18,7 @@ from app.chat_api import (
     shutdown_default_session_store,
 )
 
+ENTRY_REDIRECTS = {"/index.html": "/", "/chatbot.html": "/?ask=open"}
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui"
 
 
@@ -114,6 +115,9 @@ def create_app(
 
         @app.middleware("http")
         async def serve_frontend_fallback(request: Request, call_next):
+            # The site has a single entry point, "/". Old entry points forward to it.
+            if request.method in ("GET", "HEAD") and request.url.path in ENTRY_REDIRECTS:
+                return RedirectResponse(ENTRY_REDIRECTS[request.url.path])
             response = await call_next(request)
             if response.status_code != 404 or request.method not in ("GET", "HEAD"):
                 return response

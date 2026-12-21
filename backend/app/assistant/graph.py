@@ -235,7 +235,7 @@ class MainAssistantAgent:
             )
         held = state.get("complaint")
         if held:
-            if held.get("checked") and held.get("problem"):
+            if held.get("offered") and held.get("problem"):
                 asked = (
                     "the assistant showed the official answer to the problem and asked whether the "
                     "user still wants to file a complaint"

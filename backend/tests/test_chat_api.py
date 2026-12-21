@@ -89,9 +89,13 @@ def test_cors_and_frontend_widget_assets_served(monkeypatch):
     assert home.status_code == 200
     assert "demo-chatbot.js" in home.text
 
-    chatbot = client.get("/chatbot.html")
-    assert chatbot.status_code == 200
-    assert "nti-chat-client.js" in chatbot.text
+    # One way in: "/" only. The old entry points just forward there, and the
+    # separate chat client is gone.
+    for old_entry, target in (("/index.html", "/"), ("/chatbot.html", "/?ask=open")):
+        moved = client.get(old_entry, follow_redirects=False)
+        assert moved.status_code == 307
+        assert moved.headers["location"] == target
+    assert client.get("/nti-chat-client.js").status_code == 404
 
     cfg = client.get("/nti-chat-config.js")
     assert cfg.status_code == 200

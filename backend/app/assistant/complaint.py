@@ -26,7 +26,8 @@ class ComplaintProgress(TypedDict):
     program_id: str | None
     problem: str  # scrubbed
     asks: int  # questions asked so far
-    checked: NotRequired[bool]  # a documented solution was looked up (and shown, if there was one)
+    checked: NotRequired[bool]  # the documented-solution lookup has run (once per complaint)
+    offered: NotRequired[bool]  # ...and it found one, which the visitor has been shown
 
 
 @dataclass(frozen=True)
@@ -63,7 +64,8 @@ def run_complaint(
         return _reply(copy.complaint_cancelled(lang)), None
     held = held or {"program_id": None, "problem": "", "asks": 0}
     checked = bool(held.get("checked"))
-    if checked and solved_my_problem(message):
+    offered = bool(held.get("offered"))
+    if offered and solved_my_problem(message):
         return _reply(copy.complaint_solved(lang)), None
     problem = held["problem"]
     if not rules.problem_is_enough(problem):
@@ -78,7 +80,7 @@ def run_complaint(
         found = _documented_solution(ctx, lang, problem)
         if found is not None:
             keep: ComplaintProgress = {"program_id": program_id, "problem": problem,
-                                       "asks": held["asks"], "checked": True}
+                                       "asks": held["asks"], "checked": True, "offered": True}
             return _reply(f"{found.answer}\n\n{copy.complaint_solution_followup(lang)}",
                           citations=found.citations), keep
         checked = True
@@ -95,6 +97,8 @@ def run_complaint(
     progress: ComplaintProgress = {"program_id": program_id, "problem": problem, "asks": asks}
     if checked:
         progress["checked"] = True
+    if offered:
+        progress["offered"] = True
     if need == "problem":
         return _reply(copy.complaint_ask_problem(lang)), progress
     if need == "program":
