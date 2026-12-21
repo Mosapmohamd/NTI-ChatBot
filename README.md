@@ -439,7 +439,7 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
   .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
   ```
   - NTI Website + floating chat widget: `http://127.0.0.1:8000/`
-  - This is the only way to open the project. The team all use this one URL; `/chatbot.html` just forwards to `/?ask=open` (site with the chat already open).
+  - This is the only way to open the project, for everyone on the team. `/index.html` and `/chatbot.html` forward to it, and opening `index.html` as a file jumps to it.
   - Health check / Chat API: `GET http://127.0.0.1:8000/health`, `POST http://127.0.0.1:8000/chat` (`{"session_id": "...", "message": "...", "lang": "ar|en"}`)
   - Or start both containers via Compose: `docker compose up --build`
 - **Using `Retriever` directly in Python** (from `backend/`):
