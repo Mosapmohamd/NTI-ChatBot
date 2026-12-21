@@ -263,8 +263,34 @@ def _correct_arabic_stem(stem: str, *, allow_dist2: bool = True) -> str | None:
     return None
 
 
+# Unambiguous, high-frequency Egyptian shortened/typo forms that cannot be safely
+# handled by generic 1-char deletion on short words (exact normalized match only).
+_EXACT_AR_TYPOS: dict[str, str] = {
+    "تركات": "تراكات",
+    "التركات": "التراكات",
+    "تراكت": "تراكات",
+    "التراكت": "التراكات",
+    "كرسات": "كورسات",
+    "الكرسات": "الكورسات",
+    "مبادرت": "مبادرات",
+    "المبادرت": "المبادرات",
+    "مسارت": "مسارات",
+    "المسارت": "المسارات",
+    "مهارت": "مهارات",
+    "المهارت": "المهارات",
+    "انترفو": "انترفيو",
+    "الانترفو": "الانترفيو",
+    "كريتفا": "كريتيفا",
+    "هايريدي": "هاير ريدي",
+    "هايرريدى": "هاير ريدي",
+    "هايرريدي": "هاير ريدي",
+}
+
+
 def _correct_arabic_word(word: str) -> str:
     norm = _norm_ar(word)
+    if norm in _EXACT_AR_TYPOS:
+        return _EXACT_AR_TYPOS[norm]
     if norm in _AR_NORM_MAP or norm in _PROTECTED_NORM:
         return word
     # Prefer exact dist-1 match on whole word first
