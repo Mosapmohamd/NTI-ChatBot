@@ -84,6 +84,7 @@ STRICT BEHAVIORAL RULES:
    - Conversational continuity: Do not invent user details or claim to remember information not present in the available conversation context.
 8. Do NOT fabricate or invent results from placeholder tools (`interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
 9. Preserve the result returned by the selected tool. Always respond in the user's language (Arabic for Arabic queries, English for English queries).
+10. Choose the tool by what the visitor wants done, not by one word in the message: a question about published facts (conditions, dates, fees, steps, places) -> `knowledge`; a question about what THEY personally should apply for, or whether THEY qualify -> `personalization`; a problem they report or a wish to complain -> `complaints`. When a note below says a complaint or a recommendation is IN PROGRESS and the message answers it, use that tool. When a message holds more than one request, handle the main one first.
 """
 
 _PLACEHOLDER_FALLBACK_MESSAGES: dict[ToolSlot, dict[str, str]] = {
@@ -244,6 +245,23 @@ class MainAssistantAgent:
                 f"COMPLAINT IN PROGRESS: {asked}. If this message answers it (including thanks, "
                 "'still not solved' or a request to write the email), adds to the complaint or cancels it, "
                 "call `complaints`. Otherwise choose the tool for the new request."
+            )
+        recommending = state.get("recommendation")
+        if recommending and recommending.get("asks"):
+            known = recommending.get("profile") or {}
+            waiting = [
+                label
+                for key, label in (
+                    ("qualification", "whether they are a student or a graduate"),
+                    ("field_of_study", "what they study or graduated in"),
+                )
+                if not known.get(key)
+            ]
+            asked = " and ".join(waiting) or "more about their background, interests or goal"
+            system_parts.append(
+                f"RECOMMENDATION IN PROGRESS: the assistant asked the user {asked}. If this message "
+                "answers it or tells more about the user (qualification, age, field of study, skills, "
+                "interests or goal), call `personalization`. Otherwise choose the tool for the new request."
             )
         system_content = "\n\n".join(system_parts)
 
@@ -525,6 +543,10 @@ class MainAssistantAgent:
             out["execution_status"] = execution_status
         if state.get("selected_tool") != "complaints":
             out["complaint"] = None  # the user moved on: an unfinished complaint is dropped
+        held_rec = state.get("recommendation")
+        if held_rec and held_rec.get("asks") and state.get("selected_tool") != "personalization":
+            # The user moved on: what they told us stays, but the questions are over (no more hint).
+            out["recommendation"] = {**held_rec, "asks": 0}
         return out
 
     # ---- Public API ----

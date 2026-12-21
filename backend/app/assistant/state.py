@@ -15,6 +15,7 @@ from langchain_core.messages import AnyMessage, HumanMessage
 
 from app.assistant.complaint import ComplaintProgress
 from app.assistant.memory import ChatTurnMessage, StructuredMemory
+from app.assistant.personalization import RecommendationProgress
 from app.contract import ChatResponse, Lang
 
 ToolSlot = Literal["personalization", "knowledge", "complaints", "interview"]
@@ -54,6 +55,10 @@ class AssistantState(TypedDict, total=False):
     # A complaint being collected (problem, program, questions asked); None when there is none.
     # Persisted with the session, so the next turn continues it.
     complaint: ComplaintProgress | None
+
+    # What the visitor told the recommendation so far (profile, questions asked); None when nothing.
+    # Persisted with the session, so a later turn continues it instead of asking again.
+    recommendation: RecommendationProgress | None
 
     # Observability metadata recorded for the current turn
     selected_tool: ToolSlot | None
