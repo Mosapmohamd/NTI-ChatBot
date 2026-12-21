@@ -93,11 +93,14 @@ def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
     user_nodes = {n for n in agent._graph.nodes.keys() if not n.startswith("__")}
     assert user_nodes == {"agent", "tools", "update_memory"}
 
-    # 4. Placeholder registrations still forbid direct execution
+    # 4. Knowledge, Personalization and Complaints are implemented; Interview remains a placeholder
     registry = agent.registry
     assert registry.is_implemented("knowledge") is True
+    assert registry.is_implemented("personalization") is True
+    assert registry.get("personalization").handler is not None
     assert registry.is_implemented("complaints") is True
-    for placeholder in ("personalization", "interview"):
+    assert registry.get("complaints").handler is not None
+    for placeholder in ("interview",):
         assert registry.is_implemented(placeholder) is False
         assert registry.get(placeholder).handler is None
         try:
@@ -105,6 +108,39 @@ def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
             raise AssertionError(f"Expected NotImplementedError for {placeholder}")
         except NotImplementedError:
             pass
+
+
+def test_personal_application_messages_are_described_and_can_select_personalization():
+    for message, lang in (
+        ("عايزة أقدم", "ar"),
+        ("أنا خريج هندسة وعايز أقدم في ايه؟", "ar"),
+        ("I want to apply; what is right for me?", "en"),
+        ("Check whether I am eligible", "en"),
+    ):
+        pipe = _StubRagPipeline()
+        llm = _MockToolCallingLLM(
+            [
+                AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "id": f"call-{lang}",
+                            "name": "personalization",
+                            "args": {"query": message, "lang": lang},
+                        }
+                    ],
+                )
+            ]
+        )
+        state = build_main_assistant(pipe, llm=llm).invoke_state(
+            ChatRequest(session_id="s-personal", message=message, lang=lang)
+        )
+
+        assert state["selected_tool"] == "personalization"
+        assert pipe.calls == []
+
+    assert "عايزة أقدم" in ASSISTANT_SYSTEM_PROMPT
+    assert "profile or application" in ASSISTANT_SYSTEM_PROMPT.lower()
 
 
 def test_simple_english_and_arabic_greetings_respond_directly_without_tool_calls():
@@ -214,14 +250,13 @@ def test_conversational_expressions_combined_with_substantive_requests_invoke_ap
                 content="",
                 tool_calls=[{"id": "c_p", "name": "personalization", "args": {"query": "Thanks! Can you check my eligibility?"}}],
             ),
-            AIMessage(content="The Personalization tool is not implemented yet."),
         ]
     )
     st_p = build_main_assistant(pipe_p, llm=llm_p, enable_memory=False).invoke_state(
         ChatRequest(session_id="s-mix-p", message="Thanks! Can you check my eligibility?", lang="en")
     )
     assert st_p["selected_tool"] == "personalization"
-    assert st_p["execution_status"] == "not_implemented"
+    assert st_p["execution_status"] == "executed"
     assert pipe_p.calls == []
 
     # 3. Complaint + farewell -> invokes `complaints` (in the ToolNode, no Pass 2)
@@ -345,8 +380,8 @@ def test_out_of_scope_cooking_and_general_knowledge_skip_pass_2_and_return_exact
     assert CONTACT in state_gk["response"].answer
 
 
-def test_no_infinite_agent_tool_loops_on_placeholder_pass_2():
-    """Even if a misbehaving LLM emits another tool_call on Pass 2 for a placeholder tool, graph terminates."""
+def test_personalization_returns_directly_without_agent_pass_2():
+    """Personalization preserves its own result and terminates without a second Agent pass."""
     pipe = _StubRagPipeline()
     llm = _MockToolCallingLLM(
         [
@@ -355,26 +390,19 @@ def test_no_infinite_agent_tool_loops_on_placeholder_pass_2():
                 content="",
                 tool_calls=[{"id": "call_1", "name": "personalization", "args": {"query": "Recommend a track"}}],
             ),
-            # Pass 2: misbehaving LLM tries to emit ANOTHER tool call after ToolMessage
-            AIMessage(
-                content="",
-                tool_calls=[{"id": "call_2", "name": "personalization", "args": {"query": "Recommend a track"}}],
-            ),
         ]
     )
     agent = build_main_assistant(pipe, llm=llm, enable_memory=False)
     state = agent.invoke_state(ChatRequest(session_id="s-loop", message="Recommend a track", lang="en"))
 
-    # Graph terminates cleanly after 2 Agent passes (no infinite loop!) and never calls RAG
-    assert len(llm.invocations) == 2
+    assert len(llm.invocations) == 1
     assert pipe.calls == []
-    assert state["execution_status"] == "not_implemented"
-    assert state["response"] is not None and state["response"].refused is True
-    assert state["response"].citations == []
+    assert state["execution_status"] == "executed"
+    assert state["response"] is not None
 
 
 def test_placeholder_tools_retain_pass_2_post_tool_behavior_without_calling_rag():
-    for tool_name in ("personalization", "interview"):
+    for tool_name in ("interview",):
         pipe = _StubRagPipeline()
         llm = _MockToolCallingLLM(
             [

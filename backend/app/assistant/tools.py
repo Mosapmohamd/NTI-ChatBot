@@ -4,7 +4,7 @@ Tools are registered as callable functions bound to the LLM and executed via Lan
 shared ``ToolNode`` (NOT as separate LangGraph graph nodes):
 
 1. ``knowledge``       — IMPLEMENTED: wraps the existing production ``RagPipeline``.
-2. ``personalization`` — PLACEHOLDER: profile analysis, eligibility checks, recommendations.
+2. ``personalization`` — IMPLEMENTED: profile analysis, eligibility checks, recommendations.
 3. ``complaints``      — IMPLEMENTED: runs in the shared ToolNode with the graph state injected
                           (``InjectedState``) and saves its progress with ``Command(update=...)``,
                           so a complaint continues across turns (``app.assistant.complaint``).
@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from app import config
 from app.assistant.complaint import ComplaintContext, run_complaint
+from app.assistant.personalization import PersonalizationService
 from app.assistant.state import ToolSlot
 from app.catalog.loader import load_programs
 from app.chat.rag_pipeline import RagPipeline
@@ -217,30 +218,75 @@ def make_complaints_tool(ctx: ComplaintContext) -> ToolRegistration:
     )
 
 
+class PersonalizationToolInput(AssistantToolInput):
+    """What the LLM fills in, plus what the ToolNode injects (hidden from the LLM)."""
+
+    state: Annotated[dict, InjectedState]
+    tool_call_id: Annotated[str, InjectedToolCallId]
+
+
+def make_personalization_tool(service: PersonalizationService) -> ToolRegistration:
+    """The recommendation tool. The LLM picks it like any other tool; in the ToolNode it reads what
+    the visitor already told it from the graph state and saves the new profile with
+    ``Command(update=...)``, so the next turn continues instead of asking again. ``handler`` is the
+    one-turn version (nothing remembered) for ``execute``."""
+
+    def _invoke(query: str, state: dict, tool_call_id: str, lang: Lang = "ar",
+                session_id: str = "default") -> Command:
+        # The visitor's own words (state["message"]), not the LLM's rewording of them: the profile
+        # is read from what they said, and only what they said.
+        request = ChatRequest(session_id=state.get("session_id", session_id),
+                              message=state.get("message") or query,
+                              lang=state.get("lang", lang))
+        response, progress = service.run(request, state.get("recommendation"))
+        payload = json.dumps({"status": "executed", "tool": "personalization",
+                              "response": response.model_dump(mode="json")}, ensure_ascii=False)
+        print(
+            f"[Agent] session={request.session_id} | tool_used=personalization | status=executed | "
+            f"kind={response.reply_kind} | asks={progress['asks']}",
+            flush=True,
+        )
+        return Command(update={
+            "messages": [ToolMessage(content=payload, tool_call_id=tool_call_id,
+                                     name="personalization")],
+            "recommendation": progress,
+            "execution_status": "executed",
+            "response": response,
+        })
+
+    description = (
+        "Use for personal application and eligibility requests: 'I want to apply', "
+        "'عايز أقدم', 'عايزة أقدم', 'أقدر أقدم؟', 'check if I am eligible', "
+        "'recommend a program or track for me', or answers containing the visitor's "
+        "qualification, age, field of study, skills or goal (including the answers to "
+        "the questions this tool asked). Do not use for general "
+        "facts about eligibility rules or application steps."
+    )
+    return ToolRegistration(
+        name="personalization",
+        implemented=True,
+        description=description,
+        handler=service.handle,
+        graph_tool=lambda: StructuredTool.from_function(
+            func=_invoke, name="personalization", description=description,
+            args_schema=PersonalizationToolInput,
+        ),
+    )
+
+
 def build_default_registry(
     pipeline: RagPipeline, complaint_ctx: ComplaintContext | None = None
 ) -> ToolRegistry:
-    """Build the 4-tool registry: Knowledge and Complaints implemented, 2 placeholders."""
+    """Build the 4-tool registry: Knowledge, Personalization and Complaints implemented."""
     registry = ToolRegistry()
 
     registry.register(make_knowledge_tool(pipeline))
 
-    registry.register(
-        ToolRegistration(
-            name="personalization",
-            implemented=False,
-            description=(
-                "Intended for user profile analysis, individual eligibility checks based on "
-                "the user's personal background, and personalized NTI program or track "
-                "recommendations. Placeholder only (not yet implemented)."
-            ),
-            handler=None,
-            future_integration_note=(
-                "Connect future personalization tool here "
-                "(can reuse app.chat.profile and app.catalog.rules)."
-            ),
-        )
-    )
+    from app.assistant.personalization import build_personalization_service
+
+    personalization = build_personalization_service(pipeline)
+
+    registry.register(make_personalization_tool(personalization))
 
     # The complaints tool looks for a documented solution in the same sources as `knowledge`.
     ctx = complaint_ctx or default_complaint_context()

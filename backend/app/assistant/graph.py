@@ -3,7 +3,8 @@
 Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session is active):
 
     Knowledge:   START -> agent (Pass 1) -> tools (ToolNode) -> update_memory -> END
-    Other Tools: START -> agent (Pass 1) -> tools (ToolNode) -> agent (Pass 2) -> update_memory -> END
+    Personalization / Complaints / Interview: START -> agent (Pass 1) -> tools (ToolNode)
+        -> agent (Pass 2, Interview only) -> update_memory -> END
     Greeting:    START -> agent (Pass 1) --------------------------------------> update_memory -> END
     Complaint:   START -> agent (Pass 1) -> tools (ToolNode) ---------------------> update_memory -> END
 
@@ -13,10 +14,11 @@ Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session i
 - ONE shared LangGraph ``ToolNode`` (``tools``): executes the 4 callable tools.
   - ``knowledge`` bypasses Pass 2 (routes directly to ``update_memory -> END``), preserving
     the exact grounded RAG ``ChatResponse`` verbatim.
+  - ``personalization`` bypasses Pass 2 so its checked recommendation is returned as written.
   - ``complaints`` also bypasses Pass 2 (the drafted email is returned as written). It reads the
     graph state injected by the ToolNode and saves its progress in ``state['complaint']`` with a
     ``Command``, so the next turn continues the complaint.
-  - ``personalization`` and ``interview`` keep their Pass-2 behavior.
+  - ``interview`` keeps its Pass-2 behavior.
 - ONE lightweight ``update_memory`` node (NO Agent LLM call): records the original user
   message and final assistant response, updates structured state and recent messages, and
   triggers incremental LLM rolling summarization only when the pending threshold is reached.
@@ -59,8 +61,8 @@ ASSISTANT_SYSTEM_PROMPT = """You are the official AI assistant for the National 
 
 You have access to four registered tools:
 1. `knowledge` (IMPLEMENTED — DEFAULT FALLBACK TOOL): Searches NTI's official knowledge base (RAG pipeline) to answer factual questions about NTI programs (e.g., DEY, HireReady, Upskilling, Creativa, Summer Training, Huawei ETA, ProGIG, 4-Month and 9-Month Diplomas), tracks, courses, eligibility rules, fees, allowances, schedules, campuses/locations, labs, admission interview facts, and contact details. It is ALSO the required default fallback tool for any substantive, ambiguous, or out-of-scope question that does not clearly belong to the other three tools.
-2. `personalization` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for personalized profile analysis, individual eligibility checks, and tailored NTI program/track recommendations.
-3. `complaints` (IMPLEMENTED): For a user who is unhappy, reports a problem with NTI services, training, staff, the website or administration, or wants to file a complaint. It asks for what happened and which program (at most two questions) and drafts a complaint email the user sends themselves. While a complaint is in progress, call it again for the user's answers or to cancel.
+2. `personalization` (IMPLEMENTED): Use for requests about the user's own profile or application, including "I want to apply", "عايز أقدم", "عايزة أقدم", "أقدر أقدم؟", personal eligibility checks, or recommendations based on the user's background. Use `knowledge` for general application instructions and published eligibility facts.
+3. `complaints` (IMPLEMENTED): Handles complaints about NTI services, checks for a documented solution when available, and drafts an email for the user to send. It never submits email.
 4. `interview` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for interactive mock interview workflows and simulation.
 
 STRICT BEHAVIORAL RULES:
@@ -69,6 +71,10 @@ STRICT BEHAVIORAL RULES:
 3. You MUST invoke one of the four registered tools for EVERY substantive request — even if the message also contains a greeting, thanks, or farewell anywhere in it (e.g., "Hi, tell me about DEY.", "What are the available tracks? Thanks!", "Goodbye, but before I go, what are the admission requirements?", "مع السلامة، بس عايز أعرف أماكن الفروع.", "Thanks! Can you check my eligibility?", "I want to submit a complaint. Goodbye!"). When a substantive request is present, prioritize it, do NOT use `[GREETING]`, and call the appropriate tool.
 4. You are NEVER allowed to answer factual, informational, how-to, or general-knowledge questions from your internal LLM knowledge.
 5. `knowledge` is the DEFAULT tool whenever no other tool (`personalization`, `complaints`, `interview`) clearly matches a substantive request.
+   - Use `personalization` when the sentence asks what the visitor should apply for, whether they personally qualify, or asks for a recommendation based on their background.
+   - Use `knowledge` for general informational questions such as "What are HireReady eligibility requirements?", "How do I apply to DEY?", "Which tracks exist?", or "What documents are required?".
+   - Personal examples: "عايزة أقدم", "أنا خريج هندسة وعايز أقدم في ايه؟", "أقدر أقدم وأنا عندي 23 سنة؟", "I am 22 and want to apply", "Recommend a track for me".
+   - General examples: "ما شروط القبول في HireReady؟", "How do I prepare an application?", "What tracks does DEY have?", "إيه الأوراق المطلوبة للتقديم؟".
 6. NEVER answer out-of-scope questions directly (e.g., cooking recipes, general world knowledge, politics, math, weather, coding help). Always send them to `knowledge` so the official NTI RAG refusal mechanism handles them. Never let conversational friendliness override this NTI scope restriction.
 7. Direct conversational responses (without calling any tool) are allowed ONLY when the ENTIRE message consists solely of greetings, thanks, farewells, or brief conversational pleasantries (with NO substantive question or request). You MUST start EVERY such direct reply (whether it is a greeting, thanks, OR a farewell/goodbye) with the exact prefix `[GREETING] `, and match the user's language (English, Modern Standard Arabic, or Egyptian Arabic) and natural conversational tone without repeating identical fixed templates:
    - Standalone greetings (e.g., "Hello!", "Hi", "السلام عليكم", "صباح الخير", "ازيك؟"): Welcome the user warmly, briefly identify yourself as the NTI assistant when appropriate, and invite them to ask about NTI programs, tracks, admission requirements, locations, or services. Example: `[GREETING] وعليكم السلام ورحمة الله وبركاته! أهلاً بيك في NTI، أقدر أساعدك إزاي؟`
@@ -76,14 +82,15 @@ STRICT BEHAVIORAL RULES:
    - Standalone farewells / conversation closings (e.g., "Goodbye!", "Bye", "See you later.", "مع السلامة", "تمام مع السلامة", "تمام مع السلامة يصاحبي", "سلام", "أشوفك على خير"): Respond directly with a friendly, concise closing appropriate to the user's language, WITHOUT unnecessary follow-up questions and WITHOUT calling `knowledge`. ALWAYS include the `[GREETING] ` prefix on farewells too! Example: `[GREETING] مع السلامة! نتمنى لك التوفيق، ومستنيينك في أي وقت لو احتجت مساعدة.`
    - Combined conversational-only messages (e.g., "Hello, how are you? Goodbye!", "السلام عليكم، إزيك؟ مع السلامة.", "Thanks, goodbye!", "شكراً، مع السلامة."): Respond with one natural, concise direct reply prefixed with `[GREETING] ` without calling any tool.
    - Conversational continuity: Do not invent user details or claim to remember information not present in the available conversation context.
-8. Do NOT fabricate or invent results from placeholder tools (`personalization`, `interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
+8. Do NOT fabricate or invent results from placeholder tools (`interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
 9. Preserve the result returned by the selected tool. Always respond in the user's language (Arabic for Arabic queries, English for English queries).
+10. Choose the tool by what the visitor wants done, not by one word in the message: a question about published facts (conditions, dates, fees, steps, places) -> `knowledge`; a question about what THEY personally should apply for, or whether THEY qualify -> `personalization`; a problem they report or a wish to complain -> `complaints`. When a note below says a complaint or a recommendation is IN PROGRESS and the message answers it, use that tool. When a message holds more than one request, handle the main one first.
 """
 
 _PLACEHOLDER_FALLBACK_MESSAGES: dict[ToolSlot, dict[str, str]] = {
     "personalization": {
-        "en": "The Personalization tool is not implemented yet. You can ask me factual questions about NTI programs, tracks, or eligibility requirements.",
-        "ar": "أداة الترشيح والتخصيص غير مفعّلة حاليًا. يمكنك سؤالي عن البرامج والمسارات التدريبية وشروط القبول في المعهد القومي للاتصالات (NTI).",
+        "en": "I couldn't complete the personalized recommendation. You can ask me factual questions about NTI programs, tracks, or eligibility requirements.",
+        "ar": "لم أتمكن من إكمال الترشيح الشخصي. يمكنك سؤالي عن البرامج والمسارات التدريبية وشروط القبول في المعهد القومي للاتصالات (NTI).",
     },
     "complaints": {
         "en": "The Complaints tool is not implemented yet. Please reach out directly via NTI Contact Us: https://www.nti.sci.eg/contact_us.html",
@@ -194,10 +201,9 @@ class MainAssistantAgent:
 
     @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Bypass Pass 2 for ``knowledge`` and ``complaints`` (straight to ``update_memory``); loop to
-        ``agent`` otherwise."""
+        """Finalize knowledge, personalization and complaints; let placeholders use Pass 2."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
-        if tool_msg is not None and tool_msg.name in ("knowledge", "complaints"):
+        if tool_msg is not None and tool_msg.name in ("knowledge", "personalization", "complaints"):
             return "update_memory"
         return "agent"
 
@@ -240,11 +246,28 @@ class MainAssistantAgent:
                 "'still not solved' or a request to write the email), adds to the complaint or cancels it, "
                 "call `complaints`. Otherwise choose the tool for the new request."
             )
+        recommending = state.get("recommendation")
+        if recommending and recommending.get("asks"):
+            known = recommending.get("profile") or {}
+            waiting = [
+                label
+                for key, label in (
+                    ("qualification", "whether they are a student or a graduate"),
+                    ("field_of_study", "what they study or graduated in"),
+                )
+                if not known.get(key)
+            ]
+            asked = " and ".join(waiting) or "more about their background, interests or goal"
+            system_parts.append(
+                f"RECOMMENDATION IN PROGRESS: the assistant asked the user {asked}. If this message "
+                "answers it or tells more about the user (qualification, age, field of study, skills, "
+                "interests or goal), call `personalization`. Otherwise choose the tool for the new request."
+            )
         system_content = "\n\n".join(system_parts)
 
         ai_msg = self._bound_llm.invoke([SystemMessage(content=system_content), *messages])
 
-        # ---- Post-tool processing (Pass 2 for non-knowledge tools; guarantees no infinite loops) ----
+        # ---- Post-tool processing (Pass 2 for non-final tools; guarantees no infinite loops) ----
         if tool_payload is not None:
             return self._finalize_after_tool(
                 state=state,
@@ -465,25 +488,26 @@ class MainAssistantAgent:
     # ---- Memory Update Node (NO Agent LLM call; preserves exact RAG ChatResponse) ----
 
     def _node_update_memory(self, state: AssistantState) -> dict[str, Any]:
-        """Extract direct-return Knowledge ChatResponse if needed and persist session memory."""
+        """Extract direct-return tool responses and persist session memory."""
         session_id = state.get("session_id", "default")
         response = state.get("response")
         execution_status = state.get("execution_status")
 
-        # Direct-return path for the `knowledge` tool (ToolNode -> update_memory without Pass 2).
+        # Knowledge and personalization return their response in the ToolMessage. Complaints
+        # also writes it directly to state through Command; only fill it from the message if absent.
         if response is None:
             tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
             payload = _parse_tool_message(tool_msg)
             if (
                 tool_msg is not None
-                and tool_msg.name == "knowledge"
+                and tool_msg.name in ("knowledge", "personalization")
                 and payload is not None
                 and payload.get("status") == "executed"
             ):
                 response = ChatResponse.model_validate(payload["response"])
                 execution_status = "executed"
                 print(
-                    f"[Agent] session={session_id} | tool_used=knowledge | "
+                    f"[Agent] session={session_id} | tool_used={tool_msg.name} | "
                     f"status=executed (direct_return) | refused={response.refused} | "
                     f"citations={len(response.citations)}",
                     flush=True,
@@ -519,6 +543,10 @@ class MainAssistantAgent:
             out["execution_status"] = execution_status
         if state.get("selected_tool") != "complaints":
             out["complaint"] = None  # the user moved on: an unfinished complaint is dropped
+        held_rec = state.get("recommendation")
+        if held_rec and held_rec.get("asks") and state.get("selected_tool") != "personalization":
+            # The user moved on: what they told us stays, but the questions are over (no more hint).
+            out["recommendation"] = {**held_rec, "asks": 0}
         return out
 
     # ---- Public API ----
