@@ -635,10 +635,11 @@ _COMPLAINT_CANCELLED = {
     "en": "Okay, I cancelled the complaint. I'm here if you need anything else.",
 }
 _COMPLAINT_READY = {
-    "ar": "جهزتلك إيميل الشكوى. إنت اللي هتبعته بنفسك، الشات مبيبعتش حاجة. واكتب بياناتك "
-    "الشخصية (الاسم والرقم القومي والتليفون) في الإيميل نفسه، مش هنا في الشات.",
-    "en": "Your complaint email is ready. You send it yourself: this chat sends nothing. Write your "
-    "personal details (name, national ID, phone) in the email itself, not here in the chat.",
+    "ar": "جهزتلك إيميل الشكوى. إنت اللي هتبعته بنفسك، الشات مبيبعتش حاجة. املا بياناتك "
+    "(الاسم والرقم القومي والتليفون) في الخانات اللي تحت، وهي بتفضل في متصفحك ومش بتتبعت لحد.",
+    "en": "Your complaint email is ready. You send it yourself: this chat sends nothing. Fill in your "
+    "details (name, national ID, phone) in the fields below; they stay in your browser and are not "
+    "sent to anyone.",
 }
 _COMPLAINT_NO_ADDRESS = {
     "ar": " مفيش إيميل منشور للبرنامج ده في صفحات المعهد الرسمية، فتقدر تتواصل مع المعهد من هنا: {url}",
@@ -704,7 +705,7 @@ def complaint_cancelled(lang: Lang) -> str:
 
 def complaint_ready(lang: Lang, has_address: bool, contact_us_url: str) -> str:
     """The line above the card: the email is ready, the visitor sends it, personal details go in the
-    email. Without an address for the program it also says so and links Contact Us."""
+    card's own fields (kept in the browser). Without an address for the program it also says so and links Contact Us."""
     text = _COMPLAINT_READY[lang]
     if not has_address:
         text += _COMPLAINT_NO_ADDRESS[lang].format(url=contact_us_url)

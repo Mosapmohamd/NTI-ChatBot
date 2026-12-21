@@ -218,3 +218,24 @@ def test_the_agent_is_told_the_answer_was_shown_and_the_visitor_is_deciding(stor
     _ask(agent, "شكرا")
     system = llm.invocations[1][0].content
     assert "COMPLAINT IN PROGRESS" in system and "still wants to file a complaint" in system
+
+
+# ---- "thanks" only closes a complaint when a solution was actually shown ----
+
+def test_thanks_does_not_close_the_complaint_when_no_solution_was_shown():
+    from app.chat import copy
+
+    ctx = _ctx(_Finder(result=None))
+    _r, held = _say(ctx, "عايز اغير التراك بتاعي ومعرفش اعمل ازاي")  # lookup finds nothing
+    assert held["checked"] and not held.get("offered")
+    response, progress = _say(ctx, "شكرا", held)
+    assert response.answer != copy.complaint_solved("ar")
+    assert progress is not None  # still collecting what the email needs
+
+
+def test_the_email_card_copy_no_longer_sends_personal_details_to_the_email_body():
+    from app.chat import copy
+
+    for lang in ("ar", "en"):
+        text = copy.complaint_ready(lang, True, CONTACT)
+        assert "مش هنا" not in text and "not here in the chat" not in text
