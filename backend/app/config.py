@@ -102,3 +102,18 @@ LANGFUSE_HOST: str = (
     or "https://cloud.langfuse.com"
 )
 
+# Speech-to-Text (Cohere Transcribe 2.0) configuration.
+PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+STT_MODEL_NAME: str = os.environ.get("STT_MODEL_NAME", "CohereLabs/cohere-transcribe-2.0").strip()
+STT_MODEL_REVISION: str = os.environ.get(
+    "STT_MODEL_REVISION", "e7a14c47621a0b2f905fe22e42f601ac0e218201"
+).strip()
+STT_MODEL_PATH: Path = Path(
+    os.environ.get("STT_MODEL_PATH", str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0"))
+)
+STT_DEVICE: str = os.environ.get("STT_DEVICE", "auto").strip().lower()
+STT_LOCAL_FILES_ONLY: bool = _bool("STT_LOCAL_FILES_ONLY", True)
+STT_TRANSCRIPT_MODE: str = os.environ.get("STT_TRANSCRIPT_MODE", "verbatim").strip().lower()
+STT_AUTO_LANG_MIN_SECONDS: float = _float("STT_AUTO_LANG_MIN_SECONDS", 4.0)
+STT_MAX_DURATION_SECONDS: float = _float("STT_MAX_DURATION_SECONDS", 30.0)
+VOICE_INPUT: bool = _bool("VOICE_INPUT", True)

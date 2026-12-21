@@ -585,8 +585,147 @@
     ask(question);
   };
 
+  const sttEndpoint = String(cfg.STT_ENDPOINT || "/transcribe");
+  const canRecordAudio = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRecognition) {
+  if (canRecordAudio) {
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let chunks = [];
+    let recording = false;
+
+    const resetMicUI = () => {
+      recording = false;
+      mic.setAttribute('aria-pressed', 'false');
+      mic.setAttribute('aria-label', 'Use microphone');
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+    };
+
+    const encodeWav16kMono = async blob => {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      const ctx = new AudioCtx();
+      try {
+        const arr = await blob.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        const targetSr = 16000;
+        const frameCount = Math.max(1, Math.ceil(decoded.duration * targetSr));
+        const offline = new OfflineAudioContext(1, frameCount, targetSr);
+        const src = offline.createBufferSource();
+        src.buffer = decoded;
+        src.connect(offline.destination);
+        src.start(0);
+        const rendered = await offline.startRendering();
+        const pcm = rendered.getChannelData(0);
+        const buffer = new ArrayBuffer(44 + pcm.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcm.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, targetSr, true);
+        view.setUint32(28, targetSr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcm.length * 2, true);
+        let offset = 44;
+        for (let i = 0; i < pcm.length; i++, offset += 2) {
+          const s = Math.max(-1, Math.min(1, pcm[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return new Blob([view], { type: 'audio/wav' });
+      } finally {
+        try { await ctx.close(); } catch {}
+      }
+    };
+
+    const uploadAudioForTranscription = async blob => {
+      if (!blob || !blob.size) return;
+      status.hidden = false;
+      status.classList.add('nti-chat-processing');
+      status.textContent = 'Transcribing voice input...';
+      try {
+        // Convert browser WebM/Opus to 16 kHz mono WAV so the backend decodes it without ffmpeg.
+        let uploadBlob = blob;
+        let filename = 'voice_input.wav';
+        try {
+          const wavBlob = await encodeWav16kMono(blob);
+          if (wavBlob && wavBlob.size > 44) {
+            uploadBlob = wavBlob;
+          } else {
+            const mime = blob.type || 'audio/webm';
+            const ext = mime.includes('ogg') ? '.ogg' : (mime.includes('mp4') ? '.m4a' : (mime.includes('wav') ? '.wav' : '.webm'));
+            filename = 'voice_input' + ext;
+          }
+        } catch {
+          const mime = blob.type || 'audio/webm';
+          const ext = mime.includes('ogg') ? '.ogg' : (mime.includes('mp4') ? '.m4a' : (mime.includes('wav') ? '.wav' : '.webm'));
+          filename = 'voice_input' + ext;
+        }
+        const formData = new FormData();
+        formData.append('file', uploadBlob, filename);
+        formData.append('language', 'auto');
+        const resp = await fetch(apiBase + sttEndpoint, { method: 'POST', body: formData });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.success) {
+          throw new Error(data.detail || data.error || 'Transcription failed');
+        }
+        const text = String(data.transcription || '').trim();
+        status.hidden = true;
+        status.classList.remove('nti-chat-processing');
+        if (text) {
+          input.value = text.slice(0, 500);
+          syncSend();
+          input.focus();
+        } else {
+          status.hidden = false;
+          status.textContent = 'No speech detected. Please try again.';
+        }
+      } catch (err) {
+        status.hidden = false;
+        status.classList.remove('nti-chat-processing');
+        status.textContent = (err && err.message) ? ('Voice error: ' + err.message) : 'Voice transcription failed. You can type your question.';
+      }
+    };
+
+    mic.onclick = async () => {
+      if (recording && mediaRecorder) {
+        try { mediaRecorder.stop(); } catch {}
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mediaRecorder?.mimeType || 'audio/webm' });
+          resetMicUI();
+          uploadAudioForTranscription(blob);
+        };
+        mediaRecorder.start();
+        recording = true;
+        mic.setAttribute('aria-pressed', 'true');
+        mic.setAttribute('aria-label', 'Stop listening');
+        status.hidden = false;
+        status.classList.add('nti-chat-processing');
+        status.textContent = 'Listening... click microphone again to stop.';
+      } catch {
+        resetMicUI();
+        status.hidden = false;
+        status.classList.remove('nti-chat-processing');
+        status.textContent = 'Microphone unavailable. You can type your question.';
+      }
+    };
+  } else if (SpeechRecognition) {
     const recognition = new SpeechRecognition();
     let listening = false;
     recognition.lang = /^ar\b/.test(navigator.language) ? 'ar-EG' : 'en-US';
