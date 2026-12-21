@@ -2,6 +2,20 @@
 
 Embeddable chatbot for nti.sci.eg. Answers from official NTI sources with citations.
 
+## Documentation
+
+Start with the **[project documentation](docs/guide/README.md)**:
+[Architecture](docs/guide/architecture.md) ·
+[Getting started](docs/guide/getting-started.md) ·
+[Configuration](docs/guide/configuration.md) ·
+[HTTP API](docs/guide/api.md) ·
+[Backend modules](docs/guide/backend.md) ·
+[Data pipeline](docs/guide/data-pipeline.md) ·
+[Frontend & widget](docs/guide/frontend.md) ·
+[Evaluation & testing](docs/guide/evaluation-testing.md)
+
+The sections below keep the detailed per-component notes.
+
 ---
 
 ## NTI Data & Cleaning Pipeline
