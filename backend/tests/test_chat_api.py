@@ -89,9 +89,13 @@ def test_cors_and_frontend_widget_assets_served(monkeypatch):
     assert home.status_code == 200
     assert "demo-chatbot.js" in home.text
 
+    # One chat UI only: the old standalone page just forwards to the site with
+    # the widget opened, and its separate client script is gone.
     chatbot = client.get("/chatbot.html")
     assert chatbot.status_code == 200
-    assert "nti-chat-client.js" in chatbot.text
+    assert "/?ask=open" in chatbot.text
+    assert "nti-chat-client.js" not in chatbot.text
+    assert client.get("/nti-chat-client.js").status_code == 404
 
     cfg = client.get("/nti-chat-config.js")
     assert cfg.status_code == 200

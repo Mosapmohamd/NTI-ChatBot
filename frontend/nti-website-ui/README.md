@@ -4,11 +4,9 @@ Static NTI website frontend for local team integration.
 
 ## Run locally
 
-```powershell
-python -m http.server 5500
-```
-
-Open http://localhost:5500.
+Run the backend (see the root README) and open http://127.0.0.1:8000/. The backend serves this
+folder and the chat API from the same port, so everyone on the team sees the same site and the
+same chat. Do not serve this folder separately.
 
 ## Chatbot frontend integration
 
