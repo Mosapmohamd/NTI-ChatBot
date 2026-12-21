@@ -17,6 +17,7 @@ from app.chat.llm_support import LLMError, traced_complete
 from app.chat.prompts import SYSTEM_PROFILE
 from app.contract import LLMClient, Message, Profile, Program
 from app.retrieval.normalize import normalize
+from app.retrieval.spellcheck import correct_typos
 
 __all__ = [
     "PROFILE_SCHEMA",
@@ -373,19 +374,20 @@ def extract_profile_checked(
 ) -> tuple[Profile, dict[str, str]]:
     """`extract_profile`, and the model's values that were dropped because the message does not say
     them: `{"qualification": ..., "field_of_study": ...}` for those that were (codes, never text)."""
-    data = _from_the_llm(text, llm)
-    age = _age_from_text(text) or _valid_age(data.get("age"))
+    cleaned_text = correct_typos(text).corrected
+    data = _from_the_llm(cleaned_text, llm)
+    age = _age_from_text(cleaned_text) or _valid_age(data.get("age"))
     qualification = _code(data.get("qualification"), tuple(QUALIFICATION_RANK))
     field = _code(data.get("field_of_study"), FIELD_CODES)
     dropped: dict[str, str] = {}
-    if qualification is not None and not _stated(text, qualification, _QUALIFICATION_CUES):
+    if qualification is not None and not _stated(cleaned_text, qualification, _QUALIFICATION_CUES):
         dropped["qualification"], qualification = qualification, None
-    if field is not None and not _stated(text, field, _FIELD_CUES):
+    if field is not None and not _stated(cleaned_text, field, _FIELD_CUES):
         dropped["field_of_study"], field = field, None
     if qualification is None:
-        qualification = _single_cue(text, _QUALIFICATION_CUES)
+        qualification = _single_cue(cleaned_text, _QUALIFICATION_CUES)
     if field is None:
-        field = _single_cue(text, _FIELD_CUES)
+        field = _single_cue(cleaned_text, _FIELD_CUES)
     update = {
         "qualification": qualification,
         "age": age,

@@ -92,3 +92,13 @@ SESSION_MEMORY_DB_PATH: str = os.environ.get(
 SESSION_TTL_MINUTES: float = _float("SESSION_TTL_MINUTES", 30.0)
 SESSION_CLEANUP_INTERVAL_MINUTES: float = _float("SESSION_CLEANUP_INTERVAL_MINUTES", 5.0)
 
+# Langfuse observability / tracing (disabled unless enabled AND keys are provided).
+LANGFUSE_ENABLED: bool = _bool("LANGFUSE_ENABLED", False)
+LANGFUSE_PUBLIC_KEY: str = os.environ.get("LANGFUSE_PUBLIC_KEY", "").strip()
+LANGFUSE_SECRET_KEY: str = os.environ.get("LANGFUSE_SECRET_KEY", "").strip()
+LANGFUSE_HOST: str = (
+    os.environ.get("LANGFUSE_HOST", "").strip()
+    or os.environ.get("LANGFUSE_BASE_URL", "").strip()
+    or "https://cloud.langfuse.com"
+)
+

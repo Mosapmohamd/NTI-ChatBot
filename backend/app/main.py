@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
 from app.assistant.graph import build_main_assistant
+from app.assistant.observability import flush_langfuse
 from app.assistant.session_store import SessionStore
 from app.chat_api import (
     build_assistant,
@@ -49,6 +50,7 @@ def create_app(
                 session_store.stop_cleanup_loop()
             elif use_default_store:
                 shutdown_default_session_store()
+            flush_langfuse()
 
     app = FastAPI(title="NTI Chatbot", lifespan=lifespan)
     app.add_middleware(

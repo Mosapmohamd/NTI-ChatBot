@@ -45,11 +45,13 @@ from app.assistant.memory import (
     rewrite_contextual_query,
     update_conversation_memory,
 )
+from app.assistant.observability import build_langgraph_invoke_config, trace_chat_turn
 from app.assistant.session_store import SessionStore
 from app.assistant.state import AssistantState, ToolSlot
 from app.assistant.tools import ToolRegistry, build_default_registry, default_complaint_context
 from app.chat.rag_pipeline import RagPipeline
 from app.contract import ChatRequest, ChatResponse
+from app.retrieval.spellcheck import correct_typos
 
 GREETING_PREFIX = "[GREETING]"
 _GREETING_PREFIX_RE = re.compile(
@@ -73,7 +75,7 @@ STRICT BEHAVIORAL RULES:
 5. `knowledge` is the DEFAULT tool whenever no other tool (`personalization`, `complaints`, `interview`) clearly matches a substantive request.
    - Use `personalization` when the sentence asks what the visitor should apply for, whether they personally qualify, or asks for a recommendation based on their background.
    - Use `knowledge` for general informational questions such as "What are HireReady eligibility requirements?", "How do I apply to DEY?", "Which tracks exist?", or "What documents are required?".
-   - Personal examples: "عايزة أقدم", "أنا خريج هندسة وعايز أقدم في ايه؟", "أقدر أقدم وأنا عندي 23 سنة؟", "I am 22 and want to apply", "Recommend a track for me".
+   - Personal examples: "عايزة أقدم", "أنا خريج هندسة وعايز أقدم في ايه؟", "خريج حاسبات", "طالب هندسة", "أقدر أقدم وأنا عندي 23 سنة؟", "I am 22 and want to apply", "Recommend a track for me".
    - General examples: "ما شروط القبول في HireReady؟", "How do I prepare an application?", "What tracks does DEY have?", "إيه الأوراق المطلوبة للتقديم؟".
 6. NEVER answer out-of-scope questions directly (e.g., cooking recipes, general world knowledge, politics, math, weather, coding help). Always send them to `knowledge` so the official NTI RAG refusal mechanism handles them. Never let conversational friendliness override this NTI scope restriction.
 7. Direct conversational responses (without calling any tool) are allowed ONLY when the ENTIRE message consists solely of greetings, thanks, farewells, or brief conversational pleasantries (with NO substantive question or request). You MUST start EVERY such direct reply (whether it is a greeting, thanks, OR a farewell/goodbye) with the exact prefix `[GREETING] `, and match the user's language (English, Modern Standard Arabic, or Egyptian Arabic) and natural conversational tone without repeating identical fixed templates:
@@ -254,6 +256,7 @@ class MainAssistantAgent:
                 for key, label in (
                     ("qualification", "whether they are a student or a graduate"),
                     ("field_of_study", "what they study or graduated in"),
+                    ("skills", "what skills or tools they have"),
                 )
                 if not known.get(key)
             ]
@@ -553,25 +556,54 @@ class MainAssistantAgent:
 
     def invoke_state(self, request: ChatRequest) -> AssistantState:
         """Run the compiled LangGraph agent (with session validation & checkpointing when enabled)."""
+        spell = correct_typos(request.message)
+        effective_message = spell.corrected
+        if spell.changed:
+            print(
+                f"[Spellcheck] session={request.session_id} | "
+                f"original={request.message!r} -> corrected={effective_message!r} | "
+                f"changes={list(spell.changes)}",
+                flush=True,
+            )
+
         initial_input: AssistantState = {
-            "messages": [HumanMessage(content=request.message)],
+            "messages": [HumanMessage(content=effective_message)],
             "session_id": request.session_id,
-            "message": request.message,
+            "message": effective_message,
             "lang": request.lang,
             "rewritten_query": None,
             "response": None,
         }
 
         if self.session_store is None:
-            return self._graph.invoke(initial_input)
+            with trace_chat_turn(
+                session_id=request.session_id,
+                lang=request.lang,
+                message=request.message,
+            ) as record_trace:
+                invoke_cfg = build_langgraph_invoke_config(
+                    session_id=request.session_id,
+                    lang=request.lang,
+                )
+                result = self._graph.invoke(initial_input, config=invoke_cfg or None)
+                record_trace(result)
+                return result
 
         with self.session_store.session_lock(request.session_id):
             self.session_store.ensure_active_session(request.session_id)
             thread_id = self.session_store.thread_id_for(request.session_id)
-            result = self._graph.invoke(
-                initial_input,
-                config={"configurable": {"thread_id": thread_id}},
-            )
+            with trace_chat_turn(
+                session_id=request.session_id,
+                lang=request.lang,
+                message=request.message,
+            ) as record_trace:
+                invoke_cfg = build_langgraph_invoke_config(
+                    session_id=request.session_id,
+                    lang=request.lang,
+                    thread_id=thread_id,
+                )
+                result = self._graph.invoke(initial_input, config=invoke_cfg)
+                record_trace(result)
             self.session_store.refresh_activity(request.session_id)
             return result
 

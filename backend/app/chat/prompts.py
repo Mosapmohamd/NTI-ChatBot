@@ -147,7 +147,7 @@ Reply with JSON only, using exactly these keys:
 - "qualification": one of secondary, technical_diploma, undergraduate, bachelor, master, phd, or null.
 - "age": the visitor's age in years as an integer, or null.
 - "field_of_study": one of engineering, computer_science, science, commerce, arts_humanities, other, or null.
-- "skills": a list of the skills the visitor says they have; [] if none.
+- "skills": a list of the skills, tools, technologies, programming languages, certifications, or technical domains the visitor says they have (e.g. Python, C++, Java, SQL, Linux, CCNA, Networking, Cybersecurity, Machine Learning, Embedded Systems, PCB, Docker, AWS, Power BI, UI/UX, Software Testing); [] if none.
 - "interests": a list of the topics the visitor says they are interested in; [] if none.
 - "goal": what the visitor says they want to achieve, as a short string, or null.
 Map the visitor's words to the codes above. Examples:

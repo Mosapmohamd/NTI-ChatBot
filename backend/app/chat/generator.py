@@ -719,6 +719,10 @@ def _parse_chunk_facts(chunk: RetrievedChunk) -> dict[str, Any]:
     proper_en = {m.group(0).casefold() for m in re.finditer(r"\b[A-Za-z][A-Za-z0-9+#._-]{1,}\b", text_no_urls)}
     header_m = re.search(r"Audience:\s*([^\]|\n]+)", chunk.text, re.IGNORECASE)
     header_aud = {t.strip().casefold() for t in header_m.group(1).split(",")} if header_m else set()
+    track_m = re.search(r"Track:\s*([^\]|\n]+)", chunk.text, re.IGNORECASE)
+    header_track_name = track_m.group(1).strip() if track_m else ""
+    section_m = re.search(r"Section:\s*([^\]|\n]+)", chunk.text, re.IGNORECASE)
+    header_section = section_m.group(1).strip().casefold() if section_m else ""
     addr_m = re.search(r"(?im)^\s*Address(?:\s*\([^)]+\))?:\s*(.+)$", body_no_header)
     loc_m = re.search(r"(?im)^\s*Location:\s*(.+)$", body_no_header)
     status_m = re.search(r"Status:\s*([^\]|\n]+)", chunk.text, re.IGNORECASE)
@@ -737,6 +741,9 @@ def _parse_chunk_facts(chunk: RetrievedChunk) -> dict[str, Any]:
         "emails": {m.group(0).casefold() for m in _EMAIL_RE.finditer(full_text)},
         "urls": {m.group(0).rstrip(".,)").casefold() for m in _URL_RE.finditer(full_text)},
         "track_codes": {m.group(1).upper() for m in _TRACK_CODE_RE.finditer(full_text)},
+        "header_track_name": header_track_name,
+        "header_track_lower": header_track_name.casefold(),
+        "header_section": header_section,
         "canon_locs": canon_locs,
         "expanded_locs": expanded_locs,
         "dynamic_places": _extract_dynamic_place_cues(full_text),
@@ -785,9 +792,10 @@ def _split_claims(text: str) -> list[str]:
 
 
 def _is_lead_in(claim: str, parsed_facts: Sequence[dict[str, Any]] | None = None) -> bool:
-    is_bullet = bool(re.match(r"^\s*[-*•]\s+", claim))
+    is_list_item = bool(re.match(r"^\s*(?:[-*•]|\d+[.)])\s+", claim))
     raw_stripped = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", claim).strip()
     plain = re.sub(r"[*_`]+", "", raw_stripped).strip()
+    plain_low = plain.casefold()
     stripped = plain.rstrip(" :،-").casefold()
     if stripped in {
         "based on the provided sources", "based on the sources", "here are the details",
@@ -795,9 +803,16 @@ def _is_lead_in(claim: str, parsed_facts: Sequence[dict[str, Any]] | None = None
         "فيما يلي التفاصيل", "حسب المصادر الرسمية",
     }:
         return True
-    # A bullet item without a trailing colon (e.g. "* **Agentic AI Developer**") is a factual
-    # list item that needs claim-level citation attribution, not an empty section heading.
-    is_bold_heading = (not is_bullet) and bool(re.fullmatch(r"\*\*[^*\n]{2,80}\*\*:?", raw_stripped))
+    # Any item that explicitly names a retrieved track (by track_name) is a substantive claim
+    # requiring per-track citation attribution, never a skipped lead-in heading.
+    if parsed_facts:
+        for f in parsed_facts:
+            tn = f.get("header_track_lower") or ""
+            if len(tn) >= 3 and tn in plain_low:
+                return False
+    # A bullet or numbered list item without a trailing colon (e.g. "* **Agentic AI Developer**"
+    # or "1. **AI in Data Analysis**") is a factual list item, not an empty section heading.
+    is_bold_heading = (not is_list_item) and bool(re.fullmatch(r"\*\*[^*\n]{2,80}\*\*:?", raw_stripped))
     if (not plain.endswith(":") and not is_bold_heading) or len(plain.split()) > 22:
         return False
     # Claims containing explicit digits, emails, URLs, or track codes must go through factual validation
@@ -844,6 +859,12 @@ def _support_score(claim: str, chunk_facts: dict[str, Any]) -> float:
         if not c_codes.issubset(chunk_facts["track_codes"]):
             return -1.0
         score += 4.0 * len(c_codes)
+
+    # Exact track-name match from chunk header (e.g. "Agentic AI Developer", "AI in Data Analysis")
+    # gives a strong deterministic anchor so short track list items map to their exact track source.
+    tn = chunk_facts.get("header_track_lower") or ""
+    if len(tn) >= 3 and tn in re.sub(r"[*_`]+", "", claim).casefold():
+        score += 6.0
 
     c_locs = set(extract_canonical_locations(claim))
     if c_locs:
@@ -1164,6 +1185,19 @@ def generate_answer(
         ]
         return matched_urls[0] if len(matched_urls) == 1 else None
 
+    def _match_claim_track_urls(claim_text: str) -> list[str]:
+        """Return distinct URLs of retrieved tracks explicitly named by track_name or track_code."""
+        plain_claim = re.sub(r"[*_`]+", "", _MARKER.sub("", claim_text)).casefold()
+        claim_codes = {m.group(1).upper() for m in _TRACK_CODE_RE.finditer(claim_text)}
+        matched: list[str] = []
+        for _u_chunk, _pf in zip(usable, parsed_facts):
+            tn = _pf.get("header_track_lower") or ""
+            code_hit = bool(claim_codes and (claim_codes & _pf["track_codes"]))
+            name_hit = bool(len(tn) >= 3 and tn in plain_claim)
+            if (name_hit or code_hit) and _u_chunk.url not in matched:
+                matched.append(_u_chunk.url)
+        return matched
+
     def _record_indices(indices: Sequence[int]) -> None:
         for idx in indices:
             if idx not in cited_indices:
@@ -1275,9 +1309,19 @@ def generate_answer(
                     and not bool(_ARABIC_HAS_CHAR_RE.search(usable[best_idx - 1].text))
                 )
                 min_single_score = 1.0 if is_cross_lingual_ar else 2.0
-                # When inside a section heading that uniquely identifies one usable URL
-                # (e.g. "1. **HireReady:**"), prefer that URL's best chunk whenever it
-                # independently meets min_single_score and passes _claim_is_supported.
+
+                # Update active_section_url when a factual claim explicitly names a single track
+                # (e.g. "The Agentic AI Developer track (Code: I017)..."), so subsequent generic
+                # bullets ("Target Audience: Graduates", "Status: Closed", shared apply_url) stay
+                # attributed to that track instead of leaking onto unmentioned neighbor tracks.
+                claim_track_urls = _match_claim_track_urls(claim)
+                if len(claim_track_urls) == 1:
+                    active_section_url = claim_track_urls[0]
+                elif len(claim_track_urls) > 1:
+                    active_section_url = None
+
+                # When inside an active section/track context, prefer that URL's best chunk
+                # whenever it independently meets min_single_score and passes _claim_is_supported.
                 if active_section_url:
                     sec_scored = [
                         (idx, sc) for idx, sc in scored

@@ -699,11 +699,33 @@ def _apply_intent_preference(
             return sorted(candidates, key=_prog_tier, reverse=True)
 
     if intent == "complete_list" and reason == "exhaustive_eligibility_decomposition":
-        # Prefer FAQ, terms, and overview chunks over individual track/course pages
+        # Prefer FAQ, terms, and overview chunks over unrelated track/course pages,
+        # while preserving an explicitly named track when the query asks about a specific track.
         has_policy = any(h.section_type in ("faq", "terms", "overview", "info") for h in candidates)
         if has_policy:
+            q_clean_el = re.sub(
+                r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])",
+                r" \1",
+                processed.normalized_query or processed.original_query,
+            )
+            q_toks_el = set(tokenize_for_lexical(q_clean_el))
+
+            def _elig_track_matches(hit: RetrievalHit) -> bool:
+                tname = (hit.track_name or "").strip()
+                if not tname:
+                    return False
+                init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
+                    "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+                    "upskilling", "summer", "training", "program", "course", "track",
+                    "associate", "professional", "engineer", "developer", "level",
+                }
+                t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 2 and t not in init_toks}
+                return bool(t_toks & q_toks_el)
+
             def _elig_tier(hit: RetrievalHit) -> int:
                 if hit.section_type in ("faq", "terms"):
+                    return 2
+                if hit.section_type == "course" and _elig_track_matches(hit):
                     return 2
                 if hit.section_type in ("overview", "info"):
                     return 1
@@ -763,96 +785,92 @@ def _apply_intent_preference(
 
                 return sorted(candidates, key=_cmp_tier, reverse=True)
 
-    if intent == "specific_fact" and processed.filters.initiative_id and processed.filters.track_code is None:
+    if intent == "specific_fact" and processed.filters.track_code is None:
         mentioned_codes = processed.filters.soft_preferences.get("mentioned_track_codes") or []
-        if not mentioned_codes:
-            target_init = processed.filters.initiative_id
-            # Detect whether the user is asking for courses/tracks/programs inside this initiative
-            # (e.g. "ايه كورسات الai المتاحه في هاير ريدى", "what AI tracks are in HireReady?").
-            is_course_discovery = bool(
-                re.search(
-                    r"(?:كورس|كورسات|تراك|تراكات|مسار|مسارات|دورة|دورات|برامج|برنامج|تخصص|تخصصات|"
-                    r"\bcourses?\b|\btracks?\b|\bmodules?\b|\bprograms?\b|\bspecializations?\b)",
-                    processed.original_query,
-                    re.IGNORECASE,
-                )
-            ) and not bool(
-                re.search(
-                    r"(?:دعم|مالي|مكافأة|مكافاه|مواصلات|رسوم|مصاريف|شروط|حضور|غياب|مدة|مدته|مستندات|اوراق|"
-                    r"انترفيو|إنترفيو|مقابلة|مقابله|قبول|امتحان|اختبار|شهادة|شهاده|تأجيل|انسحاب|"
-                    r"\ballowance\b|\bfinancial\b|\bfee\b|\bfees\b|\beligib|\battendance\b|\bdocuments?\b|"
-                    r"\bduration\b|\binterview\b|\bexam\b|\btest\b|\badmission\b|\bcertificate\b|\bwithdraw\b|\bdefer\b)",
-                    processed.original_query,
-                    re.IGNORECASE,
-                )
+        mentioned_inits = processed.filters.soft_preferences.get("mentioned_initiatives") or []
+        target_inits: set[str] = set()
+        if processed.filters.initiative_id:
+            target_inits.add(processed.filters.initiative_id)
+        elif mentioned_inits:
+            target_inits.update(mentioned_inits)
+
+        if target_inits and not mentioned_codes:
+            # Semantic-first initiative ranking for both single- and multi-initiative queries
+            # (no brittle keyword blacklists): split attached Arabic definite article before
+            # Latin tokens ("الai" -> "ai") and normalize Arabic spelling via normalized_query.
+            q_clean = re.sub(
+                r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])",
+                r" \1",
+                processed.normalized_query or processed.original_query,
             )
-            if is_course_discovery:
-                has_init_courses = any(
-                    h.initiative_id == target_init
-                    and (h.section_type in ("course", "category", "category_index") or h.record_type in ("track", "course", "category"))
-                    and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
-                    for h in candidates
+            q_toks = set(tokenize_for_lexical(q_clean))
+
+            def _has_signal(hit: RetrievalHit) -> bool:
+                return (
+                    (hit.dense_score is not None and hit.dense_score >= 0.35)
+                    or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
                 )
-                if has_init_courses:
-                    def _init_course_tier(hit: RetrievalHit) -> int:
-                        has_signal = (
-                            (hit.dense_score is not None and hit.dense_score >= 0.35)
-                            or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
-                        )
-                        if not has_signal:
-                            return -1
-                        is_course_or_cat = (
-                            hit.section_type in ("course", "category", "category_index")
-                            or hit.record_type in ("track", "course", "category")
-                        )
-                        if hit.initiative_id == target_init and is_course_or_cat:
-                            return 2
-                        if hit.initiative_id == target_init:
-                            return 1
-                        return 0
 
-                    return sorted(candidates, key=_init_course_tier, reverse=True)
+            def _is_course(hit: RetrievalHit) -> bool:
+                return hit.section_type == "course" or hit.record_type in ("track", "course")
 
-            has_init_policy = any(
-                h.initiative_id == target_init
-                and h.section_type in ("faq", "terms", "overview", "info")
-                and ((h.dense_score is not None and h.dense_score >= 0.35) or (h.sparse_rank is not None and h.sparse_rank <= 3))
+            def _track_matches_query(hit: RetrievalHit) -> bool:
+                tname = (hit.track_name or "").strip()
+                if not tname:
+                    return False
+                init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
+                    "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+                    "upskilling", "summer", "training", "program", "course", "track",
+                    "associate", "professional", "engineer", "developer", "level",
+                }
+                t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 2 and t not in init_toks}
+                return bool(t_toks & q_toks)
+
+            has_matching_course = any(
+                h.initiative_id in target_inits and _is_course(h) and _has_signal(h) and _track_matches_query(h)
                 for h in candidates
             )
-            if has_init_policy:
-                # Split attached Arabic definite article before Latin tokens ("الai" -> "ai")
-                q_clean = re.sub(r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])", r" \1", processed.original_query)
-                q_toks = set(tokenize_for_lexical(q_clean))
+            has_init_policy = any(
+                h.initiative_id in target_inits
+                and h.section_type in ("faq", "terms", "overview", "info", "category_index")
+                and _has_signal(h)
+                for h in candidates
+            )
 
-                def _track_matches_query(hit: RetrievalHit) -> bool:
-                    tname = (hit.track_name or "").strip()
-                    if not tname:
-                        return False
-                    init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
-                        "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
-                        "upskilling", "summer", "training", "program", "course", "track",
-                        "associate", "professional", "engineer", "developer", "level",
-                    }
-                    t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 2 and t not in init_toks}
-                    return bool(t_toks & q_toks)
-
-                def _init_policy_tier(hit: RetrievalHit) -> int:
-                    has_signal = (
-                        (hit.dense_score is not None and hit.dense_score >= 0.35)
-                        or (hit.sparse_rank is not None and hit.sparse_rank <= 3)
-                    )
-                    if not has_signal:
+            if has_matching_course:
+                # Query explicitly references a track/topic (e.g., "AI tracks in HireReady" or
+                # "interview for Agentic AI Developer"): let matching tracks and initiative FAQ/Terms
+                # compete on their actual BGE-M3 + BM25 RRF score while demoting unrelated courses.
+                def _matched_track_tier(hit: RetrievalHit) -> int:
+                    if not _has_signal(hit):
                         return -1
-                    is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
-                    if hit.initiative_id == target_init:
-                        if hit.section_type in ("faq", "terms"):
-                            return 3
-                        if hit.section_type in ("overview", "info") or (is_course and _track_matches_query(hit)):
+                    course = _is_course(hit)
+                    if hit.initiative_id in target_inits:
+                        if (course and _track_matches_query(hit)) or hit.section_type in ("faq", "terms"):
                             return 2
-                        if not is_course:
+                        if hit.section_type in ("overview", "info", "category_index") or not course:
                             return 1
                         return 0
-                    return 0 if is_course else 1
+                    return 0 if course else 1
+
+                return sorted(candidates, key=_matched_track_tier, reverse=True)
+
+            if has_init_policy:
+                # General single- or multi-initiative question (no specific track mentioned):
+                # prevent unrelated course pages from crowding out FAQ, Terms, Overview, and Category Index.
+                def _init_policy_tier(hit: RetrievalHit) -> int:
+                    if not _has_signal(hit):
+                        return -1
+                    course = _is_course(hit)
+                    if hit.initiative_id in target_inits:
+                        if hit.section_type in ("faq", "terms"):
+                            return 3
+                        if hit.section_type in ("overview", "info", "category_index"):
+                            return 2
+                        if not course:
+                            return 1
+                        return 0
+                    return 0 if course else 1
 
                 return sorted(candidates, key=_init_policy_tier, reverse=True)
 

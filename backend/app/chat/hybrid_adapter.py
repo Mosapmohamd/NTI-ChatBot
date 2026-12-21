@@ -12,6 +12,9 @@ Each chunk is prefixed with a one-line header (program, track, section, audience
 model sees the metadata, e.g. that a track is for graduates only.
 """
 
+from functools import lru_cache
+import json
+from pathlib import Path
 import re
 from typing import Any
 from urllib.parse import urlparse
@@ -20,10 +23,55 @@ from app.config import MIN_SCORE
 from app.contract import RetrievedChunk
 
 _TRACK_MODULE_ID_RE = re.compile(r"/(?:pages/)?modules/([1-9]\d*)\.html(?:$|[?#])", re.IGNORECASE)
+_DEFAULT_CHUNKS_PATH = Path(__file__).resolve().parents[3] / "data" / "chunked" / "chunks.jsonl"
 
 SPARSE_PASS_RANK = 3
 RETRIEVAL_DENSE_TOP_K = 100
 RETRIEVAL_SPARSE_TOP_K = 30
+
+
+@lru_cache(maxsize=4)
+def load_canonical_initiative_apply_urls(chunks_path: str | None = None) -> dict[str, str]:
+    """Derive canonical initiative-level registration URLs purely from chunk metadata.
+
+    An initiative receives a canonical ``apply_url`` ONLY when all non-empty ``apply_url``
+    values across its records agree on a single unique URL. If an initiative has multiple
+    distinct track-specific registration URLs, it is omitted to avoid arbitrary selection.
+    """
+    path = Path(chunks_path) if chunks_path else _DEFAULT_CHUNKS_PATH
+    if not path.is_file():
+        return {}
+    by_init: dict[str, set[str]] = {}
+    try:
+        with path.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                iid = (rec.get("initiative_id") or "").strip()
+                au = (rec.get("apply_url") or "").strip()
+                if iid and au:
+                    by_init.setdefault(iid, set()).add(au)
+    except Exception:
+        return {}
+    return {iid: next(iter(urls)) for iid, urls in by_init.items() if len(urls) == 1}
+
+
+def _effective_apply_url(hit, initiative_apply_urls: dict[str, str] | None = None) -> str | None:
+    """Return the hit's own track-specific apply_url, or its initiative's canonical apply_url."""
+    direct = (getattr(hit, "apply_url", None) or "").strip()
+    if direct:
+        return direct
+    iid = (getattr(hit, "initiative_id", None) or "").strip()
+    if not iid:
+        return None
+    mapping = (
+        initiative_apply_urls
+        if initiative_apply_urls is not None
+        else load_canonical_initiative_apply_urls()
+    )
+    return mapping.get(iid)
 
 
 def _score(hit) -> float:
@@ -36,13 +84,14 @@ def _score(hit) -> float:
     return 0.0
 
 
-def _header(hit) -> str:
+def _header(hit, initiative_apply_urls: dict[str, str] | None = None) -> str:
     meta = getattr(hit, "metadata", None) or {}
     audience = meta.get("audience_type") if isinstance(meta, dict) else None
     if isinstance(audience, (list, tuple, set)):
         audience = ", ".join(str(a) for a in audience)
     scraped = getattr(hit, "scraped_at", None)
     scraped_date = str(scraped).split("T", 1)[0] if scraped else None
+    apply_url = _effective_apply_url(hit, initiative_apply_urls)
     parts = [
         ("Program", getattr(hit, "initiative", None)),
         ("Track", getattr(hit, "track_name", None)),
@@ -50,14 +99,14 @@ def _header(hit) -> str:
         ("Audience", audience),
         ("Code", getattr(hit, "track_code", None)),
         ("Status", getattr(hit, "registration_status", None)),
-        ("Apply", getattr(hit, "apply_url", None)),
+        ("Apply", apply_url),
         ("Updated", scraped_date),
     ]
     body = " | ".join(f"{k}: {v}" for k, v in parts if v)
     return f"[{body}]" if body else ""
 
 
-def _hit_context(hit) -> dict[str, Any]:
+def _hit_context(hit, initiative_apply_urls: dict[str, str] | None = None) -> dict[str, Any]:
     return {
         "chunk_id": getattr(hit, "chunk_id", None),
         "record_id": getattr(hit, "record_id", None),
@@ -67,7 +116,7 @@ def _hit_context(hit) -> dict[str, Any]:
         "track_code": getattr(hit, "track_code", None),
         "section_type": getattr(hit, "section_type", None),
         "registration_status": getattr(hit, "registration_status", None),
-        "apply_url": getattr(hit, "apply_url", None),
+        "apply_url": _effective_apply_url(hit, initiative_apply_urls),
         "scraped_at": getattr(hit, "scraped_at", None),
         "retrieval_method": getattr(hit, "retrieval_method", None),
         "dense_score": getattr(hit, "dense_score", None),

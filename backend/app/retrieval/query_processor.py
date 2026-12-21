@@ -20,8 +20,10 @@ from pydantic import BaseModel, Field
 
 try:
     from app import config
+    from app.retrieval.spellcheck import correct_typos
 except ImportError:  # pragma: no cover - standalone import fallback
     from backend.app import config  # type: ignore
+    from backend.app.retrieval.spellcheck import correct_typos  # type: ignore
 
 LanguageCode = Literal["ar", "en", "mixed", "unknown"]
 DialectCode = Literal["ar-EG", "ar-MSA", "none", "unknown"]
@@ -106,6 +108,8 @@ INITIATIVE_ALIASES: dict[str, tuple[str, str]] = {
     "upskilling": ("dey-upskilling-evening", "Upskilling Programs"),
     "ابسكيلينج": ("dey-upskilling-evening", "Upskilling Programs"),
     "أبسكيلينج": ("dey-upskilling-evening", "Upskilling Programs"),
+    "ابسكيلنج": ("dey-upskilling-evening", "Upskilling Programs"),
+    "أبسكيلنج": ("dey-upskilling-evening", "Upskilling Programs"),
     "التدريب المسائي": ("dey-upskilling-evening", "Evening Upskilling"),
     "البرنامج المسائي": ("dey-upskilling-evening", "Evening Upskilling"),
     "النسخة المسائية": ("dey-upskilling-evening", "Evening Upskilling"),
@@ -915,7 +919,8 @@ class QueryProcessor:
             )
 
         language, dialect = detect_language(raw_query)
-        normalized = normalize_query(raw_query)
+        spell = correct_typos(raw_query)
+        normalized = normalize_query(spell.corrected)
 
         use_rewriting = self.enable_rewriting if enable_rewriting is None else enable_rewriting
         use_expansion = self.enable_expansion if enable_expansion is None else enable_expansion
