@@ -126,7 +126,7 @@ STT_PRESETS: dict[str, dict[str, str]] = {
     },
 }
 # Change this one line to switch the local STT model: "seif-ct2" | "cohere-nano" | "cohere-2.0"
-ACTIVE_STT_MODEL: str = "cohere-nano"
+ACTIVE_STT_MODEL: str = "seif-ct2"
 STT_MODEL_KEY: str = os.environ.get("STT_MODEL_KEY", ACTIVE_STT_MODEL).strip().lower()
 _STT_DEFAULT = STT_PRESETS.get(STT_MODEL_KEY, STT_PRESETS["seif-ct2"])
 STT_BACKEND: str = os.environ.get("STT_BACKEND", _STT_DEFAULT["backend"]).strip().lower()
