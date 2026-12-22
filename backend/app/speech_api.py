@@ -67,19 +67,41 @@ def create_speech_router(
         if not audio_bytes:
             raise HTTPException(status_code=422, detail="Audio file is empty.")
 
+        print(
+            f"[STT] Request received: file={file.filename!r} "
+            f"size={len(audio_bytes)/1024:.1f} KiB lang={lang}",
+            flush=True,
+        )
+
         try:
-            return resolver().transcribe_file(
+            result = resolver().transcribe_file(
                 source=audio_bytes,
                 filename=file.filename,
                 language=lang,
             )
+            rtf = (
+                result["processing_time"] / result["audio_duration"]
+                if result.get("audio_duration")
+                else 0.0
+            )
+            print(
+                f"[STT] Done: dur={result.get('audio_duration')}s | "
+                f"infer={result.get('processing_time')}s | "
+                f"total={result.get('total_processing_time')}s | "
+                f"RTF={rtf:.2f}x | text={result.get('transcription', '')!r}",
+                flush=True,
+            )
+            return result
         except AudioValidationError as exc:
+            print(f"[STT] 422 AudioValidationError: {exc}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except ValueError as exc:
+            print(f"[STT] 422 ValueError: {exc}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except SpeechRecognitionError as exc:
+            print(f"[STT] 503 SpeechRecognitionError: {exc}", flush=True)
             logger.error("POST /transcribe 503 (file=%s, lang=%s): %s", file.filename, lang, exc)
             raise HTTPException(status_code=503, detail=str(exc)) from exc
 

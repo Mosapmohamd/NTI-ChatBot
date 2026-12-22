@@ -102,16 +102,40 @@ LANGFUSE_HOST: str = (
     or "https://cloud.langfuse.com"
 )
 
-# Speech-to-Text (Cohere Transcribe 2.0) configuration.
+# Speech-to-Text (STT) configuration.
+# Supported STT_MODEL_KEY presets: "seif-ct2" | "cohere-nano" | "cohere-2.0"
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
-STT_MODEL_NAME: str = os.environ.get("STT_MODEL_NAME", "CohereLabs/cohere-transcribe-2.0").strip()
-STT_MODEL_REVISION: str = os.environ.get(
-    "STT_MODEL_REVISION", "e7a14c47621a0b2f905fe22e42f601ac0e218201"
-).strip()
-STT_MODEL_PATH: Path = Path(
-    os.environ.get("STT_MODEL_PATH", str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0"))
-)
+STT_PRESETS: dict[str, dict[str, str]] = {
+    "seif-ct2": {
+        "name": "Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2",
+        "revision": "7676461a26fc6d62d1d852f54749c24d9cc383f7",
+        "path": str(PROJECT_ROOT / "models" / "whisper-medium-arabic-codeswitched-ct2"),
+        "backend": "ct2_whisper",
+    },
+    "cohere-nano": {
+        "name": "CohereLabs/cohere-transcribe-2.0-nano",
+        "revision": "d99838e261282b5198596c33d7a106ca66230ff0",
+        "path": str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0-nano"),
+        "backend": "cohere_asr_v2",
+    },
+    "cohere-2.0": {
+        "name": "CohereLabs/cohere-transcribe-2.0",
+        "revision": "e7a14c47621a0b2f905fe22e42f601ac0e218201",
+        "path": str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0"),
+        "backend": "cohere_asr_v2",
+    },
+}
+# Change this one line to switch the local STT model: "seif-ct2" | "cohere-nano" | "cohere-2.0"
+ACTIVE_STT_MODEL: str = "cohere-nano"
+STT_MODEL_KEY: str = os.environ.get("STT_MODEL_KEY", ACTIVE_STT_MODEL).strip().lower()
+_STT_DEFAULT = STT_PRESETS.get(STT_MODEL_KEY, STT_PRESETS["seif-ct2"])
+STT_BACKEND: str = os.environ.get("STT_BACKEND", _STT_DEFAULT["backend"]).strip().lower()
+STT_MODEL_NAME: str = os.environ.get("STT_MODEL_NAME", _STT_DEFAULT["name"]).strip()
+STT_MODEL_REVISION: str = os.environ.get("STT_MODEL_REVISION", _STT_DEFAULT["revision"]).strip()
+STT_MODEL_PATH: Path = Path(os.environ.get("STT_MODEL_PATH", _STT_DEFAULT["path"]))
 STT_DEVICE: str = os.environ.get("STT_DEVICE", "auto").strip().lower()
+STT_COMPUTE_TYPE: str = os.environ.get("STT_COMPUTE_TYPE", "int8").strip().lower()
+STT_BEAM_SIZE: int = _int("STT_BEAM_SIZE", 1)
 STT_LOCAL_FILES_ONLY: bool = _bool("STT_LOCAL_FILES_ONLY", True)
 STT_TRANSCRIPT_MODE: str = os.environ.get("STT_TRANSCRIPT_MODE", "verbatim").strip().lower()
 STT_AUTO_LANG_MIN_SECONDS: float = _float("STT_AUTO_LANG_MIN_SECONDS", 4.0)

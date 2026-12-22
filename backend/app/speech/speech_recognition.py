@@ -1,9 +1,11 @@
 """
-Core Speech Recognition module using Cohere Transcribe 2.0.
+Unified Speech Recognition module supporting:
+- `seif-ct2`    : Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2 (CTranslate2 INT8)
+- `cohere-nano` : CohereLabs/cohere-transcribe-2.0-nano (450M, Transformers cohere_asr_v2)
+- `cohere-2.0`  : CohereLabs/cohere-transcribe-2.0 (2B, Transformers cohere_asr_v2)
 
-Uses the official Hugging Face Transformers `cohere_asr_v2` integration
-(`AutoProcessor` + `AutoModelForSpeechSeq2Seq` + `apply_transcription_request`),
-loaded locally from `models/cohere-transcribe-2.0/`.
+Switch models via the `STT_MODEL_KEY` env var (in `.env` or PowerShell):
+    $env:STT_MODEL_KEY = "seif-ct2"     # or "cohere-nano" or "cohere-2.0"
 """
 
 from __future__ import annotations
@@ -16,7 +18,6 @@ from typing import Optional
 
 import numpy as np
 import torch
-from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
 from app import config
 from .audio_preprocessing import (
@@ -50,16 +51,14 @@ def resolve_dtype(device: str) -> torch.dtype:
         if torch.cuda.is_bf16_supported():
             return torch.bfloat16
         return torch.float16
-    # Keep checkpoint's native bfloat16 on CPU to avoid doubling RAM (4 GiB -> 8.2 GiB).
+    # Keep checkpoint's native bfloat16 on CPU to avoid doubling RAM.
     return torch.bfloat16
 
 
 class SpeechRecognizer:
     """
-    Core ASR engine backed by Cohere Transcribe 2.0 (`CohereLabs/cohere-transcribe-2.0`).
-
-    The model and processor are loaded once (thread-safely) from the local model
-    directory and reused for all subsequent transcription requests.
+    Unified ASR engine that loads the configured local model once (thread-safely)
+    and reuses it across all subsequent transcription requests.
     """
 
     SUPPORTED_LANGUAGES = {"ar", "en", "auto"}
@@ -70,7 +69,10 @@ class SpeechRecognizer:
         model_id: str = MODEL_ID,
         model_path: str | Path | None = DEFAULT_MODEL_PATH,
         model_revision: str = MODEL_REVISION,
+        backend: str = config.STT_BACKEND,
         device: str = config.STT_DEVICE,
+        compute_type: str = config.STT_COMPUTE_TYPE,
+        beam_size: int = config.STT_BEAM_SIZE,
         local_files_only: bool = config.STT_LOCAL_FILES_ONLY,
         transcript_mode: str = config.STT_TRANSCRIPT_MODE,
         auto_lang_min_seconds: float = config.STT_AUTO_LANG_MIN_SECONDS,
@@ -79,6 +81,9 @@ class SpeechRecognizer:
         self.model_id = model_id
         self.model_revision = model_revision
         self.model_path = Path(model_path) if model_path is not None else None
+        self.backend = (backend or "cohere_asr_v2").strip().lower()
+        self.compute_type = (compute_type or "int8").strip().lower()
+        self.beam_size = int(beam_size)
         self.local_files_only = bool(local_files_only)
         self.auto_lang_min_seconds = float(auto_lang_min_seconds)
         self.max_duration_seconds = float(max_duration_seconds)
@@ -93,30 +98,33 @@ class SpeechRecognizer:
         self.dtype = resolve_dtype(self.device)
 
         self.processor = None
+        self.feature_extractor = None
+        self.tokenizer = None
         self.model = None
         self._load_lock = threading.Lock()
         self.load_time_sec: float | None = None
 
     @property
     def load_source(self) -> str:
-        """Return the local directory path when present, otherwise the HF repo ID."""
         if self.model_path is not None and (self.model_path / "config.json").is_file():
             return str(self.model_path)
         return self.model_id
 
     @property
     def is_loaded(self) -> bool:
-        return self.model is not None and self.processor is not None
-
-    def has_local_model(self) -> bool:
-        return (
-            self.model_path is not None
-            and (self.model_path / "config.json").is_file()
-            and (self.model_path / "model.safetensors").is_file()
+        return self.model is not None and (
+            self.processor is not None or self.tokenizer is not None or self.backend == "ct2_whisper"
         )
 
+    def has_local_model(self) -> bool:
+        if self.model_path is None or not (self.model_path / "config.json").is_file():
+            return False
+        if self.backend == "ct2_whisper":
+            return (self.model_path / "model.bin").is_file()
+        return (self.model_path / "model.safetensors").is_file()
+
     def load_model(self) -> None:
-        """Load Cohere Transcribe 2.0 processor and model once from local storage."""
+        """Load the configured STT model once from local storage."""
         if self.is_loaded:
             return
 
@@ -126,61 +134,78 @@ class SpeechRecognizer:
 
             if self.local_files_only and not self.has_local_model():
                 raise SpeechRecognitionError(
-                    f"Local Cohere Transcribe 2.0 model not found at '{self.model_path}'. "
-                    "Download the repository into models/cohere-transcribe-2.0/ or set "
-                    "STT_LOCAL_FILES_ONLY=false."
+                    f"Local STT model not found at '{self.model_path}' (backend={self.backend}). "
+                    "Verify the folder exists under models/ or set STT_LOCAL_FILES_ONLY=false."
                 )
 
             source = self.load_source
             start = time.perf_counter()
-            logger.info(
-                "Loading STT model '%s' from '%s' (device=%s, dtype=%s, local_files_only=%s)",
-                self.model_id,
-                source,
-                self.device,
-                self.dtype,
-                self.local_files_only,
+            print(
+                f"[STT] Loading model '{self.model_id}' (backend={self.backend}) "
+                f"from '{source}' (device={self.device})...",
+                flush=True,
             )
 
             try:
-                processor = AutoProcessor.from_pretrained(
-                    source,
-                    local_files_only=self.local_files_only,
-                )
-                model = AutoModelForSpeechSeq2Seq.from_pretrained(
-                    source,
-                    dtype=self.dtype,
-                    low_cpu_mem_usage=True,
-                    local_files_only=self.local_files_only,
-                )
-                model.to(self.device)
-                model.eval()
+                if self.backend == "ct2_whisper":
+                    import ctranslate2
+                    from transformers import WhisperFeatureExtractor, WhisperTokenizer
 
-                self.processor = processor
-                self.model = model
+                    supported = ctranslate2.get_supported_compute_types(self.device)
+                    comp = self.compute_type if self.compute_type in supported else (
+                        "int8_float16" if "int8_float16" in supported else "int8"
+                    )
+                    self.feature_extractor = WhisperFeatureExtractor(
+                        feature_size=80, sampling_rate=TARGET_SAMPLE_RATE
+                    )
+                    # Try cached local tokenizer first, fall back to downloading tiny tokenizer files if missing
+                    try:
+                        self.tokenizer = WhisperTokenizer.from_pretrained(
+                            "openai/whisper-medium", local_files_only=True
+                        )
+                    except Exception:
+                        self.tokenizer = WhisperTokenizer.from_pretrained("openai/whisper-medium")
+                    self.model = ctranslate2.models.Whisper(
+                        source,
+                        device=self.device,
+                        compute_type=comp,
+                    )
+                    self.processor = None
+                    print(f"[STT] CT2 Whisper compute_type={comp}", flush=True)
+                else:
+                    from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+
+                    processor = AutoProcessor.from_pretrained(
+                        source, local_files_only=self.local_files_only
+                    )
+                    model = AutoModelForSpeechSeq2Seq.from_pretrained(
+                        source,
+                        dtype=self.dtype,
+                        low_cpu_mem_usage=True,
+                        local_files_only=self.local_files_only,
+                    )
+                    model.to(self.device)
+                    model.eval()
+                    self.processor = processor
+                    self.model = model
+
                 self.load_time_sec = round(time.perf_counter() - start, 3)
-                logger.info(
-                    "STT model '%s' loaded successfully in %.2fs.",
-                    self.model_id,
-                    self.load_time_sec,
+                print(
+                    f"[STT] Model loaded in {self.load_time_sec:.2f}s "
+                    f"(backend={self.backend}, device={self.device}).",
+                    flush=True,
                 )
             except Exception as exc:
                 self.processor = None
+                self.tokenizer = None
+                self.feature_extractor = None
                 self.model = None
-                logger.exception("Failed to load Cohere Transcribe 2.0 from '%s'", source)
+                logger.exception("Failed to load STT model from '%s'", source)
                 raise SpeechRecognitionError(
                     f"Could not load ASR model '{self.model_id}': {exc}"
                 ) from exc
 
     def _select_language_arg(self, language: str, duration_sec: float) -> Optional[str]:
-        """
-        Follow the official Cohere Transcribe 2.0 recommendation:
-        - Explicit language ('ar' / 'en') when requested.
-        - Auto mode (`None`) for clips >= 4.0 s (helps Arabic-English code-switching
-          and dialectal Arabic).
-        - For short clips (< 4.0 s) in auto mode, pass 'ar' explicitly to reduce
-          short-clip LID misclassifications.
-        """
         if language in ("ar", "en"):
             return language
         if duration_sec >= self.auto_lang_min_seconds:
@@ -193,11 +218,6 @@ class SpeechRecognizer:
         sample_rate: int = TARGET_SAMPLE_RATE,
         language: str = "auto",
     ) -> dict:
-        """
-        Transcribe an already-preprocessed mono float32 16 kHz waveform.
-
-        Returns a dict preserving Arabic and English code-switching verbatim.
-        """
         if language not in self.SUPPORTED_LANGUAGES:
             raise ValueError("language must be 'ar', 'en', or 'auto'.")
 
@@ -221,39 +241,92 @@ class SpeechRecognizer:
 
         self.load_model()
 
+        print(
+            f"[STT] Starting inference: model={self.model_id} | dur={duration:.2f}s | "
+            f"lang={language}->{lang_arg or 'auto'} | device={self.device}",
+            flush=True,
+        )
         start_time = time.perf_counter()
+
         try:
-            inputs = self.processor.apply_transcription_request(
-                wav,
-                language=lang_arg,
-                transcript_mode=self.transcript_mode,
-            )
-            audio_chunk_index = inputs.get("audio_chunk_index")
-            model_inputs = inputs.to(self.device, dtype=self.dtype)
+            if self.backend == "ct2_whisper":
+                import ctranslate2
 
-            with torch.inference_mode():
-                generated_ids = self.model.generate(**model_inputs)
+                model = self.model
+                feature_extractor = self.feature_extractor
+                tokenizer = self.tokenizer
+                if model is None or feature_extractor is None or tokenizer is None:
+                    raise SpeechRecognitionError("CT2 Whisper components were not loaded.")
 
-            if audio_chunk_index is not None:
-                decoded = self.processor.decode(
-                    generated_ids,
-                    skip_special_tokens=True,
-                    audio_chunk_index=audio_chunk_index,
+                eff_lang = lang_arg or "ar"
+                feats = feature_extractor(
+                    wav, sampling_rate=sample_rate, return_tensors="np"
+                )["input_features"]
+                sv = ctranslate2.StorageView.from_array(
+                    np.ascontiguousarray(feats, dtype=np.float32)
                 )
+                prompt = [
+                    "<|startoftranscript|>",
+                    f"<|{eff_lang}|>",
+                    "<|transcribe|>",
+                    "<|notimestamps|>",
+                ]
+                res = model.generate(
+                    sv, [prompt], beam_size=self.beam_size, max_length=448
+                )
+                # Decode string tokens directly (avoids empty string from WhisperTokenizer.decode on CT2 IDs)
+                if res[0].sequences and res[0].sequences[0]:
+                    clean_toks = [
+                        t for t in res[0].sequences[0]
+                        if not (t.startswith("<|") and t.endswith("|>"))
+                    ]
+                    transcription = tokenizer.convert_tokens_to_string(clean_toks).strip()
+                else:
+                    transcription = tokenizer.decode(
+                        res[0].sequences_ids[0], skip_special_tokens=True
+                    ).strip()
+                lang_used = eff_lang
             else:
-                decoded = self.processor.decode(
-                    generated_ids,
-                    skip_special_tokens=True,
-                )
+                model = self.model
+                processor = self.processor
+                if model is None or processor is None:
+                    raise SpeechRecognitionError("Cohere ASR components were not loaded.")
 
-            transcription = (decoded[0] if isinstance(decoded, (list, tuple)) else str(decoded)).strip()
+                inputs = processor.apply_transcription_request(
+                    wav,
+                    language=lang_arg,
+                    transcript_mode=self.transcript_mode,
+                )
+                audio_chunk_index = inputs.get("audio_chunk_index")
+                model_inputs = inputs.to(self.device, dtype=self.dtype)
+
+                with torch.inference_mode():
+                    generated_ids = model.generate(**model_inputs)
+
+                if audio_chunk_index is not None:
+                    decoded = processor.decode(
+                        generated_ids,
+                        skip_special_tokens=True,
+                        audio_chunk_index=audio_chunk_index,
+                    )
+                else:
+                    decoded = processor.decode(
+                        generated_ids,
+                        skip_special_tokens=True,
+                    )
+                transcription = (
+                    decoded[0] if isinstance(decoded, (list, tuple)) else str(decoded)
+                ).strip()
+                lang_used = lang_arg or "auto"
+
             processing_time = time.perf_counter() - start_time
             logger.info(
-                "Transcribed %.2fs audio in %.2fs (lang=%s->%s, chars=%d)",
+                "Transcribed %.2fs audio in %.2fs (backend=%s, lang=%s->%s, chars=%d)",
                 duration,
                 processing_time,
+                self.backend,
                 language,
-                lang_arg or "auto",
+                lang_used,
                 len(transcription),
             )
 
@@ -261,7 +334,7 @@ class SpeechRecognizer:
                 "success": True,
                 "transcription": transcription,
                 "language": language,
-                "effective_language": lang_arg or "auto",
+                "effective_language": lang_used,
                 "audio_duration": duration,
                 "processing_time": round(processing_time, 3),
                 "model": self.model_id,
@@ -271,7 +344,7 @@ class SpeechRecognizer:
         except AudioValidationError:
             raise
         except Exception as exc:
-            logger.exception("Cohere Transcribe 2.0 inference failed")
+            logger.exception("STT inference failed (%s)", self.backend)
             raise SpeechRecognitionError(f"Transcription failed: {exc}") from exc
 
     def transcribe_file(
@@ -280,15 +353,18 @@ class SpeechRecognizer:
         filename: Optional[str] = None,
         language: str = "auto",
     ) -> dict:
-        """
-        Full pipeline: audio input -> preprocessing (16 kHz mono float32) -> transcription.
-        """
         total_start = time.perf_counter()
 
         processed = preprocess_audio(
             source,
             filename=filename,
             target_sample_rate=TARGET_SAMPLE_RATE,
+        )
+        print(
+            f"[STT] Preprocessed: dur={processed.duration:.2f}s | "
+            f"{processed.original_sample_rate}Hz/{processed.original_channels}ch -> "
+            f"{processed.sample_rate}Hz/1ch ({time.perf_counter() - total_start:.2f}s)",
+            flush=True,
         )
 
         if processed.duration > self.max_duration_seconds:
