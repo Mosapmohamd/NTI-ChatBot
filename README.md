@@ -472,47 +472,69 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
 
 ## Core Speech Recognition (ASR)
 
-This module provides the core audio preprocessing and speech recognition functionality for the chatbot.
+This module provides local audio preprocessing and Speech-to-Text (STT) transcription for the NTI Chatbot using **Cohere Transcribe 2.0**.
 
 ### Features
 
-- Audio input validation and loading.
-- Audio conversion to mono.
-- Audio resampling to 16 kHz.
-- Support for common audio formats: WAV, MP3, M4A, FLAC, OGG, OPUS, WEBM, and AAC.
-- Speech recognition using the Arabic dialectal Whisper checkpoint.
-- Support for Arabic, English, and automatic language selection.
+- Audio input validation and loading (WAV, MP3, M4A, FLAC, OGG, OPUS, WEBM, AAC).
+- Audio conversion to mono and resampling to 16 kHz float32.
+- Speech recognition via the official Hugging Face Transformers `cohere_asr_v2` integration (`AutoProcessor` + `AutoModelForSpeechSeq2Seq` + `apply_transcription_request`).
+- Loaded **once** from local storage (`models/cohere-transcribe-2.0/`) and reused across requests.
+- Preserves Arabic–English code-switching verbatim (no destructive text normalization).
+- Follows the model card recommendation: auto language detection (`language=None`) for clips ≥ 4 s, explicit `ar` for shorter clips in `auto` mode.
 
 ### Model
 
-- **Model:** `oddadmix/whisper-large-v3-turbo-arabic-dialectal`
-- **Task:** Automatic Speech Recognition (ASR)
-- **Target sample rate:** 16,000 Hz
+- **Model:** `CohereLabs/cohere-transcribe-2.0`
+- **Pinned Revision:** `e7a14c47621a0b2f905fe22e42f601ac0e218201`
+- **Local Directory:** `models/cohere-transcribe-2.0/` (ignored by Git via `.gitignore`)
+- **Dependencies:** `transformers>=5.27.0`, `huggingface-hub`, `torch`, `soundfile`, `librosa`, `python-multipart`
+- **Target sample rate:** 16,000 Hz (mono)
 - **Supported language options:** Arabic (`ar`), English (`en`), and automatic (`auto`).
+- **Transcript mode:** `verbatim` (default) or `clean` (`STT_TRANSCRIPT_MODE`).
+
+### Configuration (`backend/app/config.py`)
+
+Environment variables (all optional; defaults shown):
+- `STT_MODEL_NAME=CohereLabs/cohere-transcribe-2.0`
+- `STT_MODEL_REVISION=e7a14c47621a0b2f905fe22e42f601ac0e218201`
+- `STT_MODEL_PATH=<PROJECT_ROOT>/models/cohere-transcribe-2.0`
+- `STT_DEVICE=auto` (`auto` | `cuda` | `cpu`)
+- `STT_LOCAL_FILES_ONLY=true`
+- `STT_TRANSCRIPT_MODE=verbatim`
+- `VOICE_INPUT=true`
+
+### API Endpoints
+
+- `GET /transcribe/status` — Returns STT readiness metadata (`model`, `model_revision`, `local_files_present`, `loaded`, `device`, `transcript_mode`) without triggering a model load.
+- `POST /transcribe` — Multipart form upload (`file`: audio file, `language`: `auto` | `ar` | `en`). Returns `{success, transcription, language, effective_language, audio_duration, processing_time, total_processing_time, model, model_revision, error}`.
+
+### Frontend Voice Flow (`frontend/nti-website-ui/ask-nti-widget.js`)
+
+User records audio via `MediaRecorder` → POSTs audio to `POST /transcribe` → Cohere Transcribe 2.0 transcribes locally → transcript populates the chat input → user submits through the existing `POST /chat` RAG/LangGraph flow. Browser TTS (`demo-accessibility.js` / `window.speechSynthesis`) remains untouched. Falls back to browser `SpeechRecognition` only if `MediaRecorder` is unavailable.
 
 ### Module Structure
 
 ```text
-backend/app/speech/
-├── __init__.py
-├── audio_preprocessing.py
-└── speech_recognition.py
+backend/app/
+├── config.py                     # Centralized STT_* settings
+├── speech_api.py                 # FastAPI /transcribe & /transcribe/status router
+└── speech/
+    ├── __init__.py
+    ├── audio_preprocessing.py    # Validation, mono conversion, 16 kHz resampling
+    └── speech_recognition.py     # Singleton Cohere Transcribe 2.0 service
 ```
-
-- `audio_preprocessing.py`: Validates audio inputs, loads audio, converts stereo to mono, and resamples audio to the target sample rate.
-- `speech_recognition.py`: Loads the ASR model and provides transcription functionality.
 
 ### Testing
 
-Unit tests cover audio validation, preprocessing, resampling, language validation, and transcription behavior using mocked model components.
+Run the STT, preprocessing, and API tests from the repository root:
 
-Run the tests from the project root:
-
-```bash
-python -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py -v
+```powershell
+$env:PYTHONPATH="backend"
+.\.venv\Scripts\python.exe -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py backend/tests/test_speech_api.py -v
 ```
 
-**Latest test results:** 20 passed.
+**Latest unit/API test results:** 22 passed.
 
 
 ## Test UI (internal)
