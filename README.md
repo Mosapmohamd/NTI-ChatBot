@@ -431,7 +431,7 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
 
 #### 5. Run the Full App (FastAPI Backend + Frontend Chat UI)
 
-- **Start the backend + frontend UI together** (requires Docker Qdrant running and `.env` configured with either `GROQ_API_KEY` or local Ollama):
+- **Start the backend + frontend UI together** (requires Docker Qdrant and Redis Stack, and `.env` configured with either `GROQ_API_KEY` or local Ollama):
   ```powershell
   # From repository root (use `python -m uvicorn` so Windows App Control does not block .exe shims):
   $env:EMBEDDING_DEVICE = "cpu"
@@ -441,7 +441,8 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
   - NTI Website + floating chat widget: `http://127.0.0.1:8000/`
   - This is the only way to open the project, for everyone on the team. `/index.html` and `/chatbot.html` forward to it, and opening `index.html` as a file jumps to it.
   - Health check / Chat API: `GET http://127.0.0.1:8000/health`, `POST http://127.0.0.1:8000/chat` (`{"session_id": "...", "message": "...", "lang": "ar|en"}`)
-  - Or start both containers via Compose: `docker compose up --build`
+  - The semantic answer cache is enabled in **shadow mode** by default: it records cache matches but always returns a fresh answer. Start local dependencies with `docker compose up -d qdrant redis`; use `SEMANTIC_CACHE_ENABLED=false` to disable the cache.
+  - Or start the backend and its dependencies via Compose: `docker compose up --build`
 - **Using `Retriever` directly in Python** (from `backend/`):
   ```python
   from app.retrieval.retriever import Retriever

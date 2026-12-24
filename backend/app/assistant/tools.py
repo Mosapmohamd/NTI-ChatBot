@@ -26,8 +26,10 @@ from pydantic import BaseModel, Field
 
 from app import config
 from app.assistant.complaint import ComplaintContext, run_complaint
+from app.assistant.observability import trace_semantic_cache
 from app.assistant.personalization import PersonalizationService
 from app.assistant.state import ToolSlot
+from app.cache.semantic_cache import SemanticCache, build_semantic_cache
 from app.catalog.loader import load_programs
 from app.chat.rag_pipeline import RagPipeline
 from app.contract import ChatRequest, ChatResponse, Lang
@@ -130,11 +132,46 @@ class ToolRegistry:
         return [reg.to_langchain_tool() for reg in self._tools.values()]
 
 
-def make_knowledge_tool(pipeline: RagPipeline) -> ToolRegistration:
-    """Wrap the existing production ``RagPipeline`` as the callable Knowledge Tool."""
+def make_knowledge_tool(pipeline: RagPipeline, cache: SemanticCache | None = None) -> ToolRegistration:
+    """Wrap the existing production ``RagPipeline`` as the callable Knowledge Tool.
+
+    With a ``cache`` the finished answer of a question already answered (or a close paraphrase of
+    it, see ``app.cache.semantic_cache``) is returned without retrieval or generation."""
 
     def _run_rag(request: ChatRequest) -> ChatResponse:
-        return pipeline.answer(request.message, request.lang)
+        with trace_semantic_cache() as record_cache:
+            if cache is None:
+                record_cache(
+                    {
+                        "cache_enabled": False,
+                        "cache_status": "disabled",
+                        "cache_hit": False,
+                        "served_from_cache": False,
+                    }
+                )
+                return pipeline.answer(request.message, request.lang)
+
+            response, lookup = cache.get_or_compute(
+                request.message, request.lang, lambda: pipeline.answer(request.message, request.lang)
+            )
+            record_cache(
+                {
+                    "cache_enabled": True,
+                    "cache_status": lookup.status,
+                    "cache_hit": lookup.hit,
+                    "served_from_cache": lookup.hit and not cache.shadow,
+                    "shadow": cache.shadow,
+                    "lookup_ms": lookup.lookup_ms,
+                    "similarity": lookup.similarity,
+                    "guard_ok": lookup.guard_ok,
+                    "store_attempted": lookup.store_attempted,
+                    "stored": lookup.stored,
+                    "shadow_answer_match": lookup.shadow_answer_match,
+                    "shadow_citations_match": lookup.shadow_citations_match,
+                    "shadow_agree": lookup.shadow_agree,
+                }
+            )
+            return response
 
     return ToolRegistration(
         name="knowledge",
@@ -275,12 +312,21 @@ def make_personalization_tool(service: PersonalizationService) -> ToolRegistrati
 
 
 def build_default_registry(
-    pipeline: RagPipeline, complaint_ctx: ComplaintContext | None = None
+    pipeline: RagPipeline,
+    complaint_ctx: ComplaintContext | None = None,
+    knowledge_cache: SemanticCache | None = None,
 ) -> ToolRegistry:
-    """Build the 4-tool registry: Knowledge, Personalization and Complaints implemented."""
+    """Build the 4-tool registry: Knowledge, Personalization and Complaints implemented.
+
+    The knowledge answers go through the semantic cache when it is enabled (SEMANTIC_CACHE_ENABLED)
+    or one is passed in."""
     registry = ToolRegistry()
 
-    registry.register(make_knowledge_tool(pipeline))
+    registry.register(
+        make_knowledge_tool(
+            pipeline, knowledge_cache if knowledge_cache is not None else build_semantic_cache(pipeline)
+        )
+    )
 
     from app.assistant.personalization import build_personalization_service
 

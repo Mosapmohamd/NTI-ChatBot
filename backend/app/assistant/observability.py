@@ -9,6 +9,7 @@ When enabled, every chat turn is wrapped in a root Langfuse observation that rec
 - ``before_rewrite`` & ``after_rewrite`` queries
 - ``refused``, ``citations_count``, and final answer
 - Trace tags ``tool:<name>`` and ``lang:<ar|en>`` so traces are filterable by tool in Langfuse.
+- A child ``semantic-cache`` span for each knowledge-tool call, including cache status and latency.
 
 When disabled (default in tests and local runs without keys), every helper is a zero-cost
 no-op and never attempts network calls.
@@ -176,6 +177,54 @@ def trace_chat_turn(
                     logger.debug("Failed to record Langfuse trace result.", exc_info=True)
 
             yield _record
+
+
+@contextmanager
+def trace_semantic_cache():
+    """Create a child observation for one knowledge-cache lookup and its outcome."""
+
+    def _noop(_result: dict[str, Any]) -> None:
+        return None
+
+    if not is_langfuse_enabled():
+        yield _noop
+        return
+
+    _sync_langfuse_env()
+    try:
+        from langfuse import get_client
+
+        client = get_client()
+        observation_context = client.start_as_current_observation(
+            name="semantic-cache",
+            as_type="span",
+            input={"component": "knowledge-answer-cache"},
+        )
+        span = observation_context.__enter__()
+    except Exception:
+        logger.warning("Failed to initialize Langfuse cache span; tracing skipped.", exc_info=True)
+        yield _noop
+        return
+
+    def _record(result: dict[str, Any]) -> None:
+        try:
+            span.update(output=result, metadata=result)
+        except Exception:
+            logger.debug("Failed to record Langfuse cache result.", exc_info=True)
+
+    try:
+        yield _record
+    except BaseException as exc:
+        try:
+            observation_context.__exit__(type(exc), exc, exc.__traceback__)
+        except Exception:
+            logger.debug("Failed to close Langfuse cache span.", exc_info=True)
+        raise
+    else:
+        try:
+            observation_context.__exit__(None, None, None)
+        except Exception:
+            logger.debug("Failed to close Langfuse cache span.", exc_info=True)
 
 
 def flush_langfuse() -> None:

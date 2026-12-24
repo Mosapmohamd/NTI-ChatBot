@@ -1,4 +1,17 @@
 services:
+  redis:
+    image: redis/redis-stack-server:7.4.0-v8
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   qdrant:
     image: qdrant/qdrant:v1.12.4
     ports:
@@ -9,22 +22,33 @@ services:
     restart: unless-stopped
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
     environment:
       MIN_SCORE: "0.35"
       EMBEDDING_DIM: "1024"
       ALLOWED_SOURCE_DOMAIN: nti.sci.eg
       QDRANT_URL: http://qdrant:6333
       QDRANT_COLLECTION: nti_chunks
+      REDIS_URL: redis://redis:6379/0
+      SEMANTIC_CACHE_ENABLED: "true"
+      SEMANTIC_CACHE_SHADOW: "true"
       HF_HOME: /models
     volumes:
       - hf_cache:/models
-      - ./data:/data:ro
+      - ./data:/srv/data:ro
     depends_on:
-      - qdrant
+      qdrant:
+        condition: service_started
+      redis:
+        condition: service_healthy
     ports:
       - "8000:8000"
 
 volumes:
   qdrant_data:
   hf_cache:
+  redis_data:
