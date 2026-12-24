@@ -47,7 +47,8 @@ class Table:
 
 
 def _response(*urls: str, **kw) -> ChatResponse:
-    return ChatResponse(message_id="m1", answer="the answer", refused=kw.pop("refused", False),
+    return ChatResponse(message_id="m1", answer=kw.pop("answer", "the answer"),
+                        refused=kw.pop("refused", False),
                         citations=[Citation(title="p", url=u) for u in (urls or ("https://www.nti.sci.eg/a",))], **kw)
 
 
