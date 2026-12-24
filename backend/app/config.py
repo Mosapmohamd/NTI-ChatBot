@@ -92,6 +92,17 @@ SESSION_MEMORY_DB_PATH: str = os.environ.get(
 SESSION_TTL_MINUTES: float = _float("SESSION_TTL_MINUTES", 30.0)
 SESSION_CLEANUP_INTERVAL_MINUTES: float = _float("SESSION_CLEANUP_INTERVAL_MINUTES", 5.0)
 
+# Semantic cache of the knowledge tool's answers (Redis Stack). Off unless enabled.
+SEMANTIC_CACHE_ENABLED: bool = _bool("SEMANTIC_CACHE_ENABLED", True)
+# Look up and record what would be served, but always answer fresh (to measure false hits first).
+SEMANTIC_CACHE_SHADOW: bool = _bool("SEMANTIC_CACHE_SHADOW", True)
+REDIS_URL: str = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+# Cosine similarity a cached question needs to answer a new one. A STARTING POINT, not a tuned value:
+# choose it with `python eval_semantic_cache.py` (the threshold sweep) on your own questions.
+SEMANTIC_CACHE_THRESHOLD: float = _float("SEMANTIC_CACHE_THRESHOLD", 0.93)
+SEMANTIC_CACHE_TTL_SECONDS: float = _float("SEMANTIC_CACHE_TTL_SECONDS", 6 * 3600)
+SEMANTIC_CACHE_TIMEOUT_MS: float = _float("SEMANTIC_CACHE_TIMEOUT_MS", 50.0)
+
 # Langfuse observability / tracing (disabled unless enabled AND keys are provided).
 LANGFUSE_ENABLED: bool = _bool("LANGFUSE_ENABLED", False)
 LANGFUSE_PUBLIC_KEY: str = os.environ.get("LANGFUSE_PUBLIC_KEY", "").strip()
@@ -101,4 +112,3 @@ LANGFUSE_HOST: str = (
     or os.environ.get("LANGFUSE_BASE_URL", "").strip()
     or "https://cloud.langfuse.com"
 )
-
