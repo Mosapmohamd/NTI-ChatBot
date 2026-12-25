@@ -572,12 +572,17 @@ Real environment variables (e.g. `set LLM_MODEL=...`) win over `.env`. Never com
 (SQLite checkpoint while the session is active):
 
 ```
-START -> agent --(tool call)--> tools (ToolNode) --(knowledge, complaints)----------> update_memory -> END
-                                                 --(personalization, interview)--> agent (Pass 2) -> update_memory -> END
-         agent --(greeting, no tool)--------------------------------------------------> update_memory -> END
+START -> agent --(tool call)--> tools (ToolNode) --(knowledge, personalization, complaints, interview)--> update_memory -> END
+         agent --(greeting, no tool)--------------------------------------------------------------------> update_memory -> END
 ```
 
 - `agent`: the LLM picks one of the four tools (`app/assistant/tools.py`) or answers a greeting.
+- `interview` (`app/assistant/interview.py`, `app/interview_search/`): searches publicly shared real NTI
+  interview experiences (`actual_interview`) and common track-specific preparation questions
+  (`common_interview_question`) via Tavily (`TAVILY_API_KEY`), returning actual questions first and
+  common questions second with original source URLs. Uses its own SQLite historical store
+  (`.sessions/interview_experiences.sqlite`) separate from session memory and Qdrant.
+  Without `TAVILY_API_KEY`, it returns an honest configuration-unavailable error without crashing.
 - `complaints` (`app/assistant/complaint.py`): runs in the shared ToolNode with the graph state
   injected (`InjectedState`). It asks for what happened and which program (at most two
   questions), then drafts an email the visitor sends themselves (`ChatResponse.complaint`); nothing

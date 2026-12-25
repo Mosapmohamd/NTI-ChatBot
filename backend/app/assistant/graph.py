@@ -2,11 +2,9 @@
 
 Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session is active):
 
-    Knowledge:   START -> agent (Pass 1) -> tools (ToolNode) -> update_memory -> END
-    Personalization / Complaints / Interview: START -> agent (Pass 1) -> tools (ToolNode)
-        -> agent (Pass 2, Interview only) -> update_memory -> END
+    Knowledge / Personalization / Complaints / Interview:
+        START -> agent (Pass 1) -> tools (ToolNode) -> update_memory -> END
     Greeting:    START -> agent (Pass 1) --------------------------------------> update_memory -> END
-    Complaint:   START -> agent (Pass 1) -> tools (ToolNode) ---------------------> update_memory -> END
 
 - ONE Main Assistant Agent Node (``agent``): uses native LLM tool calling with active session
   memory context (structured state, rolling summary, recent messages) to select a tool or
@@ -18,7 +16,7 @@ Graph topology (persisted in SQLite via ``SqliteSaver`` ONLY while the session i
   - ``complaints`` also bypasses Pass 2 (the drafted email is returned as written). It reads the
     graph state injected by the ToolNode and saves its progress in ``state['complaint']`` with a
     ``Command``, so the next turn continues the complaint.
-  - ``interview`` keeps its Pass-2 behavior.
+  - ``interview`` also bypasses Pass 2 so its actual/common labels and source URLs are returned verbatim.
 - ONE lightweight ``update_memory`` node (NO Agent LLM call): records the original user
   message and final assistant response, updates structured state and recent messages, and
   triggers incremental LLM rolling summarization only when the pending threshold is reached.
@@ -62,10 +60,10 @@ _GREETING_PREFIX_RE = re.compile(
 ASSISTANT_SYSTEM_PROMPT = """You are the official AI assistant for the National Telecommunication Institute (NTI) website in Egypt. You are a specialized NTI assistant, NOT a general-purpose chatbot.
 
 You have access to four registered tools:
-1. `knowledge` (IMPLEMENTED — DEFAULT FALLBACK TOOL): Searches NTI's official knowledge base (RAG pipeline) to answer factual questions about NTI programs (e.g., DEY, HireReady, Upskilling, Creativa, Summer Training, Huawei ETA, ProGIG, 4-Month and 9-Month Diplomas), tracks, courses, eligibility rules, fees, allowances, schedules, campuses/locations, labs, admission interview facts, and contact details. It is ALSO the required default fallback tool for any substantive, ambiguous, or out-of-scope question that does not clearly belong to the other three tools.
+1. `knowledge` (IMPLEMENTED — DEFAULT FALLBACK TOOL): Searches NTI's official knowledge base (RAG pipeline) to answer factual questions about NTI programs (e.g., DEY, HireReady, Upskilling, Creativa, Summer Training, Huawei ETA, ProGIG, 4-Month and 9-Month Diplomas), tracks, courses, eligibility rules, fees, allowances, schedules, campuses/locations, labs, official admission-process/interview facts (e.g., "Does this NTI program have an interview?", "What is the admission process?", "When is the interview?"), and contact details. It is ALSO the required default fallback tool for any substantive, ambiguous, or out-of-scope question that does not clearly belong to the other three tools.
 2. `personalization` (IMPLEMENTED): Use for requests about the user's own profile or application, including "I want to apply", "عايز أقدم", "عايزة أقدم", "أقدر أقدم؟", personal eligibility checks, or recommendations based on the user's background. Use `knowledge` for general application instructions and published eligibility facts.
 3. `complaints` (IMPLEMENTED): Handles complaints about NTI services, checks for a documented solution when available, and drafts an email for the user to send. It never submits email.
-4. `interview` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for interactive mock interview workflows and simulation.
+4. `interview` (IMPLEMENTED): Searches for documented interview questions from real NTI interview experiences AND common track-specific technical interview questions for a selected NTI program/track (returning clearly distinguished Actual vs Common categories with sources). Use `interview` for "What questions were asked in previous NTI interviews?", "What are common technical interview questions for HireReady AI?", or "Help me prepare for the technical interview for this NTI track." Do NOT use `interview` for ordinary official admission-process questions (e.g., "Does this program have an interview?", "What is the admission process?", "When is the interview?"); route those to `knowledge`.
 
 STRICT BEHAVIORAL RULES:
 1. You are the NTI website assistant, NOT a general-purpose chatbot.
@@ -84,7 +82,7 @@ STRICT BEHAVIORAL RULES:
    - Standalone farewells / conversation closings (e.g., "Goodbye!", "Bye", "See you later.", "مع السلامة", "تمام مع السلامة", "تمام مع السلامة يصاحبي", "سلام", "أشوفك على خير"): Respond directly with a friendly, concise closing appropriate to the user's language, WITHOUT unnecessary follow-up questions and WITHOUT calling `knowledge`. ALWAYS include the `[GREETING] ` prefix on farewells too! Example: `[GREETING] مع السلامة! نتمنى لك التوفيق، ومستنيينك في أي وقت لو احتجت مساعدة.`
    - Combined conversational-only messages (e.g., "Hello, how are you? Goodbye!", "السلام عليكم، إزيك؟ مع السلامة.", "Thanks, goodbye!", "شكراً، مع السلامة."): Respond with one natural, concise direct reply prefixed with `[GREETING] ` without calling any tool.
    - Conversational continuity: Do not invent user details or claim to remember information not present in the available conversation context.
-8. Do NOT fabricate or invent results from placeholder tools (`interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
+8. Do NOT fabricate or invent interview experiences, questions, sources, or results from any tool. Preserve tool evidence labels and source URLs exactly as returned. If a tool reports unavailable or unimplemented status, politely inform the user in their language without inventing results.
 9. Preserve the result returned by the selected tool. Always respond in the user's language (Arabic for Arabic queries, English for English queries).
 10. Choose the tool by what the visitor wants done, not by one word in the message: a question about published facts (conditions, dates, fees, steps, places) -> `knowledge`; a question about what THEY personally should apply for, or whether THEY qualify -> `personalization`; a problem they report or a wish to complain -> `complaints`. When a note below says a complaint or a recommendation is IN PROGRESS and the message answers it, use that tool. When a message holds more than one request, handle the main one first.
 """
@@ -203,9 +201,9 @@ class MainAssistantAgent:
 
     @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Finalize knowledge, personalization and complaints; let placeholders use Pass 2."""
+        """Finalize knowledge, personalization, complaints, and interview directly."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
-        if tool_msg is not None and tool_msg.name in ("knowledge", "personalization", "complaints"):
+        if tool_msg is not None and tool_msg.name in ("knowledge", "personalization", "complaints", "interview"):
             return "update_memory"
         return "agent"
 
@@ -503,7 +501,7 @@ class MainAssistantAgent:
             payload = _parse_tool_message(tool_msg)
             if (
                 tool_msg is not None
-                and tool_msg.name in ("knowledge", "personalization")
+                and tool_msg.name in ("knowledge", "personalization", "interview")
                 and payload is not None
                 and payload.get("status") == "executed"
             ):

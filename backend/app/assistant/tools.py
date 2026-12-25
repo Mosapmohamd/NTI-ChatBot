@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from app import config
 from app.assistant.complaint import ComplaintContext, run_complaint
+from app.assistant.interview import InterviewServiceFactory, run_interview_search
 from app.assistant.observability import trace_semantic_cache
 from app.assistant.personalization import PersonalizationService
 from app.assistant.state import ToolSlot
@@ -311,12 +312,114 @@ def make_personalization_tool(service: PersonalizationService) -> ToolRegistrati
     )
 
 
+class InterviewToolInput(AssistantToolInput):
+    """What the LLM fills in for Interview Search, plus injected graph state."""
+
+    program_name: str | None = Field(
+        default=None,
+        description="Official NTI program name (e.g., HireReady, Creativa, Summer Training, 4-Month Diploma).",
+    )
+    track_name: str | None = Field(
+        default=None,
+        description="Optional technical track name (e.g., AI, Data Science, Cybersecurity).",
+    )
+    interview_type: str | None = Field(
+        default=None,
+        description="Optional interview type: technical, english, personal, hr, or other.",
+    )
+    state: Annotated[dict, InjectedState]
+    tool_call_id: Annotated[str, InjectedToolCallId]
+
+
+def make_interview_tool(
+    service: Any = None,
+    *,
+    service_factory: InterviewServiceFactory | None = None,
+) -> ToolRegistration:
+    """Wrap the isolated ``InterviewSearchService`` as the callable ``interview`` tool."""
+
+    def _run(request: ChatRequest) -> ChatResponse:
+        return run_interview_search(
+            request,
+            service=service,
+            service_factory=service_factory,
+        )
+
+    def _invoke(
+        query: str,
+        state: dict,
+        tool_call_id: str,
+        lang: Lang = "ar",
+        session_id: str = "default",
+        program_name: str | None = None,
+        track_name: str | None = None,
+        interview_type: str | None = None,
+    ) -> Command:
+        request = ChatRequest(
+            session_id=state.get("session_id", session_id),
+            message=state.get("message") or query,
+            lang=state.get("lang", lang),
+        )
+        memory: dict[str, Any] = state.get("structured_state") or {}
+        response = run_interview_search(
+            request,
+            program_name=program_name,
+            track_name=track_name,
+            interview_type=interview_type,
+            structured_state=memory,
+            service=service,
+            service_factory=service_factory,
+        )
+        payload = json.dumps(
+            {
+                "status": "executed",
+                "tool": "interview",
+                "response": response.model_dump(mode="json"),
+            },
+            ensure_ascii=False,
+        )
+        print(
+            f"[Agent] session={request.session_id} | tool_used=interview | status=executed | "
+            f"refused={response.refused} | citations={len(response.citations)}",
+            flush=True,
+        )
+        return Command(
+            update={
+                "messages": [ToolMessage(content=payload, tool_call_id=tool_call_id, name="interview")],
+                "execution_status": "executed",
+                "response": response,
+            }
+        )
+
+    description = (
+        "Use when the user asks for NTI interview questions, previous NTI interview experiences, "
+        "expected technical/English/HR interview questions for a specific NTI program or track, "
+        "or interview preparation questions related to an NTI track. Returns actual interview "
+        "questions first, followed by common track-specific preparation questions with sources. "
+        "Do NOT use for general program facts, application rules, or unrelated knowledge."
+    )
+    return ToolRegistration(
+        name="interview",
+        implemented=True,
+        description=description,
+        handler=_run,
+        graph_tool=lambda: StructuredTool.from_function(
+            func=_invoke,
+            name="interview",
+            description=description,
+            args_schema=InterviewToolInput,
+        ),
+    )
+
+
 def build_default_registry(
     pipeline: RagPipeline,
     complaint_ctx: ComplaintContext | None = None,
     knowledge_cache: SemanticCache | None = None,
+    interview_service: Any = None,
+    interview_service_factory: InterviewServiceFactory | None = None,
 ) -> ToolRegistry:
-    """Build the 4-tool registry: Knowledge, Personalization and Complaints implemented.
+    """Build the 4-tool registry: Knowledge, Personalization, Complaints, and Interview implemented.
 
     The knowledge answers go through the semantic cache when it is enabled (SEMANTIC_CACHE_ENABLED)
     or one is passed in."""
@@ -341,17 +444,9 @@ def build_default_registry(
     registry.register(make_complaints_tool(ctx))
 
     registry.register(
-        ToolRegistration(
-            name="interview",
-            implemented=False,
-            description=(
-                "Intended for interactive mock interview workflows, admission interview "
-                "simulations, and interview coaching (do NOT use for factual questions about "
-                "whether an NTI program has an interview; use 'knowledge' for those). "
-                "Placeholder only (not yet implemented)."
-            ),
-            handler=None,
-            future_integration_note="Connect future interactive interview-prep tool here.",
+        make_interview_tool(
+            service=interview_service,
+            service_factory=interview_service_factory,
         )
     )
 
