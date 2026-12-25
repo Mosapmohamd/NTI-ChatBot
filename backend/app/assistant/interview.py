@@ -58,34 +58,92 @@ def extract_interview_params(
 ) -> tuple[str | None, str | None, str | None]:
     """Resolve ``(program_name, track_name, interview_type)`` strictly from explicit inputs and memory.
 
-    Never guesses a program or invents an unsupported track.
+    Catalog-driven parameter classification:
+    - Case A: Valid explicit ``program_name`` (via Shared Program Resolver) is preserved and takes
+      priority over session memory.
+    - Case B: If ``program_name`` does NOT resolve to an official program, check the chunk-derived
+      Track Catalog; if it matches a recognized official track/alias, reclassify it into
+      ``track_name`` (without overwriting an already supplied valid ``track_name``) and resolve
+      the program from the message, valid session ``current_program``, or unambiguous single-program
+      catalog ownership (Case D).
+    - Case C: If ``program_name`` matches neither an official program nor a recognized track, keep
+      it as-is so downstream validation asks for clarification (never silently falls back to memory).
     """
+    from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
     mem = structured_state or {}
     text = (message or "").strip()
+    catalog = load_catalog_programs()
+    chunk_catalog = load_chunk_track_catalog()
 
-    # 1. Program: explicit tool arg > explicit mention in user message (Shared Program Resolver) > active session memory.
-    resolved_prog = (program_name or "").strip() or None
-    if not resolved_prog:
-        from app.catalog.program_resolver import resolve_program as shared_resolve_program
-
-        catalog = load_catalog_programs()
-        shared_res = shared_resolve_program(text)
-        if shared_res.status == "resolved" and shared_res.program_id in catalog:
-            resolved_prog = catalog[shared_res.program_id].canonical_name
-        elif shared_res.status == "ambiguous" and shared_res.ambiguous_term:
-            resolved_prog = shared_res.ambiguous_term
-        elif mem.get("current_program"):
-            resolved_prog = str(mem["current_program"]).strip() or None
-
-    # 2. Track: explicit tool arg > explicit official chunk-catalog track mention >
-    #    broad track keyword pattern > active session memory (only if program not switched).
+    raw_prog = (program_name or "").strip() or None
     resolved_track = (track_name or "").strip() or None
+
+    # Resolve valid session memory program (if any) without mutating memory.
+    mem_prog_raw = str(mem.get("current_program") or "").strip() or None
+    mem_prog_res = shared_resolve_program(mem_prog_raw) if mem_prog_raw else None
+    mem_prog_id = (
+        mem_prog_res.program_id
+        if (mem_prog_res and mem_prog_res.status == "resolved" and mem_prog_res.program_id in catalog)
+        else None
+    )
+
+    resolved_prog: str | None = None
+    reclassified_track_official: str | None = None
+
+    if raw_prog:
+        prog_check = shared_resolve_program(raw_prog)
+        if prog_check.status == "resolved" and prog_check.program_id in catalog:
+            # Case A: valid explicit program takes priority over memory (preserve supplied form).
+            resolved_prog = raw_prog
+        elif prog_check.status in ("ambiguous", "multiple"):
+            # Preserve umbrella/multi-program input for downstream clarification.
+            resolved_prog = raw_prog
+        else:
+            # Case B vs Case C: check whether raw_prog is actually a recognized official track.
+            misclassified = chunk_catalog.resolve_track(raw_prog, program_id=mem_prog_id)
+            if misclassified is not None:
+                # Case B: move recognized track out of program_name into track_name.
+                reclassified_track_official = misclassified.official_name
+                if not resolved_track:
+                    resolved_track = misclassified.official_name
+                resolved_prog = None
+            else:
+                # Case C: unknown program AND not a recognized track -> keep for clarification.
+                resolved_prog = raw_prog
+
+    # 1. Program resolution when no explicit program was retained above:
+    #    explicit mention in user message > valid session memory > unambiguous single-program track owner (Case D).
+    if not resolved_prog:
+        msg_prog_res = shared_resolve_program(text)
+        if msg_prog_res.status == "resolved" and msg_prog_res.program_id in catalog:
+            resolved_prog = catalog[msg_prog_res.program_id].canonical_name
+        elif msg_prog_res.status == "ambiguous" and msg_prog_res.ambiguous_term:
+            resolved_prog = msg_prog_res.ambiguous_term
+        elif mem_prog_id is not None:
+            resolved_prog = catalog[mem_prog_id].canonical_name
+        elif mem_prog_raw and mem_prog_res and mem_prog_res.status == "ambiguous":
+            resolved_prog = mem_prog_raw
+        elif reclassified_track_official is not None:
+            # Case D: track without any current program -> resolve ONLY if catalog shows
+            # exactly one unambiguous owning program; otherwise leave None for clarification.
+            owning_pids = {
+                entry.program_id
+                for entry in chunk_catalog.tracks
+                if entry.official_name == reclassified_track_official
+                and entry.program_id in catalog
+            }
+            if len(owning_pids) == 1:
+                resolved_prog = catalog[next(iter(owning_pids))].canonical_name
+
+    # 2. Track: explicit/reclassified track > official chunk-catalog track mention in text >
+    #    broad track keyword pattern > active session memory (only if program not switched).
     if not resolved_track:
         prog_id: str | None = None
         if resolved_prog:
             prog_res = resolve_program(resolved_prog)
             prog_id = prog_res.program_id if prog_res.ok else None
-        chunk_match = load_chunk_track_catalog().match_in_text(text, program_id=prog_id)
+        chunk_match = chunk_catalog.match_in_text(text, program_id=prog_id)
         if chunk_match is not None:
             resolved_track = chunk_match.official_name
     if not resolved_track:
