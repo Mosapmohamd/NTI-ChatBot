@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal, Protocol, TypedDict
 
+from app.catalog.program_resolver import ProgramMatch, resolve_program as shared_resolve_program
 from app.chat import copy
 from app.chat.llm_support import LLMError
 from app.chat.profile import extract_profile, missing_for_recommendation
@@ -626,6 +627,30 @@ def _format_skill_match_note(candidate: RecommendationCandidate, lang: str) -> s
     return _COPY["match_content"][lang].format(skills=joined)
 
 
+def detect_requested_program(message: str) -> ProgramMatch | None:
+    """Resolve an explicitly named NTI program in a personalization request via the Shared Program Resolver."""
+    res = shared_resolve_program(message)
+    if res.status == "resolved" and res.match is not None:
+        return res.match
+    return None
+
+
+def _candidate_matches_program(candidate: RecommendationCandidate, target: ProgramMatch) -> bool:
+    """Return True when ``candidate.initiative`` belongs to the resolved ``target`` program."""
+    init_text = (candidate.initiative or "").strip()
+    if not init_text:
+        return False
+    cand_res = shared_resolve_program(init_text)
+    if cand_res.status == "resolved" and cand_res.program_id == target.program_id:
+        return True
+    init_norm = normalize(init_text)
+    return (
+        normalize(target.canonical_name_en) in init_norm
+        or normalize(target.short_name) in init_norm
+        or normalize(target.initiative_id) == init_norm
+    )
+
+
 class PersonalizationService:
     def __init__(
         self,
@@ -735,6 +760,12 @@ class PersonalizationService:
         if self._ranker is None:
             return self._unavailable(request.lang)
         candidates = self._ranker.candidates(profile, request.message)
+
+        target_program = detect_requested_program(request.message)
+        if target_program is not None:
+            scoped = [c for c in candidates if _candidate_matches_program(c, target_program)]
+            if scoped:
+                candidates = scoped
 
         wanted = " ".join((profile.goal or "", *profile.interests, *profile.skills))
         if wanted.strip():

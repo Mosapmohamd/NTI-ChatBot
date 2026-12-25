@@ -21,6 +21,7 @@ from app.contract import ChatRequest, ChatResponse, Citation, Lang
 from app.interview_search.models import InterviewQuestionResult, InterviewSearchResponse
 from app.interview_search.query_builder import load_catalog_programs, resolve_program
 from app.interview_search.service import InterviewSearchService
+from app.interview_search.track_catalog import load_chunk_track_catalog
 
 InterviewServiceFactory = Callable[[], InterviewSearchService]
 
@@ -62,32 +63,31 @@ def extract_interview_params(
     mem = structured_state or {}
     text = (message or "").strip()
 
-    # 1. Program: explicit tool arg > explicit mention in user message > active session memory.
+    # 1. Program: explicit tool arg > explicit mention in user message (Shared Program Resolver) > active session memory.
     resolved_prog = (program_name or "").strip() or None
     if not resolved_prog:
+        from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
         catalog = load_catalog_programs()
-        best_match: tuple[int, str] | None = None
-        low = text.lower()
-        for entry in catalog.values():
-            for alias in entry.aliases:
-                al = alias.strip().lower()
-                if len(al) < 3:
-                    continue
-                if re.search(rf"\b{re.escape(al)}\b", low) if len(al) <= 4 else al in low:
-                    if best_match is None or len(al) > best_match[0]:
-                        best_match = (len(al), entry.canonical_name)
-        if best_match is not None:
-            resolved_prog = best_match[1]
-        elif _AMBIGUOUS_UMBRELLA_RE.search(text):
-            m = _AMBIGUOUS_UMBRELLA_RE.search(text)
-            assert m is not None
-            resolved_prog = m.group(0).strip()
+        shared_res = shared_resolve_program(text)
+        if shared_res.status == "resolved" and shared_res.program_id in catalog:
+            resolved_prog = catalog[shared_res.program_id].canonical_name
+        elif shared_res.status == "ambiguous" and shared_res.ambiguous_term:
+            resolved_prog = shared_res.ambiguous_term
         elif mem.get("current_program"):
             resolved_prog = str(mem["current_program"]).strip() or None
 
-    # 2. Track: explicit tool arg > explicit mention in user message > active session memory
-    #    (only if the program was NOT switched away from memory).
+    # 2. Track: explicit tool arg > explicit official chunk-catalog track mention >
+    #    broad track keyword pattern > active session memory (only if program not switched).
     resolved_track = (track_name or "").strip() or None
+    if not resolved_track:
+        prog_id: str | None = None
+        if resolved_prog:
+            prog_res = resolve_program(resolved_prog)
+            prog_id = prog_res.program_id if prog_res.ok else None
+        chunk_match = load_chunk_track_catalog().match_in_text(text, program_id=prog_id)
+        if chunk_match is not None:
+            resolved_track = chunk_match.official_name
     if not resolved_track:
         for pat, canonical_track in _TRACK_MENTION_PATTERNS:
             if pat.search(text):

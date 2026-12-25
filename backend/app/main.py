@@ -134,7 +134,20 @@ def create_app(
                 candidate = (candidate / "index.html").resolve()
             if not candidate.is_file():
                 return response
-            return FileResponse(candidate)
+            headers = (
+                {"Cache-Control": "no-cache, no-store, must-revalidate"}
+                if candidate.suffix.lower() == ".html"
+                or candidate.name in {
+                    "demo-chatbot.js",
+                    "ask-nti-widget.js",
+                    "ask-nti-chat-hd.css",
+                    "nti-local-links.js",
+                    "include-html.min.js",
+                    "demo-accessibility.js",
+                }
+                else None
+            )
+            return FileResponse(candidate, headers=headers)
 
     return app
 

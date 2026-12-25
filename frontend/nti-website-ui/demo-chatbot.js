@@ -7,7 +7,7 @@
     const mount = () => {
       if (document.querySelector('script[data-ask-nti-widget]') || document.getElementById("nti-chat-preview")) return;
       const script = document.createElement("script");
-      script.src = "/ask-nti-widget.js?v=9";
+      script.src = "/ask-nti-widget.js?v=11";
       script.defer = true;
       script.dataset.askNtiWidget = "true";
       document.head.appendChild(script);

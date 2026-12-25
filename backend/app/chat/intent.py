@@ -439,8 +439,20 @@ def _program_phrases(program: Program) -> set[str]:
 
 def find_program(text: str, programs: Sequence[Program]) -> Program | None:
     """The first program, in catalog order, whose name or alias appears in the text."""
+    from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
+    res = shared_resolve_program(text)
+    if res.status == "ambiguous":
+        return None
+    matched_ids = (
+        {res.program_id}
+        if res.status == "resolved" and res.program_id
+        else ({m.program_id for m in res.matches} if res.status == "multiple" else set())
+    )
     haystack = f" {normalize(text)} "
     for program in programs:
+        if program.id in matched_ids:
+            return program
         if _contains(haystack, tuple(_program_phrases(program))):
             return program
     return None

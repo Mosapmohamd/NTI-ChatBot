@@ -38,9 +38,14 @@ from app.interview_search.providers.base import (
 )
 from app.interview_search.providers.tavily import TavilyProvider
 from app.interview_search.query_builder import allocate_dual_path_queries, resolve_program
-from app.interview_search.ranker import rank_and_partition_strict
+from app.interview_search.ranker import diversify_by_domain, rank_and_partition_strict
 from app.interview_search.store import InterviewExperienceStore
-from app.interview_search.url_utils import is_search_result_url, normalize_url, validate_public_url
+from app.interview_search.url_utils import (
+    extract_domain,
+    is_search_result_url,
+    normalize_url,
+    validate_public_url,
+)
 from app.interview_search.verifier import (
     ExtractorLLM,
     content_hash_for,
@@ -80,6 +85,50 @@ _COMMON_VERIFICATION_RANK: dict[str, int] = {
     "unverified": 1,
     "rejected": 0,
 }
+
+
+_LOW_YIELD_COMMON_DOMAINS: frozenset[str] = frozenset({
+    "quora.com", "linkedin.com", "facebook.com", "fb.com", "medium.com", "x.com", "twitter.com",
+})
+_COMMON_QA_HINT_RE = re.compile(
+    r"interview[-_\s]+questions?|أسئلة\s+(?:مقابلة|مقابلات|انترفيو)",
+    re.IGNORECASE,
+)
+
+
+def _order_common_hits_for_diverse_extraction(
+    hits: dict[str, SearchHit],
+) -> dict[str, SearchHit]:
+    """Order Stage B Common hits so extraction covers as many distinct accessible domains as possible.
+
+    1. Ranks accessible Q&A guide pages ahead of login-walled/anti-bot domains (e.g., Quora, LinkedIn).
+    2. Round-robins across distinct domains so a single site with multiple URLs never consumes
+       extraction slots needed by other unique websites.
+    """
+    if len(hits) <= 1:
+        return hits
+
+    def _hit_priority(item: tuple[str, SearchHit]) -> tuple[int, int]:
+        _norm_u, hit = item
+        dom = (extract_domain(hit.url) or "").lower()
+        is_blocked_prone = any(dom == d or dom.endswith("." + d) for d in _LOW_YIELD_COMMON_DOMAINS)
+        has_qa_hint = bool(_COMMON_QA_HINT_RE.search(f"{hit.url} {hit.title or ''}"))
+        return (0 if is_blocked_prone else 1, 1 if has_qa_hint else 0)
+
+    prioritized = sorted(hits.items(), key=_hit_priority, reverse=True)
+    by_domain: dict[str, list[tuple[str, SearchHit]]] = {}
+    for norm_u, hit in prioritized:
+        dom = (extract_domain(hit.url) or norm_u).lower()
+        by_domain.setdefault(dom, []).append((norm_u, hit))
+
+    ordered: dict[str, SearchHit] = {}
+    while by_domain:
+        for dom in list(by_domain.keys()):
+            norm_u, hit = by_domain[dom].pop(0)
+            ordered[norm_u] = hit
+            if not by_domain[dom]:
+                del by_domain[dom]
+    return ordered
 
 
 def _stored_to_result(rec: StoredExperienceRecord) -> InterviewQuestionResult:
@@ -468,7 +517,7 @@ class InterviewSearchService:
                 if norm_u not in actual_hits_by_norm_url
             }
             if remaining_extract_budget > 0 and consecutive_extract_errors < _MAX_CONSECUTIVE_EXTRACT_ERRORS:
-                _extract_batch(unique_common_hits)
+                _extract_batch(_order_common_hits_for_diverse_extraction(unique_common_hits))
             new_items.extend(_verify_hits(unique_common_hits))
         elif actual_stalled_for_fallback and common_needed > 0 and not common_queries:
             warnings.append("Actual extraction stalled, but no track-specific Common queries were available.")
@@ -573,7 +622,7 @@ class InterviewSearchService:
             reverse=True,
         )
         common_limit = min(bounded_max, common_needed)
-        common_results = common_deduped[:common_limit] if common_limit > 0 else []
+        common_results = diversify_by_domain(common_deduped, common_limit) if common_limit > 0 else []
 
         # Strip internal warning duplicates while keeping order.
         deduped_warnings = list(dict.fromkeys(warnings))

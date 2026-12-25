@@ -21,6 +21,7 @@ from typing import Literal
 import yaml
 
 from app.interview_search.models import InterviewType
+from app.interview_search.track_catalog import ChunkTrackEntry, load_chunk_track_catalog
 
 ResolutionStatus = Literal["resolved", "ambiguous_program", "unsupported_program"]
 
@@ -182,15 +183,19 @@ def load_catalog_programs() -> dict[str, CatalogProgramEntry]:
         else:
             canonical = f"NTI {name_en}"
 
+        chunk_catalog = load_chunk_track_catalog()
+        chunk_tracks = [t.official_name for t in chunk_catalog.tracks_for_program(pid)]
+        chunk_cats = list(chunk_catalog.categories_for_program(pid))
+
         track_field = str(prog.get("track") or "")
         categories = tuple(
             dict.fromkeys(
                 part.strip()
-                for part in re.split(r"[,;]", track_field)
+                for part in (*re.split(r"[,;]", track_field), *chunk_cats)
                 if part.strip()
             )
         )
-        known_tracks = tuple(dict.fromkeys(tracks_by_prog.get(pid, [])))
+        known_tracks = tuple(dict.fromkeys([*chunk_tracks, *tracks_by_prog.get(pid, [])]))
 
         extra = _CATALOG_EXTRA_ALIASES.get(pid, ())
         aliases = tuple(
@@ -229,6 +234,7 @@ class ProgramResolution:
     track_categories: tuple[str, ...] = ()
     interview_type: InterviewType | None = None
     clarification_message: str | None = None
+    resolved_track_entry: ChunkTrackEntry | None = None
 
 
 def normalize_interview_type(interview_type: str | None) -> InterviewType | None:
@@ -297,12 +303,15 @@ def resolve_program(
             ),
         )
 
-    # Multi-program umbrella terms (e.g., bare "DEY") require clarification.
-    if norm_no_nti in _AMBIGUOUS_MULTI_PROGRAM_TERMS:
+    # Delegate program matching to the centralized Shared Program Resolver.
+    from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
+    shared_res = shared_resolve_program(raw)
+    if shared_res.status == "ambiguous":
         options = [
-            catalog[pid].canonical_name
-            for pid in _AMBIGUOUS_MULTI_PROGRAM_TERMS[norm_no_nti]
-            if pid in catalog
+            catalog[c.program_id].canonical_name
+            for c in shared_res.candidates
+            if c.program_id in catalog
         ]
         options_str = ", ".join(options) if options else "HireReady, Creativa, Career Launch, Upskilling"
         return ProgramResolution(
@@ -315,28 +324,26 @@ def resolve_program(
             ),
         )
 
-    # Match strictly against approved catalog entries (exact normalized match first, then phrase containment).
+    if shared_res.status == "multiple":
+        options = [
+            catalog[m.program_id].canonical_name
+            for m in shared_res.matches
+            if m.program_id in catalog
+        ]
+        options_str = ", ".join(options)
+        return ProgramResolution(
+            ok=False,
+            resolution_status="ambiguous_program",
+            normalized_track=norm_track,
+            interview_type=norm_type,
+            clarification_message=(
+                f"'{raw}' mentions multiple NTI programs ({options_str}). Please specify one program."
+            ),
+        )
+
     matched_entry: CatalogProgramEntry | None = None
-
-    # Pass 1: exact normalized match against any official name/alias.
-    for entry in catalog.values():
-        norm_aliases = {_normalize_lookup_text(a) for a in entry.aliases}
-        norm_aliases_no_nti = {re.sub(r"^nti\s+", "", na).strip() for na in norm_aliases}
-        if norm in norm_aliases or norm_no_nti in norm_aliases or norm_no_nti in norm_aliases_no_nti:
-            matched_entry = entry
-            break
-
-    # Pass 2: word-boundary containment of a specific alias (longest alias wins).
-    if matched_entry is None:
-        best_len = 0
-        for entry in catalog.values():
-            for alias in entry.aliases:
-                na = _normalize_lookup_text(alias)
-                if len(na) < 4:
-                    continue
-                if re.search(rf"\b{re.escape(na)}\b", norm) and len(na) > best_len:
-                    matched_entry = entry
-                    best_len = len(na)
+    if shared_res.status == "resolved" and shared_res.program_id in catalog:
+        matched_entry = catalog[shared_res.program_id]
 
     if matched_entry is None:
         return ProgramResolution(
@@ -359,7 +366,33 @@ def resolve_program(
             if a and a.lower() != matched_entry.canonical_name.lower()
         )
     )
-    t_aliases = _build_track_aliases(norm_track, matched_entry) if norm_track else ()
+    # Resolve specific official track against the chunk-derived catalog (e.g. "Agentic AI" -> "Agentic AI Developer")
+    # while preserving exact broad category aliases like "AI", "Data Science", "Cybersecurity".
+    resolved_track_entry: ChunkTrackEntry | None = None
+    resolved_track_name = norm_track
+    if norm_track:
+        chunk_catalog = load_chunk_track_catalog()
+        norm_t_key = _normalize_lookup_text(norm_track)
+        is_broad_category_alias = any(
+            norm_t_key == _normalize_lookup_text(cat)
+            or norm_t_key in {_normalize_lookup_text(s) for s in shorts}
+            for cat, shorts in _TRACK_SHORT_ALIASES.items()
+        )
+        track_match = chunk_catalog.resolve_track(norm_track, program_id=matched_entry.program_id)
+        if track_match is not None:
+            resolved_track_entry = track_match
+            if not is_broad_category_alias:
+                resolved_track_name = track_match.official_name
+
+    t_aliases = _build_track_aliases(resolved_track_name, matched_entry) if resolved_track_name else ()
+    if resolved_track_entry is not None:
+        extra_t_aliases = [
+            *resolved_track_entry.aliases,
+            *resolved_track_entry.categories,
+        ]
+        if norm_track and norm_track not in extra_t_aliases:
+            extra_t_aliases.append(norm_track)
+        t_aliases = tuple(dict.fromkeys([*t_aliases, *extra_t_aliases]))
 
     return ProgramResolution(
         ok=True,
@@ -368,11 +401,12 @@ def resolve_program(
         canonical_program=matched_entry.canonical_name,
         official_name_en=matched_entry.name_en,
         alternative_names=alts,
-        normalized_track=norm_track,
+        normalized_track=resolved_track_name,
         track_aliases=t_aliases,
         known_tracks=matched_entry.known_tracks,
         track_categories=matched_entry.track_categories,
         interview_type=norm_type,
+        resolved_track_entry=resolved_track_entry,
     )
 
 
@@ -576,13 +610,34 @@ def build_common_search_queries(
                 break
 
     if matched_key is None:
-        return []
+        # Generic chunk-catalog fallback: allow ANY valid official track extracted from
+        # chunks.jsonl to generate multilingual Common Search queries using its official name
+        # (never silently mapping unknown/unsupported tracks).
+        track_entry = resolution.resolved_track_entry
+        if track_entry is None:
+            track_entry = load_chunk_track_catalog().resolve_track(
+                resolution.normalized_track,
+                program_id=resolution.program_id,
+            )
+        if track_entry is None:
+            return []
 
-    en_topics = list(_COMMON_TRACK_QUERY_TOPICS[matched_key])
-    ar_topics = list(_COMMON_TRACK_QUERY_TOPICS_AR.get(matched_key, ()))
-    # Honor requested interview type hint gently when English/HR is explicitly requested.
-    if resolution.interview_type == "english":
-        en_topics.insert(0, "common English technical interview introduction questions")
+        official_track = track_entry.official_name
+        en_topics = [
+            f"common {official_track} technical interview questions",
+            f"frequently asked {official_track} interview questions",
+        ]
+        ar_topics = [
+            f"أسئلة مقابلات {official_track} الشائعة",
+        ]
+        if resolution.interview_type == "english":
+            en_topics.insert(0, "common English technical interview introduction questions")
+    else:
+        en_topics = list(_COMMON_TRACK_QUERY_TOPICS[matched_key])
+        ar_topics = list(_COMMON_TRACK_QUERY_TOPICS_AR.get(matched_key, ()))
+        # Honor requested interview type hint gently when English/HR is explicitly requested.
+        if resolution.interview_type == "english":
+            en_topics.insert(0, "common English technical interview introduction questions")
 
     # Language-independent interleaving: [EN primary, AR/mixed primary, EN secondary, AR secondary].
     topics: list[str] = []

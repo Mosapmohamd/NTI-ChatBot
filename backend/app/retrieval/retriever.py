@@ -659,6 +659,45 @@ def _apply_location_preference(
     return sorted(candidates, key=_tier, reverse=True)
 
 
+_TRACK_MATCH_STOP_TOKENS: frozenset[str] = frozenset({
+    "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
+    "upskilling", "summer", "training", "program", "programs", "course",
+    "courses", "track", "tracks", "module", "modules", "scholarship",
+    "scholarships", "initiative", "initiatives", "diploma", "academy",
+    "academies", "associate", "professional", "engineer", "engineering",
+    "developer", "specialist", "analyst", "level", "and", "for", "with",
+    "the", "of", "in", "to", "on", "by",
+})
+
+
+def _extract_track_match_tokens(query: str) -> set[str]:
+    """Tokenize a query for lexical track matching, detaching Arabic prefixes from Latin tokens."""
+    cleaned = re.sub(
+        r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])",
+        r" \1",
+        query or "",
+    )
+    return set(tokenize_for_lexical(cleaned))
+
+
+def _query_matches_track(
+    hit: RetrievalHit,
+    query_tokens: set[str],
+    *,
+    min_token_len: int = 3,
+) -> bool:
+    """Return True when ``hit.track_name`` shares a meaningful non-generic token with ``query_tokens``."""
+    tname = (hit.track_name or "").strip()
+    if not tname or not query_tokens:
+        return False
+    excluded = set(tokenize_for_lexical(hit.initiative or "")) | _TRACK_MATCH_STOP_TOKENS
+    track_tokens = {
+        t for t in tokenize_for_lexical(tname)
+        if len(t) >= min_token_len and t not in excluded
+    }
+    return bool(track_tokens & query_tokens)
+
+
 def _apply_intent_preference(
     candidates: list[RetrievalHit], processed: ProcessedQuery
 ) -> list[RetrievalHit]:
@@ -684,10 +723,19 @@ def _apply_intent_preference(
         return candidates
 
     if intent == "broad_discovery" and not locs and processed.filters.track_code is None:
-        # Prefer initiative overviews and category indexes over individual course tracks
+        # Prefer initiative overviews and category indexes over unrelated course tracks,
+        # while preserving course/track chunks that explicitly match a track named in the query
+        # (e.g., "هل تراك NLP موجود في منح NTI؟").
         has_overviews = any(h.section_type in ("overview", "category_index", "category", "info") for h in candidates)
         if has_overviews:
+            q_toks_prog = _extract_track_match_tokens(
+                processed.normalized_query or processed.original_query
+            )
+
             def _prog_tier(hit: RetrievalHit) -> int:
+                is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
+                if is_course and _query_matches_track(hit, q_toks_prog, min_token_len=3):
+                    return 3
                 if hit.section_type in ("overview", "category_index"):
                     return 2
                 if hit.section_type in ("category", "info"):
@@ -703,29 +751,14 @@ def _apply_intent_preference(
         # while preserving an explicitly named track when the query asks about a specific track.
         has_policy = any(h.section_type in ("faq", "terms", "overview", "info") for h in candidates)
         if has_policy:
-            q_clean_el = re.sub(
-                r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])",
-                r" \1",
-                processed.normalized_query or processed.original_query,
+            q_toks_el = _extract_track_match_tokens(
+                processed.normalized_query or processed.original_query
             )
-            q_toks_el = set(tokenize_for_lexical(q_clean_el))
-
-            def _elig_track_matches(hit: RetrievalHit) -> bool:
-                tname = (hit.track_name or "").strip()
-                if not tname:
-                    return False
-                init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
-                    "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
-                    "upskilling", "summer", "training", "program", "course", "track",
-                    "associate", "professional", "engineer", "developer", "level",
-                }
-                t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 2 and t not in init_toks}
-                return bool(t_toks & q_toks_el)
 
             def _elig_tier(hit: RetrievalHit) -> int:
                 if hit.section_type in ("faq", "terms"):
                     return 2
-                if hit.section_type == "course" and _elig_track_matches(hit):
+                if hit.section_type == "course" and _query_matches_track(hit, q_toks_el, min_token_len=2):
                     return 2
                 if hit.section_type in ("overview", "info"):
                     return 1
@@ -747,22 +780,7 @@ def _apply_intent_preference(
                 for h in candidates
             )
             if has_init_overviews:
-                q_toks = set(tokenize_for_lexical(processed.original_query))
-
-                def _cmp_track_matches(hit: RetrievalHit) -> bool:
-                    tname = (hit.track_name or "").strip()
-                    if not tname:
-                        return False
-                    # Exclude words that belong to the initiative/provider name itself
-                    # (e.g. "Huawei" in "Huawei Big Data Associate") so comparing the
-                    # Huawei initiative never promotes a single random Huawei course.
-                    init_toks = set(tokenize_for_lexical(hit.initiative or "")) | {
-                        "nti", "dey", "eta", "huawei", "cisco", "creativa", "hireready",
-                        "upskilling", "summer", "training", "program", "course", "track",
-                        "associate", "professional", "engineer", "developer", "level",
-                    }
-                    t_toks = {t for t in tokenize_for_lexical(tname) if len(t) >= 3 and t not in init_toks}
-                    return bool(t_toks & q_toks)
+                q_toks = _extract_track_match_tokens(processed.original_query)
 
                 def _cmp_tier(hit: RetrievalHit) -> int:
                     has_signal = (
@@ -773,7 +791,7 @@ def _apply_intent_preference(
                         return -1
                     in_target = (not mentioned_set) or (hit.initiative_id in mentioned_set)
                     is_course = hit.section_type == "course" or hit.record_type in ("track", "course")
-                    if is_course and _cmp_track_matches(hit):
+                    if is_course and _query_matches_track(hit, q_toks, min_token_len=3):
                         return 3
                     if in_target and (hit.record_type == "initiative" or hit.section_type in ("overview", "info", "terms")):
                         return 3

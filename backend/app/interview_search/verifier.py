@@ -259,13 +259,14 @@ _ASKED_EVENT_RE = re.compile(
 
 # Explicit framing indicating a published COMMON / FREQUENTLY ASKED interview question (Path B).
 _COMMON_INTERVIEW_CTX_RE = re.compile(
-    r"\b(?:common|frequently\s+asked|most\s+(?:commonly\s+)?asked|popular|typical|top\s+\d+|"
+    r"\b(?:common|frequently\s+asked|most\s+(?:commonly\s+)?asked|popular|typical|(?:top\s+)?\d+\+?|"
     r"essential|must[\s-]know|standard|sample|frequently\s+encountered)\s+"
     r"(?:[a-z0-9\s\-/+&]{0,45}\s+)?interview\s+questions?\b|"
-    r"\binterview\s+questions?\s+(?:include|to\s+prepare|for\s+[a-z0-9\s\-/+&]{2,40})\b|"
+    r"\binterview\s+questions?\s+(?:and\s+answers\s+)?(?:include|to\s+prepare|for\s+[a-z0-9\s\-/+&]{2,40})\b|"
     r"\bkey\s+technical\s+topics\s+and\s+common\s+questions?\b|"
     r"\bcandidates?\s+are\s+(?:often|commonly|frequently)\s+asked\b|"
-    r"أسئلة\s+(?:انترفيو|مقابلات|مقابلة)\s+(?:[^\n:]{0,40}\s+)?(?:شائعة|الشائعة|مشهورة|المشهورة|متكررة|المتكررة)|أشهر\s+أسئلة\s+الانترفيو",
+    r"أسئلة\s+(?:انترفيو|مقابلات|مقابلة)\s+(?:[^\n:]{0,40}\s+)?(?:شائعة|الشائعة|مشهورة|المشهورة|متكررة|المتكررة)|"
+    r"(?:أهم|أشهر|دليل)\s+أسئلة\s+(?:انترفيو|مقابلات|مقابلة|الانترفيو|المقابلة|المقابلات)",
     re.IGNORECASE,
 )
 
@@ -312,6 +313,12 @@ _TRACK_RELEVANCE_TOPICS: dict[str, tuple[str, ...]] = {
     "network": (
         "network", "tcp", "udp", "osi", "ip", "dns", "http", "routing", "switching",
         "vlan", "subnet", "bgp", "ospf", "5g", "lte", "telecom", "modulation",
+    ),
+    "ui/ux": (
+        "ui/ux", "ux/ui", "user experience", "user interface", "wireframe", "wireframing",
+        "prototype", "prototyping", "usability", "figma", "design system", "user research",
+        "user flow", "persona", "accessibility", "information architecture", "ux designer",
+        "ui designer", "interaction design",
     ),
 }
 
@@ -928,6 +935,30 @@ def _is_track_relevant_common_question(
     for key in matched_keys:
         if any(_term_in_text(tok, combined_low) for tok in _TRACK_RELEVANCE_TOPICS[key]):
             return True
+
+    # Generic fallback for ANY official catalog track (e.g., "UI/UX Design", "Digital Marketing",
+    # "2D Motion Graphics", "SAP ERP") whose exact full title may not appear verbatim in every
+    # question or heading (e.g., pages titled "UX/UI Designer" or "Motion Graphics").
+    _GENERIC_TRACK_STOP = frozenset({
+        "nti", "dey", "eta", "creativa", "hireready", "upskilling", "summer", "training",
+        "program", "track", "course", "module", "engineer", "engineering", "developer",
+        "development", "specialist", "analyst", "administrator", "architect", "technician",
+        "associate", "professional", "fundamentals", "introduction", "basic", "advanced",
+        "level", "part", "design", "system", "systems", "application", "applications",
+        "management", "services", "solutions", "technologies", "technology", "business",
+        "skills", "and", "for", "with", "the", "of", "in", "to", "on", "by", "using",
+    })
+    # Also handle reversed slash tokens (e.g., "UI/UX" <-> "UX/UI").
+    for m_slash in re.finditer(r"\b([a-z0-9]{2,})/([a-z0-9]{2,})\b", req_norm):
+        a_tok, b_tok = m_slash.group(1), m_slash.group(2)
+        if _term_in_text(f"{a_tok}/{b_tok}", combined_low) or _term_in_text(f"{b_tok}/{a_tok}", combined_low):
+            return True
+    distinctive = [
+        tok for tok in re.findall(r"[a-z0-9\u0600-\u06FF]+", req_norm)
+        if len(tok) >= 4 and tok not in _GENERIC_TRACK_STOP
+    ]
+    if distinctive and any(_term_in_text(tok, combined_low) for tok in distinctive):
+        return True
     return False
 
 

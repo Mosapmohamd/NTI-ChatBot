@@ -217,7 +217,7 @@
 // Pages that already include the widget directly are left untouched.
 if (!document.querySelector('script[src^="/demo-chatbot.js"]')) {
   const chatbotScript = document.createElement("script");
-  chatbotScript.src = "/demo-chatbot.js";
+  chatbotScript.src = "/demo-chatbot.js?v=11";
   chatbotScript.defer = true;
   document.head.appendChild(chatbotScript);
 }

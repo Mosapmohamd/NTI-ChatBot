@@ -87,6 +87,67 @@ def score_result(
     return round(score, 3)
 
 
+def diversify_by_domain(
+    items: list[InterviewQuestionResult],
+    limit: int,
+) -> list[InterviewQuestionResult]:
+    """Select up to ``limit`` items using round-robin across distinct source domains.
+
+    Preserves verification quality tiers strictly: page-verified items are diversified
+    among themselves first, followed by partially-verified and snippet-only items if
+    slots remain. If only one domain has results, all of its items are kept up to ``limit``.
+    """
+    cap = max(0, int(limit))
+    if cap == 0 or len(items) <= 1:
+        return list(items[:cap])
+
+    # Partition by quality tier so weaker snippet-only items never jump ahead of verified ones.
+    tiers: dict[tuple[int, int], list[InterviewQuestionResult]] = {}
+    tier_order: list[tuple[int, int]] = []
+    for item in items:
+        key = (
+            int(item.source.page_verified),
+            int(_VERIFICATION_WEIGHT.get(item.verification_status, 0)),
+        )
+        if key not in tiers:
+            tiers[key] = []
+            tier_order.append(key)
+        tiers[key].append(item)
+
+    tier_order.sort(reverse=True)
+    selected: list[InterviewQuestionResult] = []
+
+    for tier_key in tier_order:
+        if len(selected) >= cap:
+            break
+        tier_items = tiers[tier_key]
+        by_domain: dict[str, list[InterviewQuestionResult]] = {}
+        domain_order: list[str] = []
+        for item in tier_items:
+            dom = (item.source.domain or item.source.url or "").strip().lower()
+            if dom not in by_domain:
+                by_domain[dom] = []
+                domain_order.append(dom)
+            by_domain[dom].append(item)
+
+        # Round-robin across domains in order of each domain's highest-ranked item.
+        idx = 0
+        while len(selected) < cap:
+            added_any = False
+            for dom in domain_order:
+                bucket = by_domain[dom]
+                if idx < len(bucket):
+                    selected.append(bucket[idx])
+                    added_any = True
+                    if len(selected) >= cap:
+                        break
+            if not added_any:
+                break
+            idx += 1
+
+    return selected
+
+
 def rank_and_partition_strict(
     items: list[InterviewQuestionResult],
     *,
@@ -146,10 +207,10 @@ def rank_and_partition_strict(
 
     limit = max(1, max_results)
     return (
-        primary[:limit],
-        program_level[:limit],
-        different_track[:limit],
-        nti_related[:limit],
+        diversify_by_domain(primary, limit),
+        diversify_by_domain(program_level, limit),
+        diversify_by_domain(different_track, limit),
+        diversify_by_domain(nti_related, limit),
         general_practice[:limit],
     )
 

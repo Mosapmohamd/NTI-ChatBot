@@ -30,16 +30,34 @@ def problem_is_enough(problem: str) -> bool:
 
 
 def program_named(message: str, programs: Sequence[Program]) -> Program | None:
-    """The catalog program the message names, by its names and aliases."""
+    """The catalog program the message names, resolved via the Shared Program Resolver."""
+    from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
+    res = shared_resolve_program(message)
+    if res.status == "resolved" and res.program_id:
+        matched = next((p for p in programs if p.id == res.program_id), None)
+        if matched is not None:
+            return matched
+    elif res.status == "ambiguous":
+        return None
+
+    # Fallback for synthetic/test-fixture programs not present in programs.yaml
     program_id = track_program(message, programs)
     named = next((p for p in programs if p.id == program_id), None)
-    return named or find_program(message, programs)  # a name the alias file does not map
+    return named or find_program(message, programs)
 
 
 def program_of_topic(topic: str | None, programs: Sequence[Program]) -> Program | None:
-    """The catalog program the session's topic (an English name of aliases.yaml) stands for."""
+    """The catalog program the session's topic/current_program stands for."""
     if topic is None:
         return None
+    from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
+    res = shared_resolve_program(topic)
+    if res.status == "resolved" and res.program_id:
+        matched = next((p for p in programs if p.id == res.program_id), None)
+        if matched is not None:
+            return matched
     program_id = PROGRAM_BY_TOPIC.get(topic)
     if program_id is not None:
         return next((p for p in programs if p.id == program_id), None)

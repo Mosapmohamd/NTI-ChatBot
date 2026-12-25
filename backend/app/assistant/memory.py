@@ -117,6 +117,59 @@ def _match_first(patterns: Sequence[tuple[re.Pattern[str], str]], text: str) -> 
     return None
 
 
+def _match_program(text: str) -> str | None:
+    """Resolve an explicit official NTI program via the Shared Program Resolver.
+
+    Returns the canonical short name ONLY when a single program is unambiguously resolved
+    (never silently picks a child program for ambiguous umbrella terms like ``DEY`` or ``دبلومة``;
+    for the DEY umbrella itself, preserves the umbrella label ``"DEY"`` so session memory tracks
+    the discussed initiative while downstream tools still treat ``"DEY"`` as ambiguous).
+    """
+    from app.catalog.program_resolver import resolve_program as shared_resolve_program
+
+    res = shared_resolve_program(text)
+    if res.status == "resolved" and res.match is not None:
+        return res.match.short_name
+    if res.status == "ambiguous" and res.ambiguous_term in ("dey", "digital egypt youth", "شباب مصر الرقميه", "مبادره شباب مصر الرقميه"):
+        return "DEY"
+    return None
+
+
+def _match_track(text: str) -> str | None:
+    """Match an explicit NTI track name using patterns and the chunk-derived track catalog.
+
+    Also resolves unambiguous 3-letter official parenthetical acronyms from the chunk catalog
+    (e.g., ``NLP`` from ``Natural Language Processing (NLP)``, ``GRC``, ``SOC``) when they
+    appear as standalone tokens and map uniquely to a single official track name.
+    """
+    direct = _match_first(_TRACK_PATTERNS, text)
+    if direct is not None:
+        return direct
+    try:
+        from app.interview_search.track_catalog import load_chunk_track_catalog
+
+        catalog = load_chunk_track_catalog()
+        hit = catalog.match_in_text(text)
+        if hit is not None:
+            return hit.official_name
+
+        # Fallback: unambiguous 3-letter official parenthetical acronyms (e.g. NLP, GRC, SOC)
+        # derived strictly from the chunk catalog's official track names.
+        cleaned = re.sub(r"(?:^|\s)(?:وال|بال|كال|فال|لل|ال)([A-Za-z])", r" \1", text or "")
+        acronym_to_tracks: dict[str, set[str]] = {}
+        for entry in catalog.tracks:
+            for acr in re.findall(r"\(([A-Za-z][A-Za-z0-9]{2})\)", entry.official_name):
+                acronym_to_tracks.setdefault(acr.upper(), set()).add(entry.official_name)
+        for acr, official_names in acronym_to_tracks.items():
+            if len(official_names) != 1:
+                continue
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(acr)}(?![A-Za-z0-9])", cleaned, re.IGNORECASE):
+                return next(iter(official_names))
+    except Exception:
+        pass
+    return None
+
+
 def update_structured_state(
     current: StructuredMemory | None,
     user_message: str,
@@ -137,8 +190,8 @@ def update_structured_state(
                 state[key] = current[key]
 
     # User message always has priority (supports explicit topic/program/location corrections).
-    prog = _match_first(_PROGRAM_PATTERNS, user_message)
-    track = _match_first(_TRACK_PATTERNS, user_message)
+    prog = _match_program(user_message)
+    track = _match_track(user_message)
     loc = _match_first(_LOCATION_PATTERNS, user_message)
     topic = _match_first(_TOPIC_PATTERNS, user_message)
 
@@ -160,7 +213,7 @@ def update_structured_state(
     # and the tool did NOT refuse (prevents polluting state with Contact Us refusal text).
     if not refused and assistant_response:
         if not state["current_program"]:
-            ans_prog = _match_first(_PROGRAM_PATTERNS, assistant_response)
+            ans_prog = _match_program(assistant_response)
             if ans_prog:
                 state["current_program"] = ans_prog
         if not state["current_location"]:
@@ -317,15 +370,25 @@ _AMBIGUOUS_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 
-_REWRITE_SYSTEM_PROMPT = """You rewrite follow-up questions into standalone search queries for the NTI (National Telecommunication Institute) knowledge base.
+_REWRITE_SYSTEM_PROMPT = """You analyze whether the user's latest message semantically depends on the active NTI conversation context, and if so, rewrite it into a standalone search query for the NTI knowledge base.
 
-Rules:
-- Use ONLY information explicitly present in the conversation summary, structured state, and recent messages.
-- Resolve pronouns ("it", "its", "there", "the first one", "شروطها", "مدته", "هناك", "أول واحد") into the exact program, track, or location from context.
+Decide among EXACTLY three outcomes:
+1. INDEPENDENT — Return the single word `INDEPENDENT` if the latest message is a self-contained, independent question that does NOT depend on the previous program, track, topic, or location (for example: general technical concepts like "What is the difference between SQL and NoSQL?", a brand-new unrelated NTI topic like contact info/headquarters, or a question that already names its own program/track and does not need prior entities). NEVER force prior program/track context onto an independent question.
+2. CLARIFY: <short polite question> — Return `CLARIFY: ...` (in the user's language) ONLY if the message depends on prior context AND multiple active programs/tracks/entities in the conversation make it genuinely ambiguous which one the user means.
+3. REWRITE: <standalone query> — Return `REWRITE: ...` if the latest message semantically continues or depends on the active program, track, topic, or location — EVEN IF it contains no explicit pronouns.
+
+CRITICAL DISTINCTION FOR PROGRAM SCOPE (Arabic, Egyptian Arabic, English, and mixed):
+- (A) Program-scoped follow-up (e.g. after discussing Summer Training or Creativa, user asks "ايه التراكات المتاحة؟" or "شروط التقديم؟" or "What are the requirements?"): RETAIN the active `current_program` -> e.g. `REWRITE: ايه التراكات المتاحة في Summer Training؟`.
+- (B) Explicitly scoped question (e.g. "هل NLP موجود في Creativa؟" or "Does Creativa have NLP?"): KEEP the explicitly named program (`INDEPENDENT` if already self-contained, or `REWRITE` keeping ONLY that program).
+- (C) Cross-program existence / discovery question (the user asks whether a track/topic exists in ANY of NTI's programs/scholarships, e.g. "التراك ده موجود في منحة من المنح اللي بيقدمها المعهد؟", "التراك NLP ده موجود في أي منحة من منح المعهد؟", "Which NTI programs offer this track?", "Is this track available in any NTI scholarship?"):
+  * Resolve the referenced track/topic from memory if needed (e.g. "التراك ده" -> "تراك Natural Language Processing (NLP)").
+  * NEVER inject or restrict the rewritten query to `current_program` (even if `current_program` is set in structured memory from a prior turn). Keep the scope open across ALL NTI programs/scholarships -> e.g. `REWRITE: هل تراك Natural Language Processing (NLP) موجود في أي من برامج أو منح المعهد (NTI)؟` (or `INDEPENDENT` if the track is already explicitly named and no prior entity is needed).
+
+Strict rules:
+- Use ONLY entities and facts explicitly present in the provided structured context, rolling summary, or recent messages.
 - Keep the rewritten query in the SAME language as the user's latest message (Arabic stays Arabic, English stays English, mixed stays natural).
-- Preserve all constraints from the user's question. Do NOT answer the question and do NOT invent facts.
-- If the reference is genuinely ambiguous and cannot be resolved confidently from the provided context, respond with EXACTLY: CLARIFY: <short polite clarification question in the user's language>
-- Otherwise, respond with ONLY the standalone rewritten query text (no quotes, no explanation).
+- Preserve the user's original intent and constraints. Do NOT answer the question and do NOT invent facts.
+- Output ONLY one of: `INDEPENDENT`, `CLARIFY: <question>`, or `REWRITE: <standalone query>` (no quotes, no explanation).
 """
 
 
@@ -338,19 +401,38 @@ class RewriteResult:
 
 
 def needs_contextual_rewrite(query: str) -> bool:
-    """Return True if the query appears to depend on prior conversational context."""
+    """Return True if the query has explicit anaphoric/elliptical dependency cues."""
     stripped = query.strip()
     if not stripped:
         return False
     # If the query already explicitly names an NTI program AND doesn't use anaphoric references
     # like "the first one" / "there", treat it as standalone to avoid unnecessary LLM calls.
-    has_explicit_prog = _match_first(_PROGRAM_PATTERNS, stripped) is not None
+    has_explicit_prog = _match_program(stripped) is not None
     has_explicit_loc = _match_first(_LOCATION_PATTERNS, stripped) is not None
     has_context_cue = bool(_CONTEXT_DEPENDENCY_RE.search(stripped) or _AMBIGUOUS_ONLY_RE.match(stripped))
     if not has_context_cue:
         return False
     # Still rewrite if it has explicit context cues like "there" or "the first one" even with a program
     if has_explicit_prog and has_explicit_loc and not re.search(r"first\s+one|second\s+one|أول\s+واحد|تاني\s+واحد", stripped, re.I):
+        return False
+    return True
+
+
+def _should_check_semantic_context(query: str, *, semantic_enabled: bool) -> bool:
+    """Fast-path filter deciding whether a query with active session memory needs semantic
+    context-dependency evaluation (avoids LLM calls when an explicit program/track is already named)."""
+    stripped = query.strip()
+    if not stripped:
+        return False
+    if needs_contextual_rewrite(stripped):
+        return True
+    if not semantic_enabled:
+        return False
+    # If the user explicitly names a program or track (e.g., context switch to HireReady or a
+    # standalone question naming Summer Training), no contextual rewrite is needed.
+    if _match_program(stripped) is not None:
+        return False
+    if _match_track(stripped) is not None:
         return False
     return True
 
@@ -385,33 +467,50 @@ def rewrite_contextual_query(
     recent_messages: Sequence[ChatTurnMessage],
     rewrite_llm: TextLLM | None = None,
     timeout: float | None = None,
+    semantic_enabled: bool | None = None,
 ) -> RewriteResult:
-    """Rewrite a context-dependent follow-up into a standalone query before RAG retrieval.
+    """Semantically evaluate context dependency and rewrite follow-ups into standalone queries.
 
-    - Standalone queries are returned unchanged with zero LLM calls.
-    - Never fabricates facts; returns ``needs_clarification=True`` if genuinely unresolvable.
+    - Zero LLM calls when session memory is empty or when the query already names a program/track.
+    - When active session memory exists and no explicit program/track is named, uses a single
+      unified semantic decision (``INDEPENDENT`` | ``CLARIFY: ...`` | ``REWRITE: ...``) so
+      pronoun-free follow-ups (e.g. "ايه التراكات المتاحة؟" after Summer Training) are resolved
+      while truly independent questions (e.g. "إيه الفرق بين SQL و NoSQL؟") stay untouched.
     """
-    if not needs_contextual_rewrite(query):
+    stripped = (query or "").strip()
+    if not stripped:
         return RewriteResult(query=query, was_rewritten=False)
 
+    has_explicit_cue = needs_contextual_rewrite(stripped)
     context_block = format_memory_context(
         structured_state=structured_state,
         rolling_summary=rolling_summary,
         recent_messages=recent_messages,
     )
+
     if not context_block:
-        # Context-dependent follow-up with zero prior context -> ask for clarification rather than guessing.
-        clarify = (
-            "ممكن توضح تقصد أي برنامج أو مسار في المعهد القومي للاتصالات (NTI)؟"
-            if lang == "ar"
-            else "Could you clarify which NTI program, track, or branch you are referring to?"
-        )
-        return RewriteResult(
-            query=query,
-            was_rewritten=False,
-            needs_clarification=True,
-            clarification_question=clarify,
-        )
+        if has_explicit_cue:
+            # Explicit anaphoric follow-up with zero prior context -> ask for clarification.
+            clarify = (
+                "ممكن توضح تقصد أي برنامج أو مسار في المعهد القومي للاتصالات (NTI)؟"
+                if lang == "ar"
+                else "Could you clarify which NTI program, track, or branch you are referring to?"
+            )
+            return RewriteResult(
+                query=query,
+                was_rewritten=False,
+                needs_clarification=True,
+                clarification_question=clarify,
+            )
+        return RewriteResult(query=query, was_rewritten=False)
+
+    use_semantic = (
+        config.SESSION_SEMANTIC_REWRITE_ENABLED
+        if semantic_enabled is None
+        else semantic_enabled
+    )
+    if not _should_check_semantic_context(stripped, semantic_enabled=use_semantic):
+        return RewriteResult(query=query, was_rewritten=False)
 
     if rewrite_llm is not None:
         wait_s = config.SESSION_SUMMARY_TIMEOUT if timeout is None else timeout
@@ -422,13 +521,16 @@ def rewrite_contextual_query(
                 "content": (
                     f"{context_block}\n\n"
                     f"Latest user message (lang={lang}): {query}\n"
-                    "Standalone query:"
+                    "Decision:"
                 ),
             },
         ]
         try:
             raw = _invoke_with_timeout(rewrite_llm, prompt_messages, wait_s).strip()
-            if raw.upper().startswith("CLARIFY:"):
+            upper = raw.upper()
+            if upper == "INDEPENDENT" or upper.startswith("INDEPENDENT:") or upper.startswith("INDEPENDENT\n"):
+                return RewriteResult(query=query, was_rewritten=False)
+            if upper.startswith("CLARIFY:"):
                 clarify_q = raw.split(":", 1)[1].strip()
                 return RewriteResult(
                     query=query,
@@ -436,23 +538,30 @@ def rewrite_contextual_query(
                     needs_clarification=True,
                     clarification_question=clarify_q or query,
                 )
-            if raw and len(raw) <= 500:
+            if upper.startswith("REWRITE:"):
+                rewritten_text = raw.split(":", 1)[1].strip()
+                if rewritten_text and len(rewritten_text) <= 500:
+                    return RewriteResult(query=rewritten_text, was_rewritten=(rewritten_text != query))
+            elif raw and len(raw) <= 500:
+                # Backward-compatible plain standalone query output.
                 return RewriteResult(query=raw, was_rewritten=(raw != query))
         except Exception:
             logger.warning("Contextual query rewrite LLM failed; using structured fallback.", exc_info=True)
 
-    # Lightweight structured fallback when no rewrite LLM is available or it failed.
-    hints: list[str] = []
-    if structured_state:
-        if structured_state.get("current_track"):
-            hints.append(str(structured_state["current_track"]))
-        if structured_state.get("current_program"):
-            hints.append(str(structured_state["current_program"]))
-        if structured_state.get("current_location") and re.search(r"\bthere\b|هناك|الفرع|المقر", query, re.I):
-            hints.append(str(structured_state["current_location"]))
-    if hints:
-        context_suffix = " - ".join(hints)
-        rewritten = f"{query} ({context_suffix})"
-        return RewriteResult(query=rewritten, was_rewritten=True)
+    # Lightweight structured fallback ONLY when explicit reference cues exist (never pollute
+    # potentially independent pronoun-free questions when no rewrite LLM is available).
+    if has_explicit_cue:
+        hints: list[str] = []
+        if structured_state:
+            if structured_state.get("current_track"):
+                hints.append(str(structured_state["current_track"]))
+            if structured_state.get("current_program"):
+                hints.append(str(structured_state["current_program"]))
+            if structured_state.get("current_location") and re.search(r"\bthere\b|هناك|الفرع|المقر", query, re.I):
+                hints.append(str(structured_state["current_location"]))
+        if hints:
+            context_suffix = " - ".join(hints)
+            rewritten = f"{query} ({context_suffix})"
+            return RewriteResult(query=rewritten, was_rewritten=True)
 
     return RewriteResult(query=query, was_rewritten=False)

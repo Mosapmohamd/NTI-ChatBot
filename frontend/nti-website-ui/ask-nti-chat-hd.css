@@ -135,3 +135,51 @@
 .nti-chat-complaint-btn[hidden]{display:none}
 .nti-chat-complaint-btn:hover,.nti-chat-complaint-btn:focus-visible{background:#053a68;color:#fff}
 .nti-chat-complaint-status{font-size:12px;color:#1c6b3a}
+
+/* Interview Search structured response layout, question cards & clickable source chips */
+.nti-chat-preview .nti-chat-reply.nti-iv-reply{width:100%;max-width:96%;padding:12px 13px;display:grid;gap:12px}
+.nti-iv-partial-note{margin:0;padding:7px 10px;border-radius:8px;background:#fff8e6;border:1px solid #f0d799;color:#6c4b00;font-size:12.5px;line-height:1.45}
+.nti-iv-section{display:grid;gap:9px}
+.nti-iv-header{display:grid;gap:5px;padding-bottom:6px;border-bottom:1px solid #e4edf5}
+.nti-iv-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nti-iv-kind-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.01em}
+.nti-iv-kind-actual{background:#e3f3ea;color:#155d37;border:1px solid #b9e0ca}
+.nti-iv-kind-common{background:#e8f2fc;color:#0c4c7d;border:1px solid #c5ddf3}
+.nti-iv-target-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#f1f5f9;color:#334e68;border:1px solid #d5e0ea;direction:ltr;unicode-bidi:isolate}
+.nti-iv-title{margin:0;font-size:14.5px;font-weight:700;line-height:1.4;color:#0c4c7d}
+.nti-iv-disclaimer{margin:0;font-size:12px;line-height:1.45;color:#52697d}
+.nti-chat-preview .nti-chat-reply ol.nti-iv-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nti-iv-card{display:grid;gap:8px;padding:10px 11px;border:1px solid #d8e4ef;border-radius:10px;background:#f8fbfe;transition:border-color .15s ease,background-color .15s ease}
+.nti-iv-card:hover{border-color:#b8cfe3;background:#f3f8fd}
+.nti-iv-q-row{display:flex;align-items:flex-start;gap:8px}
+.nti-iv-num{flex:none;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;margin-top:1px;border-radius:999px;background:#0c4c7d;color:#fff;font-size:11.5px;font-weight:700;line-height:1}
+.nti-iv-q-text{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.5;color:#142f47;overflow-wrap:anywhere;unicode-bidi:isolate}
+.nti-iv-arrow{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;color:#0c4c7d;background:#eaf3fb;border:1px solid #cfe0f0;text-decoration:none;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.nti-iv-arrow:hover,.nti-iv-arrow:focus-visible{background:#0c4c7d;color:#fff;border-color:#0c4c7d}
+.nti-iv-arrow:focus-visible{outline:2px solid #1b75bb;outline-offset:2px}
+.nti-iv-svg-arrow{width:14px;height:14px;display:block}
+.nti-iv-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding-top:2px}
+.nti-iv-chip-group{display:grid;gap:6px;min-width:0}
+.nti-iv-chip-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.nti-iv-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid #c5d8ea;color:#075599;font-size:12px;font-weight:600;line-height:1.25;text-decoration:none;cursor:pointer;direction:ltr;unicode-bidi:isolate;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.nti-iv-chip:hover,.nti-iv-chip:focus-visible{background:#e7f2fc;border-color:#0c4c7d;color:#053a68;text-decoration:none}
+.nti-iv-chip:focus-visible{outline:2px solid #1b75bb;outline-offset:2px}
+.nti-iv-chip-static{cursor:default;color:#52697d;background:#f1f5f9;border-color:#d6e0ea}
+.nti-iv-chip-static:hover{background:#f1f5f9;border-color:#d6e0ea;color:#52697d}
+.nti-iv-svg-globe{width:13px;height:13px;flex:none;opacity:.85}
+.nti-iv-chip-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.nti-iv-chip-more{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 7px;border-radius:999px;border:1px solid #b8d0e6;background:#edf5fc;color:#0c4c7d;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.nti-iv-chip-more:hover,.nti-iv-chip-more.is-open{background:#0c4c7d;color:#fff;border-color:#0c4c7d}
+.nti-iv-chip-drawer{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #d4e2ee;box-shadow:0 3px 10px #17324a14}
+.nti-iv-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.3}
+.nti-iv-badge-verified{background:#e6f6ec;color:#14633a;border:1px solid #bce4cc}
+.nti-iv-badge-snippet{background:#fff5e0;color:#7a4f01;border:1px solid #efd59a}
+.nti-iv-badge-partial{background:#ebf3fb;color:#155284;border:1px solid #c6dcf0}
+.nti-iv-sources-footer{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 8px;padding-top:8px;border-top:1px solid #e4edf5}
+.nti-iv-sources-label{font-size:12px;font-weight:700;color:#334e68;padding-top:4px}
+@media(max-width:600px){
+  .nti-chat-preview .nti-chat-reply.nti-iv-reply{padding:10px}
+  .nti-iv-card{padding:9px}
+  .nti-iv-q-text{font-size:13px}
+  .nti-iv-chip-label{max-width:140px}
+}
