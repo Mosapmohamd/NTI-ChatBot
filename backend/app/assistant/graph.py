@@ -65,7 +65,7 @@ You have access to four registered tools:
 1. `knowledge` (IMPLEMENTED — DEFAULT FALLBACK TOOL): Searches NTI's official knowledge base (RAG pipeline) to answer factual questions about NTI programs (e.g., DEY, HireReady, Upskilling, Creativa, Summer Training, Huawei ETA, ProGIG, 4-Month and 9-Month Diplomas), tracks, courses, eligibility rules, fees, allowances, schedules, campuses/locations, labs, admission interview facts, and contact details. It is ALSO the required default fallback tool for any substantive, ambiguous, or out-of-scope question that does not clearly belong to the other three tools.
 2. `personalization` (IMPLEMENTED): Use for requests about the user's own profile or application, including "I want to apply", "عايز أقدم", "عايزة أقدم", "أقدر أقدم؟", personal eligibility checks, or recommendations based on the user's background. Use `knowledge` for general application instructions and published eligibility facts.
 3. `complaints` (IMPLEMENTED): Handles complaints about NTI services, checks for a documented solution when available, and drafts an email for the user to send. It never submits email.
-4. `interview` (REGISTERED PLACEHOLDER — NOT YET IMPLEMENTED): Intended for interactive mock interview workflows and simulation.
+4. `interview` (IMPLEMENTED): Returns approved practice interview questions and expected answers from the NTI SQLite Question Bank for any NTI initiative/track, with optional category (Fundamentals, Technical, Practical, Problem Solving, HR & Behavioral) and difficulty (Beginner, Intermediate, Advanced) filters. Use whenever the user asks for interview practice questions or interview prep (e.g., "عايز أسئلة انترفيو في AI في HireReady", "practice interview questions for Cybersecurity"), or when an interview clarification is IN PROGRESS. Never invent initiative or track IDs — pass the user's mentioned names and let the tool resolve/clarify them. Use `knowledge` for factual admission-process logistics (e.g., "Does HireReady have an interview?").
 
 STRICT BEHAVIORAL RULES:
 1. You are the NTI website assistant, NOT a general-purpose chatbot.
@@ -86,7 +86,7 @@ STRICT BEHAVIORAL RULES:
    - Conversational continuity: Do not invent user details or claim to remember information not present in the available conversation context.
 8. Do NOT fabricate or invent results from placeholder tools (`interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
 9. Preserve the result returned by the selected tool. Always respond in the user's language (Arabic for Arabic queries, English for English queries).
-10. Choose the tool by what the visitor wants done, not by one word in the message: a question about published facts (conditions, dates, fees, steps, places) -> `knowledge`; a question about what THEY personally should apply for, or whether THEY qualify -> `personalization`; a problem they report or a wish to complain -> `complaints`. When a note below says a complaint or a recommendation is IN PROGRESS and the message answers it, use that tool. When a message holds more than one request, handle the main one first.
+10. Choose the tool by what the visitor wants done, not by one word in the message: a question about published facts (conditions, dates, fees, steps, places, whether an interview exists) -> `knowledge`; a question about what THEY personally should apply for, or whether THEY qualify -> `personalization`; a problem they report or a wish to complain -> `complaints`; practice interview questions or interview preparation for an NTI program/track -> `interview`. When a note below says a complaint, a recommendation, or an interview clarification is IN PROGRESS and the message answers it, use that tool. When a message holds more than one request, handle the main one first.
 """
 
 _PLACEHOLDER_FALLBACK_MESSAGES: dict[ToolSlot, dict[str, str]] = {
@@ -203,9 +203,9 @@ class MainAssistantAgent:
 
     @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Finalize knowledge, personalization and complaints; let placeholders use Pass 2."""
+        """Finalize knowledge, personalization, complaints, and interview directly."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
-        if tool_msg is not None and tool_msg.name in ("knowledge", "personalization", "complaints"):
+        if tool_msg is not None and tool_msg.name in ("knowledge", "personalization", "complaints", "interview"):
             return "update_memory"
         return "agent"
 
@@ -265,6 +265,19 @@ class MainAssistantAgent:
                 f"RECOMMENDATION IN PROGRESS: the assistant asked the user {asked}. If this message "
                 "answers it or tells more about the user (qualification, age, field of study, skills, "
                 "interests or goal), call `personalization`. Otherwise choose the tool for the new request."
+            )
+        interview_state = state.get("interview")
+        if interview_state and interview_state.get("awaiting"):
+            awaiting = interview_state.get("awaiting")
+            asked = (
+                "which NTI initiative/program they want interview questions for"
+                if awaiting == "initiative"
+                else "which specific NTI track they want interview questions for"
+            )
+            system_parts.append(
+                f"INTERVIEW IN PROGRESS: the assistant asked the user {asked}. If this message "
+                "answers it (names a program, track, category, or difficulty), call `interview`. "
+                "Otherwise choose the tool for the new request."
             )
         system_content = "\n\n".join(system_parts)
 

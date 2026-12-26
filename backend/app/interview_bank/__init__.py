@@ -1,0 +1,73 @@
+"""SQLite-backed Interview Practice Question Bank & Dynamic Catalog Resolver."""
+
+from app.interview_bank.catalog_extractor import (
+    DEFAULT_CHUNKS_PATH,
+    ExtractedInitiative,
+    ExtractedTrack,
+    extract_catalog_from_chunks,
+)
+from app.interview_bank.db import (
+    DEFAULT_DB_PATH,
+    VALID_CATEGORIES,
+    VALID_DIFFICULTIES,
+    VALID_ENTRY_TYPES,
+    VALID_LANGUAGES,
+    VALID_STATUSES,
+    InitiativeRecord,
+    QuestionRecord,
+    TrackRecord,
+    backup_db,
+    init_db,
+    insert_question,
+    list_initiatives_from_db,
+    list_tracks_from_db,
+    migrate_integrity_constraints,
+    normalize_question_key,
+    query_approved_questions,
+    sync_catalog_to_db,
+)
+from app.interview_bank.resolver import (
+    InterviewResolution,
+    derive_track_aliases,
+    resolve_category_filter,
+    resolve_difficulty_filter,
+    resolve_initiative_and_track,
+)
+from app.interview_bank.terminology import (
+    expand_bilingual_query,
+    extract_canonical_tech_terms,
+    normalize_tech_text,
+)
+
+__all__ = [
+    "DEFAULT_CHUNKS_PATH",
+    "DEFAULT_DB_PATH",
+    "VALID_CATEGORIES",
+    "VALID_DIFFICULTIES",
+    "VALID_ENTRY_TYPES",
+    "VALID_LANGUAGES",
+    "VALID_STATUSES",
+    "ExtractedInitiative",
+    "ExtractedTrack",
+    "InitiativeRecord",
+    "TrackRecord",
+    "QuestionRecord",
+    "InterviewResolution",
+    "extract_catalog_from_chunks",
+    "backup_db",
+    "init_db",
+    "insert_question",
+    "list_initiatives_from_db",
+    "list_tracks_from_db",
+    "migrate_integrity_constraints",
+    "normalize_question_key",
+    "query_approved_questions",
+    "sync_catalog_to_db",
+    "resolve_initiative_and_track",
+    "resolve_category_filter",
+    "resolve_difficulty_filter",
+    "derive_track_aliases",
+    "expand_bilingual_query",
+    "extract_canonical_tech_terms",
+    "normalize_tech_text",
+]

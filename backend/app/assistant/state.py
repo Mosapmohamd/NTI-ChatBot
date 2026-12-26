@@ -14,6 +14,7 @@ from typing import Annotated, Literal, TypedDict
 from langchain_core.messages import AnyMessage, HumanMessage
 
 from app.assistant.complaint import ComplaintProgress
+from app.assistant.interview_tool import InterviewProgress
 from app.assistant.memory import ChatTurnMessage, StructuredMemory
 from app.assistant.personalization import RecommendationProgress
 from app.contract import ChatResponse, Lang
@@ -59,6 +60,9 @@ class AssistantState(TypedDict, total=False):
     # What the visitor told the recommendation so far (profile, questions asked); None when nothing.
     # Persisted with the session, so a later turn continues it instead of asking again.
     recommendation: RecommendationProgress | None
+
+    # Active interview clarification/selection state (initiative, track, filters); None when idle.
+    interview: InterviewProgress | None
 
     # Observability metadata recorded for the current turn
     selected_tool: ToolSlot | None
