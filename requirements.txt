@@ -16,7 +16,8 @@ pyyaml>=6.0
 qdrant-client>=1.12,<2.0
 sentence-transformers>=3.0
 
-# ASR & Audio (Cohere Transcribe 2.0 requires transformers>=5.27.0)
+# ASR & Audio (CTranslate2 for seif-ct2; transformers>=5.27.0 for Cohere Transcribe 2.0)
+ctranslate2
 torch
 transformers>=5.27.0
 huggingface-hub
