@@ -48,3 +48,8 @@ evals/reports/
 
 # Local model weights (never commit multi-GB checkpoints)
 models/
+
+# Qdrant snapshots copied between machines
+snapshots/
+*.snapshot
+!.env.production.example

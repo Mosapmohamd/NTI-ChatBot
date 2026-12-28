@@ -582,6 +582,10 @@ the model read it correctly, but the cleaner solution is to split that page into
 in the chunking step.
 
 
+## Deploy
+
+One AWS Lightsail server with Docker Compose and HTTPS: [docs/DEPLOY_LIGHTSAIL.md](docs/DEPLOY_LIGHTSAIL.md).
+
 ## LLM settings (.env)
 
 Copy `.env.example` to `.env` (it is git-ignored) and fill it in. The backend reads it automatically.

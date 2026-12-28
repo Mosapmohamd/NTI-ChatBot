@@ -16,7 +16,7 @@ The floating Ask NTI launcher and chat window are included on pages that load `d
 
 - Method: `POST`
 - Path: `/chat`
-- Default base URL: `http://localhost:8000`
+- Default base URL: the page's own origin
 - Request body:
   ```json
   {"session_id":"<stable-session-id>","message":"Your question","lang":"ar"}
@@ -41,19 +41,21 @@ Edit `nti-chat-config.js`:
 
 ```js
 window.NTI_CHAT_CONFIG = {
-  API_BASE_URL: "http://localhost:8000",
+  API_BASE_URL: "https://api.example.org", // only when the API is on another origin
   CHAT_ENDPOINT: "/chat",
   REQUEST_TIMEOUT_MS: 60000
 };
 ```
 
-For another environment, change only `API_BASE_URL`. Do not put secrets in this public frontend config.
+By default the widget calls the origin that served the page (`http://localhost:8000` for a page
+opened as a file), so nothing changes between environments. To use another backend, set
+`window.NTI_CHAT_CONFIG.API_BASE_URL` before the widget loads. Do not put secrets in this public frontend config.
 
 ### Backend integration status
 
 The current backend mounts `POST /chat` from `backend/app/chat/api.py` and returns the `ChatResponse` object directly (not nested under a `response` property). The widget sends `session_id`, `message`, and `lang`, then renders `answer`, `citations`, `cards`, `profile_missing`, and clarification `options`.
 
-When frontend and API use different origins (for example, a Cloudflare Pages frontend calling a separately hosted FastAPI service), set `API_BASE_URL` to the deployed backend origin and configure the backend's `CORS_ORIGINS` environment variable to include the exact frontend origin. For local development, the defaults below use `http://localhost:8000`.
+When frontend and API use different origins (for example, a Cloudflare Pages frontend calling a separately hosted FastAPI service), set `API_BASE_URL` to the deployed backend origin and configure the backend's `CORS_ORIGINS` environment variable to include the exact frontend origin.
 
 ## Included behavior
 
