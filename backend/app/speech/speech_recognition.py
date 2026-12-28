@@ -3,6 +3,7 @@ Unified Speech Recognition module supporting:
 - `seif-ct2`    : Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2 (CTranslate2 INT8)
 - `cohere-nano` : CohereLabs/cohere-transcribe-2.0-nano (450M, Transformers cohere_asr_v2)
 - `cohere-2.0`  : CohereLabs/cohere-transcribe-2.0 (2B, Transformers cohere_asr_v2)
+- `cohere-api`  : Cohere's hosted Audio Transcriptions API (see cohere_api.py; needs COHERE_API_KEY)
 
 Switch models via the `STT_MODEL_KEY` env var (in `.env` or PowerShell):
     $env:STT_MODEL_KEY = "seif-ct2"     # or "cohere-nano" or "cohere-2.0"
@@ -400,5 +401,10 @@ def get_speech_recognizer() -> SpeechRecognizer:
     if _recognizer_instance is None:
         with _recognizer_lock:
             if _recognizer_instance is None:
-                _recognizer_instance = SpeechRecognizer()
+                if config.STT_BACKEND == "cohere_api":
+                    from .cohere_api import CohereApiRecognizer  # hosted: nothing to load locally
+
+                    _recognizer_instance = CohereApiRecognizer()
+                else:
+                    _recognizer_instance = SpeechRecognizer()
     return _recognizer_instance

@@ -114,7 +114,7 @@ LANGFUSE_HOST: str = (
 )
 
 # Speech-to-Text (STT) configuration.
-# Supported STT_MODEL_KEY presets: "seif-ct2" | "cohere-nano" | "cohere-2.0"
+# Supported STT_MODEL_KEY presets: "seif-ct2" | "cohere-nano" | "cohere-2.0" | "cohere-api"
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 STT_PRESETS: dict[str, dict[str, str]] = {
     "seif-ct2": {
@@ -135,8 +135,15 @@ STT_PRESETS: dict[str, dict[str, str]] = {
         "path": str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0"),
         "backend": "cohere_asr_v2",
     },
+    # Hosted: Cohere's Audio Transcriptions API (no local model, no GPU); needs COHERE_API_KEY.
+    "cohere-api": {
+        "name": "cohere-transcribe-2.0",
+        "revision": "hosted-api",
+        "path": "",
+        "backend": "cohere_api",
+    },
 }
-# Change this one line to switch the local STT model: "seif-ct2" | "cohere-nano" | "cohere-2.0"
+# Change this one line to switch the STT model: "seif-ct2" | "cohere-nano" | "cohere-2.0" | "cohere-api"
 ACTIVE_STT_MODEL: str = "seif-ct2"
 STT_MODEL_KEY: str = os.environ.get("STT_MODEL_KEY", ACTIVE_STT_MODEL).strip().lower()
 _STT_DEFAULT = STT_PRESETS.get(STT_MODEL_KEY, STT_PRESETS["seif-ct2"])
@@ -152,6 +159,11 @@ STT_TRANSCRIPT_MODE: str = os.environ.get("STT_TRANSCRIPT_MODE", "verbatim").str
 STT_AUTO_LANG_MIN_SECONDS: float = _float("STT_AUTO_LANG_MIN_SECONDS", 4.0)
 STT_MAX_DURATION_SECONDS: float = _float("STT_MAX_DURATION_SECONDS", 30.0)
 VOICE_INPUT: bool = _bool("VOICE_INPUT", True)
+# cohere-api only: the key stays in .env (git-ignored); the model is STT_MODEL_NAME
+# ("cohere-transcribe-2.0" or "cohere-transcribe-2.0-nano").
+COHERE_API_KEY: str = os.environ.get("COHERE_API_KEY", "").strip()
+COHERE_STT_URL: str = os.environ.get("COHERE_STT_URL", "https://api.cohere.com/v2/audio/transcriptions").strip()
+COHERE_STT_TIMEOUT_S: float = _float("COHERE_STT_TIMEOUT_S", 60.0)
 
 # Visitor feedback (star rating after a thanks): one SQLite file, one row per chat.
 FEEDBACK_DB_PATH: str = os.environ.get(
