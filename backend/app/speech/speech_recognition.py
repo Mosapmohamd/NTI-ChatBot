@@ -1,4 +1,4 @@
-"""
+﻿"""
 Unified Speech Recognition module supporting:
 - `seif-ct2`    : Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2 (CTranslate2 INT8)
 - `cohere-nano` : CohereLabs/cohere-transcribe-2.0-nano (450M, Transformers cohere_asr_v2)
@@ -19,7 +19,7 @@ from typing import Optional
 import numpy as np
 import torch
 
-from app import config
+from .. import config
 from .audio_preprocessing import (
     TARGET_SAMPLE_RATE,
     AudioValidationError,

@@ -19,7 +19,7 @@ class _DummyInputs(dict):
 
 @pytest.fixture
 def recognizer():
-    instance = SpeechRecognizer(device="cpu", local_files_only=False)
+    instance = SpeechRecognizer(backend="cohere_asr_v2", device="cpu", local_files_only=False)
 
     processor = MagicMock()
     processor.apply_transcription_request.return_value = _DummyInputs(
@@ -91,8 +91,36 @@ def test_model_is_not_reloaded_if_already_loaded(recognizer):
 
 def test_missing_local_model_raises_when_local_only(tmp_path):
     rec = SpeechRecognizer(model_path=tmp_path / "missing_model", device="cpu", local_files_only=True)
-    with pytest.raises(SpeechRecognitionError, match="Local Cohere Transcribe 2.0 model not found"):
+    with pytest.raises(SpeechRecognitionError, match="Local STT model not found"):
         rec.load_model()
+
+
+def test_transcribe_ct2_whisper_backend(monkeypatch):
+    import sys
+
+    dummy_ct2 = SimpleNamespace(
+        StorageView=SimpleNamespace(from_array=lambda arr: arr),
+    )
+    monkeypatch.setitem(sys.modules, "ctranslate2", dummy_ct2)
+
+    rec = SpeechRecognizer(backend="ct2_whisper", device="cpu", local_files_only=False)
+    rec.feature_extractor = lambda wav, sampling_rate, return_tensors: {
+        "input_features": np.zeros((1, 80, 3000), dtype=np.float32)
+    }
+    rec.tokenizer = SimpleNamespace(
+        convert_tokens_to_string=lambda toks: "".join(toks),
+        decode=lambda ids, skip_special_tokens=True: "",
+    )
+    rec.model = MagicMock()
+    rec.model.generate.return_value = [
+        SimpleNamespace(sequences=[["<|ar|>", "عايز أقدم في NTI"]], sequences_ids=[[1, 2]])
+    ]
+
+    result = rec.transcribe(np.zeros(16000, dtype=np.float32), sample_rate=16000, language="ar")
+    assert result["success"] is True
+    assert result["transcription"] == "عايز أقدم في NTI"
+    assert result["effective_language"] == "ar"
+    rec.model.generate.assert_called_once()
 
 
 def test_transcribe_file_rejects_long_audio(recognizer, monkeypatch):
