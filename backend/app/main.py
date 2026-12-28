@@ -19,6 +19,8 @@ from app.chat_api import (
     get_default_session_store,
     shutdown_default_session_store,
 )
+from app.feedback.routes import create_router as create_feedback_router
+from app.feedback.store import FeedbackStore, SqliteFeedbackStore
 from app.speech.speech_recognition import get_speech_recognizer
 from app.speech_api import create_speech_router
 
@@ -41,7 +43,9 @@ def create_app(
     get_llm=None,
     session_store: SessionStore | None = None,
     get_recognizer=None,
+    feedback_store: FeedbackStore | None = None,
 ) -> FastAPI:
+    feedback = feedback_store or SqliteFeedbackStore(config.FEEDBACK_DB_PATH)  # file made on first use
     use_default_store = get_assistant is None and get_pipeline is None and session_store is None
     default_mode = get_pipeline is None and get_assistant is None
 
@@ -96,6 +100,8 @@ def create_app(
             create_assistant_router(
                 get_assistant,
                 get_session_store=(lambda: session_store) if session_store is not None else None,
+                feedback_store=feedback,
+                feedback_secret=config.FEEDBACK_HASH_SECRET,
             )
         )
     elif get_pipeline is not None:
@@ -111,6 +117,8 @@ def create_app(
                     enable_memory=session_store is not None,
                 ),
                 get_session_store=lambda: session_store,
+                feedback_store=feedback,
+                feedback_secret=config.FEEDBACK_HASH_SECRET,
             )
         )
     else:
@@ -118,9 +126,14 @@ def create_app(
             create_assistant_router(
                 build_assistant,
                 get_session_store=lambda: session_store or get_default_session_store(),
+                feedback_store=feedback,
+                feedback_secret=config.FEEDBACK_HASH_SECRET,
             )
         )
 
+    app.include_router(
+        create_feedback_router(feedback, secret=config.FEEDBACK_HASH_SECRET, app_version=config.APP_VERSION)
+    )
     app.include_router(create_speech_router(get_recognizer=get_recognizer))
 
     if get_pipeline is None:

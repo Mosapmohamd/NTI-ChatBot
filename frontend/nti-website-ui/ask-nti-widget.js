@@ -30,6 +30,8 @@
   // What the visitor types into a complaint card (name, national ID, phone). Memory only: never
   // saved with the turns and never sent; it goes into the visitor's own mail link.
   const complaintState = new WeakMap();
+  // The rating card of a reply, kept so a re-render shows the same card (stars, comment, thanks).
+  const feedbackCards = new WeakMap();
   async function copyText(text) {
     if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
     const area = document.createElement('textarea');
@@ -393,6 +395,14 @@
           safeUrl: value => { const url = sourceUrl(value); return url || null; }
         }));
       }
+      if (turn.askFeedback && window.ntiFeedback) {
+        if (!feedbackCards.has(turn)) feedbackCards.set(turn, window.ntiFeedback.buildCard(document, {
+          sessionId,
+          endpoint: window.ntiFeedback.endpointFor(window.NTI_CHAT_CONFIG),
+          lang: /[\u0600-\u06FF]/.test(turn.answer ?? '') ? 'ar' : 'en'
+        }));
+        reply.append(feedbackCards.get(turn));
+      }
       const visibleChoices = (turn.choices ?? []).filter(choice => turn.browseTracks === true || choice?.kind === 'clarification' || choice?.id?.startsWith('account-'));
       if (index === turns.length - 1 && visibleChoices.length) {
         const options = document.createElement('div');
@@ -543,6 +553,7 @@
       turn.cards = Array.isArray(chatResult.cards) ? chatResult.cards : [];
       turn.refused = Boolean(chatResult.refused);
       turn.complaint = window.ntiComplaintMail?.normalizeDraft(chatResult.complaint) ?? null;
+      turn.askFeedback = chatResult.ask_feedback === true;
       turn.profileMissing = Array.isArray(chatResult.profile_missing) ? chatResult.profile_missing : [];
       turn.replyKind = typeof chatResult.reply_kind === 'string' ? chatResult.reply_kind : null;
       // Backend clarification options use {label, value}; adapt them to widget buttons.

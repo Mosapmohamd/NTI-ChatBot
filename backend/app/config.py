@@ -152,3 +152,12 @@ STT_TRANSCRIPT_MODE: str = os.environ.get("STT_TRANSCRIPT_MODE", "verbatim").str
 STT_AUTO_LANG_MIN_SECONDS: float = _float("STT_AUTO_LANG_MIN_SECONDS", 4.0)
 STT_MAX_DURATION_SECONDS: float = _float("STT_MAX_DURATION_SECONDS", 30.0)
 VOICE_INPUT: bool = _bool("VOICE_INPUT", True)
+
+# Visitor feedback (star rating after a thanks): one SQLite file, one row per chat.
+FEEDBACK_DB_PATH: str = os.environ.get(
+    "FEEDBACK_DB_PATH",
+    str(Path(__file__).resolve().parents[2] / ".sessions" / "nti_feedback.sqlite"),
+)
+# Keys the stored hash of a session id (the raw id is never stored). Set your own in .env.
+FEEDBACK_HASH_SECRET: str = os.environ.get("FEEDBACK_HASH_SECRET", "nti-chatbot-feedback")
+APP_VERSION: str = os.environ.get("APP_VERSION", "dev")
