@@ -45,3 +45,6 @@ Thumbs.db
 
 # Local evaluation outputs
 evals/reports/
+
+# Local model weights (never commit multi-GB checkpoints)
+models/
