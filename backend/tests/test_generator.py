@@ -935,3 +935,89 @@ def test_citation_integrity_fixes_1_to_5_regressions():
     assert r"https?:\/\/[^\s<>()]+" in widget_js
     assert r"[a-z0-9._%+-]+@nti\.sci\.eg\b" in widget_js
     assert r"@nti\\.sci\\.eg\\b" not in widget_js
+
+
+def test_bold_numbered_headings_not_split_into_orphan_asterisks():
+    from app.chat.generator import _split_claims
+
+    raw = (
+        "**1. الفئات المستهدفة وشروط القبول:**\n"
+        "* AI for Business مخصص للطلاب.\n"
+        "**2.\n"
+        "المحتوى والمهارات المكتسبة:**\n"
+        "* Agentic AI Developer مخصص للخريجين فقط.\n"
+        "**3.** حالة التسجيل:\n"
+        "* التسجيل مغلق حاليًا."
+    )
+    claims = _split_claims(raw)
+    assert claims[0] == "1. **الفئات المستهدفة وشروط القبول:**"
+    assert claims[2] == "2. **المحتوى والمهارات المكتسبة:**"
+    assert claims[4] == "3. حالة التسجيل:"
+    assert all(c.strip() != "**1." and c.strip() != "**2." for c in claims)
+
+    c_ai = chunk(
+        text="AI for Business is for undergraduate students in engineering and computer science.",
+        url="https://www.nti.sci.eg/dey/coursescr-a267ed31171b.html#track-8211",
+        title="AI For Business",
+    )
+    c_ag = chunk(
+        text="Agentic AI Developer is for graduates only. Registration is currently closed.",
+        url="https://www.nti.sci.eg/dey/courses4m-a3986d6e36cc.html#track-5517",
+        title="Agentic AI Developer",
+    )
+    reply = (
+        "**1. الفئات المستهدفة وشروط القبول:**\n"
+        "* AI for Business: مخصص للطلاب.\n"
+        "* Agentic AI Developer: مخصص للخريجين فقط.\n"
+        "**2. حالة التسجيل:**\n"
+        "* Agentic AI Developer: التسجيل مغلق حاليًا."
+    )
+    r = generate_answer(
+        "أيهما أفضل لي: AI for Business أم Agentic AI Developer؟",
+        [c_ai, c_ag],
+        FakeLLM(reply),
+        "ar",
+        query_intent="comparison",
+    )
+    assert not r.refused
+    assert "1. **الفئات المستهدفة وشروط القبول:**" in r.answer
+    assert "2. **حالة التسجيل:**" in r.answer
+    assert "**1." not in r.answer
+    assert "\nالفئات المستهدفة وشروط القبول:**" not in r.answer
+    assert "\nحالة التسجيل:**" not in r.answer
+
+
+def test_duplicate_track_citations_disambiguated_by_program_without_affecting_unique_ones():
+    c_cr = chunk(
+        text="[Program: Digital Egypt Youth (DEY) – Creativa Innovation Hubs | Track: AI For Business | Audience: students, graduates]\nAI For Business under Creativa Innovation Hubs.",
+        url="https://www.nti.sci.eg/dey/coursescr-a267ed31171b.html#track-8211",
+        title="AI For Business",
+    )
+    c_sum = chunk(
+        text="[Program: NTI Summer Training / Internship Program | Track: AI For Business | Audience: undergraduate_students]\nAI For Business under Summer Training for 1st-3rd year students.",
+        url="https://www.nti.sci.eg/summertraining/catalog-506.html#track-9030",
+        title="AI For Business",
+    )
+    c_ag = chunk(
+        text="[Program: Digital Egypt Youth (DEY) – HireReady | Track: Agentic AI Developer | Audience: graduates]\nAgentic AI Developer is for graduates only.",
+        url="https://www.nti.sci.eg/dey/courses4m-a3986d6e36cc.html#track-5517",
+        title="Agentic AI Developer",
+    )
+    reply = (
+        "* **AI For Business (Creativa):** متاح عبر Creativa Innovation Hubs [1].\n"
+        "* **AI For Business (Summer Training):** مخصص لطلاب السنوات الأولى والثانية والثالثة [2].\n"
+        "* **Agentic AI Developer:** مخصص للخريجين فقط [3]."
+    )
+    r = generate_answer(
+        "AI for Business أحسن ولا Agentic AI Developer؟",
+        [c_cr, c_sum, c_ag],
+        FakeLLM(reply),
+        "ar",
+        query_intent="comparison",
+    )
+    assert not r.refused
+    titles_by_url = {c.url: c.title for c in r.citations}
+    assert titles_by_url[c_cr.url] == "AI For Business (Creativa Innovation Hubs)"
+    assert titles_by_url[c_sum.url] == "AI For Business (NTI Summer Training / Internship Program)"
+    # Unique track citation stays untouched
+    assert titles_by_url[c_ag.url] == "Agentic AI Developer"

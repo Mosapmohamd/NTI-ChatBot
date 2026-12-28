@@ -153,8 +153,14 @@
     const names = [...titles].filter(([,url])=>url).map(([title])=>title).sort((a,b)=>b.length-a.length);
     const inline = names.length ? new RegExp("(?<![\\p{L}\\p{N}])(?:" + names.map(escape).join("|") + ")(?![\\p{L}\\p{N}])","giu") : null;
     container.replaceChildren();
+    const normalizedText = String(text ?? '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])\*\*[ \t]*\n+[ \t]*/g, '$1$2 ')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])[ \t]*\n+[ \t]*/g, '$1$2 **')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])\*\*[ \t]+/g, '$1$2 ')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])[ \t]+/g, '$1$2 **');
     let list;
-    for (const line of text.split('\n').map(line => line.trim()).filter(Boolean)) {
+    for (const line of normalizedText.split('\n').map(line => line.trim()).filter(Boolean)) {
       const item = /^(?:([-*•])|(\d+)\.)\s+(.+)/.exec(line);
       const tag = item ? (item[2] ? 'OL' : 'UL') : 'P';
       if (item && list?.tagName !== tag) {
@@ -165,39 +171,62 @@
       }
       const node = document.createElement(item ? 'li' : 'p');
       node.dir = 'auto';
-      const rendered = (item ? item[3] : line.replace(/^#{1,6}\s+/, '')).replace(/\*\*([^*]+)\*\*/g, '$1');
-      function appendPlain(value) {
+      const headingMatch = !item ? /^#{1,6}\s+(.+)/.exec(line) : null;
+      const rendered = item ? item[3] : (headingMatch ? headingMatch[1] : line);
+      function appendPlain(target, value) {
+        const clean = value.replace(/\*\*/g, '');
         let offset = 0;
-        if (inline) for (const hit of value.matchAll(inline)) {
+        if (inline) for (const hit of clean.matchAll(inline)) {
           const url = titles.get(hit[0].toLowerCase());
           if (!url) continue;
-          appendText(node, value.slice(offset,hit.index));
+          appendText(target, clean.slice(offset, hit.index));
           const link = document.createElement('a');
           link.href = url.href;
           link.className = 'nti-chat-inline-track';
-          appendText(link,hit[0]);
-          node.append(link);
+          appendText(link, hit[0]);
+          target.append(link);
           used.add(sourceKey(url));
           offset = hit.index + hit[0].length;
         }
-        appendText(node, value.slice(offset));
+        appendText(target, clean.slice(offset));
       }
-      const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-      let offset = 0;
-      for (const hit of rendered.matchAll(markdownLink)) {
-        appendPlain(rendered.slice(offset,hit.index));
-        const url = sourceUrl(hit[2]);
-        if (url) {
-          const link = document.createElement('a');
-          link.href = url.href;
-          link.className = 'nti-chat-inline-link';
-          appendText(link,hit[1]);
-          node.append(link);
-          used.add(sourceKey(url));
-        } else appendText(node,hit[1]);
-        offset = hit.index + hit[0].length;
+      function appendLinksAndPlain(target, value) {
+        const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+        let offset = 0;
+        for (const hit of value.matchAll(markdownLink)) {
+          appendPlain(target, value.slice(offset, hit.index));
+          const url = sourceUrl(hit[2]);
+          if (url) {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.className = 'nti-chat-inline-link';
+            appendText(link, hit[1].replace(/\*\*/g, ''));
+            target.append(link);
+            used.add(sourceKey(url));
+          } else appendPlain(target, hit[1]);
+          offset = hit.index + hit[0].length;
+        }
+        appendPlain(target, value.slice(offset));
       }
-      appendPlain(rendered.slice(offset));
+      function appendFormatted(target, value) {
+        const boldRe = /\*\*([^*\n]+?)\*\*/g;
+        let bOff = 0;
+        for (const bHit of value.matchAll(boldRe)) {
+          appendLinksAndPlain(target, value.slice(bOff, bHit.index));
+          const strong = document.createElement('strong');
+          appendLinksAndPlain(strong, bHit[1]);
+          target.append(strong);
+          bOff = bHit.index + bHit[0].length;
+        }
+        appendLinksAndPlain(target, value.slice(bOff));
+      }
+      if (headingMatch) {
+        const strong = document.createElement('strong');
+        appendLinksAndPlain(strong, rendered.replace(/\*\*/g, ''));
+        node.append(strong);
+      } else {
+        appendFormatted(node, rendered);
+      }
       if (item) list.append(node);
       else {
         list = null;
