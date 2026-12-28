@@ -71,7 +71,8 @@ class CohereApiRecognizer:
         if self._post is None:
             import httpx
 
-            self._post = httpx.post
+            # One shared client: httpx.post() rebuilds the TLS context on every call (slow on Windows).
+            self._post = httpx.Client().post
         return self._post
 
     def transcribe_file(self, source, filename: str | None = None, language: str = "auto") -> dict:
