@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from app.chat_api import (
 )
 from app.feedback.routes import create_router as create_feedback_router
 from app.feedback.store import FeedbackStore, SqliteFeedbackStore
+from app.rate_limit import Limit, RateLimiter, RateLimitMiddleware
 from app.speech.speech_recognition import get_speech_recognizer
 from app.speech_api import create_speech_router
 
@@ -37,6 +39,17 @@ def _cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
+def _rate_limiter(clock) -> RateLimiter:
+    return RateLimiter(
+        {
+            "/chat": Limit(config.RATE_LIMIT_CHAT_PER_MIN, config.RATE_LIMIT_CHAT_PER_DAY),
+            "/transcribe": Limit(config.RATE_LIMIT_TRANSCRIBE_PER_MIN, config.RATE_LIMIT_TRANSCRIBE_PER_DAY),
+            "/feedback": Limit(config.RATE_LIMIT_FEEDBACK_PER_MIN),
+        },
+        clock=clock,
+    )
+
+
 def create_app(
     get_pipeline=None,
     get_assistant=None,
@@ -44,6 +57,7 @@ def create_app(
     session_store: SessionStore | None = None,
     get_recognizer=None,
     feedback_store: FeedbackStore | None = None,
+    rate_limit_clock=time.monotonic,
 ) -> FastAPI:
     feedback = feedback_store or SqliteFeedbackStore(config.FEEDBACK_DB_PATH)  # file made on first use
     use_default_store = get_assistant is None and get_pipeline is None and session_store is None
@@ -83,6 +97,9 @@ def create_app(
             flush_langfuse()
 
     app = FastAPI(title="NTI Chatbot", lifespan=lifespan)
+    # Added before CORS so that CORS wraps it and a 429 still carries the CORS headers.
+    if config.RATE_LIMIT_ENABLED:
+        app.add_middleware(RateLimitMiddleware, limiter=_rate_limiter(rate_limit_clock))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=_cors_origins(),

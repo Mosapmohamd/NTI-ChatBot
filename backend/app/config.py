@@ -173,3 +173,11 @@ FEEDBACK_DB_PATH: str = os.environ.get(
 # Keys the stored hash of a session id (the raw id is never stored). Set your own in .env.
 FEEDBACK_HASH_SECRET: str = os.environ.get("FEEDBACK_HASH_SECRET", "nti-chatbot-feedback")
 APP_VERSION: str = os.environ.get("APP_VERSION", "dev")
+
+# Per-client-IP limits (app/rate_limit.py). 0 turns a single limit off.
+RATE_LIMIT_ENABLED: bool = _bool("RATE_LIMIT_ENABLED", True)
+RATE_LIMIT_CHAT_PER_MIN: int = _int("RATE_LIMIT_CHAT_PER_MIN", 20)
+RATE_LIMIT_TRANSCRIBE_PER_MIN: int = _int("RATE_LIMIT_TRANSCRIBE_PER_MIN", 6)
+RATE_LIMIT_FEEDBACK_PER_MIN: int = _int("RATE_LIMIT_FEEDBACK_PER_MIN", 5)
+RATE_LIMIT_CHAT_PER_DAY: int = _int("RATE_LIMIT_CHAT_PER_DAY", 300)
+RATE_LIMIT_TRANSCRIBE_PER_DAY: int = _int("RATE_LIMIT_TRANSCRIBE_PER_DAY", 40)
