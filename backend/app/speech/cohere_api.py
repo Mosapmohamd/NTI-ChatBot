@@ -20,6 +20,8 @@ from .speech_recognition import SpeechRecognitionError
 
 logger = logging.getLogger(__name__)
 
+SILENCE_PEAK = 0.01  # a recording whose loudest sample is below this carries no speech
+
 
 def _wav_bytes(audio: np.ndarray, sample_rate: int) -> bytes:
     pcm = (np.clip(np.asarray(audio, dtype=np.float32), -1.0, 1.0) * 32767).astype("<i2")
@@ -87,6 +89,13 @@ class CohereApiRecognizer:
                 f"{self.max_duration_seconds:.0f} seconds."
             )
 
+        peak = float(np.max(np.abs(processed.audio)))
+        rms = float(np.sqrt(np.mean(np.square(processed.audio, dtype=np.float64))))
+        if peak < SILENCE_PEAK:
+            raise AudioValidationError(
+                f"The recording is almost silent (peak {peak:.4f}). Check the microphone and try again."
+            )
+
         lang = (language or "auto").strip().lower()
         wav = _wav_bytes(processed.audio, processed.sample_rate)
         start = time.perf_counter()
@@ -119,6 +128,11 @@ class CohereApiRecognizer:
         if not isinstance(text, str):
             raise SpeechRecognitionError("Cohere speech API returned an unexpected reply.")
 
+        if not text.strip():
+            logger.warning(
+                "Cohere returned no text for %.1fs of audio (peak=%.3f rms=%.4f): "
+                "the recording is probably too quiet or not speech.", processed.duration, peak, rms
+            )
         processing = time.perf_counter() - start
         logger.info("Transcribed %.2fs audio via Cohere API in %.2fs (lang=%s)", processed.duration, processing, lang)
         return {

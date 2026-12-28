@@ -36,14 +36,15 @@ class FakeHttp:
         return self.response
 
 
-def _audio(seconds=2.0, sr=16000):
-    return ProcessedAudio(audio=np.zeros(int(seconds * sr), dtype=np.float32), sample_rate=sr,
+def _audio(seconds=2.0, sr=16000, level=0.3):
+    wave_ = level * np.sin(np.linspace(0, 400 * np.pi, int(seconds * sr))).astype(np.float32)
+    return ProcessedAudio(audio=wave_, sample_rate=sr,
                           duration=seconds, original_sample_rate=48000, original_channels=2)
 
 
-def _make(http=None, key=SECRET, seconds=2.0, **kw):
+def _make(http=None, key=SECRET, seconds=2.0, level=0.3, **kw):
     return CohereApiRecognizer(api_key=key, http_post=http or FakeHttp(),
-                               preprocess=lambda source, filename=None: _audio(seconds), **kw)
+                               preprocess=lambda source, filename=None: _audio(seconds, level=level), **kw)
 
 
 def test_sends_the_recording_as_wav_with_a_bearer_key_the_model_and_the_language():
@@ -130,3 +131,18 @@ def test_the_factory_gives_the_hosted_recognizer_when_the_backend_is_cohere_api(
         assert isinstance(sr.get_speech_recognizer(), CohereApiRecognizer)
     finally:
         sr._recognizer_instance = None
+
+
+def test_a_silent_recording_is_rejected_before_any_http_call_and_says_so():
+    http = FakeHttp()
+    with pytest.raises(AudioValidationError, match="silent") as err:
+        _make(http, level=0.0).transcribe_file(b"raw", "v.wav")
+    assert http.calls == [] and "microphone" in str(err.value)
+
+
+def test_an_empty_transcript_logs_the_recording_level_so_a_quiet_mic_can_be_spotted(caplog):
+    http = FakeHttp(FakeResponse(payload={"text": ""}))
+    with caplog.at_level("WARNING"):
+        result = _make(http, level=0.02).transcribe_file(b"raw", "v.wav")
+    assert result["transcription"] == ""
+    assert any("no text" in r.message and "peak=0.020" in r.message for r in caplog.records)
