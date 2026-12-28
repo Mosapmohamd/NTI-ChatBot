@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from app import config
 from app.assistant.complaint import ComplaintContext, run_complaint
+from app.assistant.interview_tool import InterviewAction, run_interview_turn
 from app.assistant.observability import trace_semantic_cache
 from app.assistant.personalization import PersonalizationService
 from app.assistant.state import ToolSlot
@@ -311,6 +312,120 @@ def make_personalization_tool(service: PersonalizationService) -> ToolRegistrati
     )
 
 
+class InterviewToolInput(AssistantToolInput):
+    """Structured inputs for the SQLite Interview Practice Tool (plus injected LangGraph state)."""
+
+    initiative: str | None = Field(
+        default=None,
+        description="Optional NTI initiative/program name mentioned by the user (e.g., HireReady, Creativa, Summer Training, Upskilling). Never invent an ID.",
+    )
+    track: str | None = Field(
+        default=None,
+        description="Optional NTI track or category mentioned by the user (e.g., Agentic AI, Computer Vision, AI, Cybersecurity). Never invent an ID.",
+    )
+    category: str | None = Field(
+        default=None,
+        description="Optional question category filter: Fundamentals, Technical, Practical, Problem Solving, or HR & Behavioral.",
+    )
+    difficulty: str | None = Field(
+        default=None,
+        description="Optional difficulty filter: Beginner, Intermediate, or Advanced.",
+    )
+    action: InterviewAction = Field(
+        default="practice",
+        description=(
+            "Action to perform: 'practice' (default, start or resolve track/filter and get a balanced batch), "
+            "'continue' (user agreed to get the next 6 questions for the active track), "
+            "'stop' (user declined or wants to end practice politely), "
+            "'clarify' (user response is ambiguous/unclear while awaiting continuation decision), "
+            "or 'new_session' (user explicitly asked to start over / start a new practice session)."
+        ),
+    )
+    state: Annotated[dict, InjectedState]
+    tool_call_id: Annotated[str, InjectedToolCallId]
+
+
+def make_interview_tool(db_path: str | None = None) -> ToolRegistration:
+    """SQLite-backed Interview Practice Tool with multi-turn session clarification."""
+
+    def _run(request: ChatRequest) -> ChatResponse:
+        response, _progress = run_interview_turn(request, held=None, db_path=db_path)
+        return response
+
+    def _invoke(
+        query: str,
+        state: dict,
+        tool_call_id: str,
+        lang: Lang = "ar",
+        session_id: str = "default",
+        initiative: str | None = None,
+        track: str | None = None,
+        category: str | None = None,
+        difficulty: str | None = None,
+        action: InterviewAction = "practice",
+    ) -> Command:
+        request = ChatRequest(
+            session_id=state.get("session_id", session_id),
+            message=state.get("message") or query,
+            lang=state.get("lang", lang),
+        )
+        memory: dict[str, Any] = state.get("structured_state") or {}
+        response, progress = run_interview_turn(
+            request,
+            state.get("interview"),
+            action=action,
+            initiative_hint=initiative,
+            track_hint=track,
+            category_hint=category,
+            difficulty_hint=difficulty,
+            current_program=memory.get("current_program"),
+            db_path=db_path,
+        )
+        payload = json.dumps(
+            {
+                "status": "executed",
+                "tool": "interview",
+                "response": response.model_dump(mode="json"),
+            },
+            ensure_ascii=False,
+        )
+        q_count = response.interview_questions.total_questions if response.interview_questions else 0
+        print(
+            f"[Agent] session={request.session_id} | tool_used=interview | status=executed | "
+            f"kind={response.reply_kind} | questions={q_count}",
+            flush=True,
+        )
+        return Command(
+            update={
+                "messages": [ToolMessage(content=payload, tool_call_id=tool_call_id, name="interview")],
+                "interview": progress,
+                "execution_status": "executed",
+                "response": response,
+            }
+        )
+
+    description = (
+        "Use whenever the user asks for interview preparation questions, practice interview questions, "
+        "technical/HR/behavioral interview questions, or expected answers for an NTI initiative or track "
+        "(e.g., 'عايز أسئلة انترفيو في AI في HireReady', 'interview questions for Computer Vision', "
+        "'أسئلة مقابلة لتراك Cybersecurity'). Also use when an interview clarification is IN PROGRESS "
+        "and the user specifies the initiative, track, category, or difficulty. For factual admission-process "
+        "logistics (e.g., 'Does this program have an interview?', 'When is the interview?'), use `knowledge`."
+    )
+    return ToolRegistration(
+        name="interview",
+        implemented=True,
+        description=description,
+        handler=_run,
+        graph_tool=lambda: StructuredTool.from_function(
+            func=_invoke,
+            name="interview",
+            description=description,
+            args_schema=InterviewToolInput,
+        ),
+    )
+
+
 def build_default_registry(
     pipeline: RagPipeline,
     complaint_ctx: ComplaintContext | None = None,
@@ -340,19 +455,6 @@ def build_default_registry(
         ctx = replace(ctx, find_solution=pipeline.answer)
     registry.register(make_complaints_tool(ctx))
 
-    registry.register(
-        ToolRegistration(
-            name="interview",
-            implemented=False,
-            description=(
-                "Intended for interactive mock interview workflows, admission interview "
-                "simulations, and interview coaching (do NOT use for factual questions about "
-                "whether an NTI program has an interview; use 'knowledge' for those). "
-                "Placeholder only (not yet implemented)."
-            ),
-            handler=None,
-            future_integration_note="Connect future interactive interview-prep tool here.",
-        )
-    )
+    registry.register(make_interview_tool())
 
     return registry

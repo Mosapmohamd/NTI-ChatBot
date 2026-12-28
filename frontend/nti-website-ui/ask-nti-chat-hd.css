@@ -137,3 +137,29 @@
 .nti-chat-complaint-btn[hidden]{display:none}
 .nti-chat-complaint-btn:hover,.nti-chat-complaint-btn:focus-visible{background:#053a68;color:#fff}
 .nti-chat-complaint-status{font-size:12px;color:#1c6b3a}
+.nti-iq-wrap{display:flex;flex-direction:column;gap:10px;width:100%}
+.nti-iq-header{background:#f0f6fc;border:1px solid #d2e4f5;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.nti-iq-title{font-size:14px;font-weight:700;color:#0e3d6b;line-height:1.35}
+.nti-iq-subtitle{font-size:12px;color:#3d5a78;line-height:1.3}
+.nti-iq-meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.nti-iq-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.4}
+.nti-iq-pill--count{background:#0e5aa7;color:#fff}
+.nti-iq-pill--filter{background:#e2eefb;color:#0e3d6b;border:1px solid #c3dcf6}
+.nti-iq-disclaimer{margin:6px 0 0;font-size:11px;color:#5a6e82;line-height:1.4;border-top:1px solid #d9e7f5;padding-top:6px}
+.nti-iq-empty{margin:4px 0;font-size:13px;color:#52657a}
+.nti-iq-list{display:flex;flex-direction:column;gap:8px}
+.nti-iq-card{background:#fff;border:1px solid #dce6f1;border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(14,61,107,.05);display:flex;flex-direction:column;gap:8px}
+.nti-iq-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.nti-iq-qnum{font-size:12px;font-weight:700;color:#0e5aa7}
+.nti-iq-badges{display:flex;flex-wrap:wrap;gap:5px}
+.nti-iq-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.35}
+.nti-iq-diff--beginner{background:#e6f6ec;color:#146c36;border:1px solid #bde5cb}
+.nti-iq-diff--intermediate{background:#fff4df;color:#995c00;border:1px solid #f5d89e}
+.nti-iq-diff--advanced{background:#fdeaea;color:#a51d24;border:1px solid #f4c2c2}
+.nti-iq-cat{background:#eef3f9;color:#2c4a6b;border:1px solid #d4e0ee}
+.nti-iq-qtext{margin:0;font-size:13.5px;font-weight:500;color:#14263a;line-height:1.5;word-break:break-word}
+.nti-iq-toggle{align-self:flex-start;background:#f4f8fd;color:#0e5aa7;border:1px solid #bfd7f2;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.nti-iq-toggle:hover{background:#e6f1fc;border-color:#0e5aa7}
+.nti-iq-answer{background:#f8fbff;border:1px solid #dce8f6;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#243950;line-height:1.55}
+.nti-iq-answer p{margin:0;white-space:pre-line}
+@media (max-width:480px){.nti-iq-card{padding:9px 10px}.nti-iq-qtext{font-size:13px}}

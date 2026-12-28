@@ -313,6 +313,137 @@
     return true;
   }
 
+  function renderInterviewQuestionBank(container, data) {
+    if (!data || typeof data !== 'object' || !Array.isArray(data.questions)) return false;
+    const isAr = /[\u0600-\u06FF]/.test(String(data.disclaimer || ''));
+    const wrapper = document.createElement('div');
+    wrapper.className = 'nti-iq-wrap';
+    wrapper.dir = isAr ? 'rtl' : 'ltr';
+
+    // Compact header: initiative, track, total count, applied filters
+    const header = document.createElement('div');
+    header.className = 'nti-iq-header';
+    const title = document.createElement('div');
+    title.className = 'nti-iq-title';
+    title.dir = 'auto';
+    title.textContent = data.track_name || 'Interview Practice';
+
+    const subtitle = document.createElement('div');
+    subtitle.className = 'nti-iq-subtitle';
+    subtitle.dir = 'auto';
+    const initName = (isAr && data.initiative_name_ar) ? data.initiative_name_ar : (data.initiative_name_en || data.initiative_id || '');
+    subtitle.textContent = initName;
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'nti-iq-meta-row';
+    const countPill = document.createElement('span');
+    countPill.className = 'nti-iq-pill nti-iq-pill--count';
+    countPill.textContent = isAr
+      ? `${data.total_questions} أسئلة`
+      : `${data.total_questions} question${data.total_questions === 1 ? '' : 's'}`;
+    metaRow.append(countPill);
+
+    if (data.category_filter) {
+      const catPill = document.createElement('span');
+      catPill.className = 'nti-iq-pill nti-iq-pill--filter';
+      catPill.textContent = data.category_filter;
+      metaRow.append(catPill);
+    }
+    if (data.difficulty_filter) {
+      const diffPill = document.createElement('span');
+      diffPill.className = 'nti-iq-pill nti-iq-pill--filter';
+      diffPill.textContent = data.difficulty_filter;
+      metaRow.append(diffPill);
+    }
+
+    header.append(title, subtitle, metaRow);
+    if (data.disclaimer) {
+      const note = document.createElement('p');
+      note.className = 'nti-iq-disclaimer';
+      note.dir = 'auto';
+      note.textContent = data.disclaimer;
+      header.append(note);
+    }
+    wrapper.append(header);
+
+    if (!data.questions.length) {
+      const empty = document.createElement('p');
+      empty.className = 'nti-iq-empty';
+      empty.dir = 'auto';
+      empty.textContent = isAr
+        ? 'لا توجد أسئلة معتمدة مطابقة لهذا الفلتر حالياً.'
+        : 'No approved practice questions match this filter right now.';
+      wrapper.append(empty);
+      container.replaceChildren(wrapper);
+      return true;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'nti-iq-list';
+    for (const [idx, item] of data.questions.entries()) {
+      const card = document.createElement('article');
+      card.className = 'nti-iq-card';
+      const qDir = /[\u0600-\u06FF]/.test(String(item.question || '')) ? 'rtl' : 'ltr';
+      card.dir = qDir;
+
+      const cardTop = document.createElement('div');
+      cardTop.className = 'nti-iq-card-top';
+      const qNum = document.createElement('span');
+      qNum.className = 'nti-iq-qnum';
+      const numVal = item.number || (idx + 1);
+      qNum.textContent = qDir === 'rtl' ? `سؤال ${numVal}` : `Question ${numVal}`;
+
+      const badges = document.createElement('div');
+      badges.className = 'nti-iq-badges';
+      const diffKey = String(item.difficulty || 'Beginner').toLowerCase();
+      const diffBadge = document.createElement('span');
+      diffBadge.className = `nti-iq-badge nti-iq-diff--${diffKey}`;
+      diffBadge.textContent = item.difficulty || 'Beginner';
+      const catBadge = document.createElement('span');
+      catBadge.className = 'nti-iq-badge nti-iq-cat';
+      catBadge.textContent = item.category || 'Fundamentals';
+      badges.append(diffBadge, catBadge);
+      cardTop.append(qNum, badges);
+
+      const qText = document.createElement('p');
+      qText.className = 'nti-iq-qtext';
+      qText.dir = qDir;
+      qText.textContent = item.question || '';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'nti-iq-toggle';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      const showLabel = isAr ? 'إظهار الإجابة المتوقعة' : 'Show Expected Answer';
+      const hideLabel = isAr ? 'إخفاء الإجابة المتوقعة' : 'Hide Expected Answer';
+      toggleBtn.textContent = showLabel;
+
+      const answerBox = document.createElement('div');
+      answerBox.className = 'nti-iq-answer';
+      answerBox.hidden = true;
+      answerBox.dir = /[\u0600-\u06FF]/.test(String(item.expected_answer || '')) ? 'rtl' : 'ltr';
+      const answerText = document.createElement('p');
+      answerText.textContent = item.expected_answer || '';
+      answerBox.append(answerText);
+
+      toggleBtn.onclick = () => {
+        const willOpen = answerBox.hidden;
+        answerBox.hidden = !willOpen;
+        toggleBtn.setAttribute('aria-expanded', String(willOpen));
+        toggleBtn.textContent = willOpen ? hideLabel : showLabel;
+      };
+
+      card.append(cardTop, qText, toggleBtn, answerBox);
+      list.append(card);
+    }
+
+    wrapper.append(list);
+    container.replaceChildren(wrapper);
+    return true;
+  }
+
+  window.__NTI_WIDGET_IQ__ = { renderInterviewQuestionBank };
+
   function render() {
     history.replaceChildren();
     for (const [index, turn] of turns.entries()) {
@@ -324,7 +455,10 @@
       reply.className = 'nti-chat-reply';
       reply.dir = 'auto';
       const inlineTrackLinks = renderTrackList(reply, turn.trackList);
-      const usedLinks = inlineTrackLinks ? new Set() : format(reply, turn.answer || '', turn.sources, turn.contacts);
+      const renderedInterviewCards = !inlineTrackLinks && renderInterviewQuestionBank(reply, turn.interviewQuestions);
+      const usedLinks = (inlineTrackLinks || renderedInterviewCards)
+        ? new Set()
+        : format(reply, turn.answer || '', turn.sources, turn.contacts);
       if (active && index === turns.length - 1 && !turn.answer) {
         reply.classList.add('nti-chat-typing');
         reply.setAttribute('aria-label', 'NTI Assistant is typing');
@@ -420,6 +554,16 @@
         reply.append(options);
       }
       history.append(question, reply);
+      if (renderedInterviewCards && turn.answer) {
+        const followupReply = document.createElement('div');
+        followupReply.className = 'nti-chat-reply nti-iq-followup-bubble';
+        followupReply.dir = /[\u0600-\u06FF]/.test(String(turn.answer)) ? 'rtl' : 'ltr';
+        const followup = document.createElement('p');
+        followup.className = 'nti-iq-followup';
+        followup.textContent = turn.answer;
+        followupReply.append(followup);
+        history.append(followupReply);
+      }
     }
   }
 
@@ -553,6 +697,9 @@
       turn.answer = chatResult.answer;
       turn.sources = Array.isArray(chatResult.citations) ? chatResult.citations : [];
       turn.cards = Array.isArray(chatResult.cards) ? chatResult.cards : [];
+      turn.interviewQuestions = (chatResult.interview_questions && typeof chatResult.interview_questions === 'object')
+        ? chatResult.interview_questions
+        : null;
       turn.refused = Boolean(chatResult.refused);
       turn.complaint = window.ntiComplaintMail?.normalizeDraft(chatResult.complaint) ?? null;
       turn.askFeedback = chatResult.ask_feedback === true;

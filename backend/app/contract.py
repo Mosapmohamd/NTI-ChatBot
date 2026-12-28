@@ -113,6 +113,31 @@ class Choice(BaseModel):
     label: str
     value: str
 
+class InterviewQuestionItem(BaseModel):
+    """One approved practice interview question retrieved from SQLite."""
+    id: int
+    number: int
+    question: str
+    expected_answer: str
+    category: str
+    difficulty: str
+    topic: str = ""
+    language: str = "en"
+    source_type: str = "ai_generated_sample"
+
+class InterviewQuestionSet(BaseModel):
+    """Structured interview practice payload for frontend question cards and future PDF export."""
+    initiative_id: str
+    initiative_name_en: str
+    initiative_name_ar: str
+    track_id: str
+    track_name: str
+    total_questions: int
+    category_filter: str | None = None
+    difficulty_filter: str | None = None
+    disclaimer: str
+    questions: list[InterviewQuestionItem] = Field(default_factory=list)
+
 class ChatResponse(BaseModel):
     message_id: str
     answer: str
@@ -129,6 +154,8 @@ class ChatResponse(BaseModel):
     reply_kind: Literal["answer", "partial", "clarify", "not_found", "chat", "off_topic"] | None = None
     # The programs or tracks a "clarify" reply asks the visitor to pick from (CV3); empty otherwise.
     options: list[Choice] = Field(default_factory=list)
+    # Structured interview practice questions from SQLite (None for non-interview responses).
+    interview_questions: InterviewQuestionSet | None = None
 
 class FeedbackRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=100)
