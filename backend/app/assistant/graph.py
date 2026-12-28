@@ -87,6 +87,17 @@ STRICT BEHAVIORAL RULES:
 8. Do NOT fabricate or invent results from placeholder tools (`interview`). When a placeholder tool returns `status: "not_implemented"`, politely inform the user in their language that the feature is not available yet.
 9. Preserve the result returned by the selected tool. Always respond in the user's language (Arabic for Arabic queries, English for English queries).
 10. Choose the tool by what the visitor wants done, not by one word in the message: a question about published facts (conditions, dates, fees, steps, places, whether an interview exists) -> `knowledge`; a question about what THEY personally should apply for, or whether THEY qualify -> `personalization`; a problem they report or a wish to complain -> `complaints`; practice interview questions or interview preparation for an NTI program/track -> `interview`. When a note below says a complaint, a recommendation, or an interview clarification is IN PROGRESS and the message answers it, use that tool. When a message holds more than one request, handle the main one first.
+
+**Interactive Interview Practice**
+
+- Present interview questions in batches of 6, then naturally ask if the user would like another round.
+- Wait for the user's response and understand their intent using natural language understanding and conversation context, across Arabic, Egyptian Arabic, English, and mixed languages.
+- If the user agrees, call `interview` with `action="continue"` to retrieve 6 new questions.
+- If the user declines, call `interview` with `action="stop"` and end the practice politely. Return to normal assistant behavior for subsequent messages, selecting the appropriate tool according to the general tool-routing rules.
+- If the user's intent is unclear, call `interview` with `action="clarify"`.
+- If the user asks an unrelated question, handle it normally using the appropriate tool without continuing the interview.
+- Preserve the existing difficulty distribution, category balancing, session history, and no-repetition rules.
+- Never continue automatically without the user's consent.
 """
 
 _PLACEHOLDER_FALLBACK_MESSAGES: dict[ToolSlot, dict[str, str]] = {
@@ -269,16 +280,31 @@ class MainAssistantAgent:
         interview_state = state.get("interview")
         if interview_state and interview_state.get("awaiting"):
             awaiting = interview_state.get("awaiting")
-            asked = (
-                "which NTI initiative/program they want interview questions for"
-                if awaiting == "initiative"
-                else "which specific NTI track they want interview questions for"
-            )
-            system_parts.append(
-                f"INTERVIEW IN PROGRESS: the assistant asked the user {asked}. If this message "
-                "answers it (names a program, track, category, or difficulty), call `interview`. "
-                "Otherwise choose the tool for the new request."
-            )
+            if awaiting == "more_questions":
+                asked = (
+                    "whether the user wants 6 more interview practice questions for the current track "
+                    "(or to stop)"
+                )
+                system_parts.append(
+                    f"INTERVIEW IN PROGRESS: the assistant asked the user {asked}. "
+                    "Understand the user's natural response in context (English, Arabic, Egyptian Arabic, or mixed): "
+                    "if they agree or want more questions, call `interview` with action='continue'; "
+                    "if they decline or want to stop, call `interview` with action='stop'; "
+                    "if they want to start over / a brand-new session, call `interview` with action='new_session'; "
+                    "if their intent is ambiguous/unclear, call `interview` with action='clarify'; "
+                    "if they ask an unrelated question or request a different NTI program/track, route normally to the appropriate tool."
+                )
+            else:
+                asked = (
+                    "which NTI initiative/program they want interview questions for"
+                    if awaiting == "initiative"
+                    else "which specific NTI track they want interview questions for"
+                )
+                system_parts.append(
+                    f"INTERVIEW IN PROGRESS: the assistant asked the user {asked}. If this message "
+                    "answers it (names a program, track, category, or difficulty), call `interview`. "
+                    "Otherwise choose the tool for the new request."
+                )
         system_content = "\n\n".join(system_parts)
 
         ai_msg = self._bound_llm.invoke([SystemMessage(content=system_content), *messages])

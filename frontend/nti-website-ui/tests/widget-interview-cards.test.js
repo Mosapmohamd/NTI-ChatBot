@@ -211,4 +211,13 @@ test("4. Arabic RTL and English LTR content render with proper direction", () =>
   assert.strictEqual(cards[1].dir, "ltr");
 });
 
+test("5. Widget renders continuation follow-up prompt in a separate message bubble after the cards", () => {
+  const widgetSrc = fs.readFileSync(path.resolve(__dirname, "..", "ask-nti-widget.js"), "utf8");
+  const idxHistory = widgetSrc.indexOf("history.append(question, reply);");
+  const idxBubble = widgetSrc.indexOf("followupReply.className = 'nti-chat-reply nti-iq-followup-bubble'");
+  const idxAppend = widgetSrc.indexOf("history.append(followupReply);");
+  assert(idxHistory !== -1 && idxBubble > idxHistory && idxAppend > idxBubble,
+    "Follow-up continuation message must render in its own separate reply bubble appended after the cards bubble");
+});
+
 console.log(`\nALL ${passed} FRONTEND INTERVIEW QUESTION CARD TESTS PASSED!`);

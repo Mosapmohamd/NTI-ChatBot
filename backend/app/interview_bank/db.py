@@ -567,6 +567,7 @@ def query_approved_questions(
     difficulty: str | None = None,
     language: str | None = None,
     statuses: Sequence[str] = ("approved",),
+    exclude_ids: Sequence[int] | None = None,
     limit: int | None = None,
     db_path: Path | str | None = None,
 ) -> list[QuestionRecord]:
@@ -598,6 +599,12 @@ def query_approved_questions(
     if language and language in VALID_LANGUAGES:
         clauses.append("language = ?")
         params.append(language)
+
+    clean_excluded = [int(qid) for qid in (exclude_ids or ()) if qid is not None]
+    if clean_excluded:
+        ex_placeholders = ", ".join("?" for _ in clean_excluded)
+        clauses.append(f"id NOT IN ({ex_placeholders})")
+        params.extend(clean_excluded)
 
     sql = f"""
         SELECT

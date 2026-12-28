@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field
 
 from app import config
 from app.assistant.complaint import ComplaintContext, run_complaint
-from app.assistant.interview_tool import run_interview_turn
+from app.assistant.interview_tool import InterviewAction, run_interview_turn
 from app.assistant.observability import trace_semantic_cache
 from app.assistant.personalization import PersonalizationService
 from app.assistant.state import ToolSlot
@@ -331,6 +331,16 @@ class InterviewToolInput(AssistantToolInput):
         default=None,
         description="Optional difficulty filter: Beginner, Intermediate, or Advanced.",
     )
+    action: InterviewAction = Field(
+        default="practice",
+        description=(
+            "Action to perform: 'practice' (default, start or resolve track/filter and get a balanced batch), "
+            "'continue' (user agreed to get the next 6 questions for the active track), "
+            "'stop' (user declined or wants to end practice politely), "
+            "'clarify' (user response is ambiguous/unclear while awaiting continuation decision), "
+            "or 'new_session' (user explicitly asked to start over / start a new practice session)."
+        ),
+    )
     state: Annotated[dict, InjectedState]
     tool_call_id: Annotated[str, InjectedToolCallId]
 
@@ -352,6 +362,7 @@ def make_interview_tool(db_path: str | None = None) -> ToolRegistration:
         track: str | None = None,
         category: str | None = None,
         difficulty: str | None = None,
+        action: InterviewAction = "practice",
     ) -> Command:
         request = ChatRequest(
             session_id=state.get("session_id", session_id),
@@ -362,6 +373,7 @@ def make_interview_tool(db_path: str | None = None) -> ToolRegistration:
         response, progress = run_interview_turn(
             request,
             state.get("interview"),
+            action=action,
             initiative_hint=initiative,
             track_hint=track,
             category_hint=category,

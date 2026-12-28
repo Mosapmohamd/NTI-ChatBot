@@ -513,6 +513,16 @@
         reply.append(options);
       }
       history.append(question, reply);
+      if (renderedInterviewCards && turn.answer) {
+        const followupReply = document.createElement('div');
+        followupReply.className = 'nti-chat-reply nti-iq-followup-bubble';
+        followupReply.dir = /[\u0600-\u06FF]/.test(String(turn.answer)) ? 'rtl' : 'ltr';
+        const followup = document.createElement('p');
+        followup.className = 'nti-iq-followup';
+        followup.textContent = turn.answer;
+        followupReply.append(followup);
+        history.append(followupReply);
+      }
     }
   }
 
