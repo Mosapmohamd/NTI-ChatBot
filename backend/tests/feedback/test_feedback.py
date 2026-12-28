@@ -106,6 +106,23 @@ def test_a_skip_is_stored_without_stars_or_comment():
     assert row["outcome"] == "skipped" and row["stars"] is None and row["comment"] is None
 
 
+def test_every_trigger_the_widget_sends_is_accepted_and_stored():
+    for trigger in ("thanks", "close", "new_chat", "idle"):
+        store = MemoryFeedbackStore()
+        res = _client(store).post(
+            "/feedback", json={"session_id": "s-" + trigger, "outcome": "skipped", "trigger": trigger}
+        )
+        assert res.status_code == 200, trigger
+        assert store.rows()[0]["trigger"] == trigger
+
+
+def test_an_unknown_trigger_is_rejected():
+    res = _client(MemoryFeedbackStore()).post(
+        "/feedback", json={"session_id": "s-1", "outcome": "skipped", "trigger": "whenever"}
+    )
+    assert res.status_code == 422
+
+
 def test_a_second_rating_for_the_same_chat_is_409_and_keeps_the_first():
     store = MemoryFeedbackStore()
     client = _client(store)

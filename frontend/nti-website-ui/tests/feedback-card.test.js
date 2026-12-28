@@ -2,6 +2,7 @@
 // Run: node --test frontend/nti-website-ui/tests/
 // The DOM and widget tests need jsdom (see complaint-card.test.js); without it they are skipped.
 const test = require("node:test");
+const { after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -128,13 +129,17 @@ test("the style is injected once, however many cards are built", opts, () => {
 
 // --- the widget hook -----------------------------------------------------------------------
 
-async function boot(reply, { withHelper = true } = {}) {
+// The idle timer is real (five minutes in the browser): close every window so node can exit.
+const windows = [];
+after(() => windows.forEach(w => w.close()));
+async function boot(reply, { withHelper = true, config = {} } = {}) {
   const dom = new JSDOM("<!doctype html><body></body>", { url: "https://nti.sci.eg/", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window;
+  windows.push(w);
   const calls = [];
-  w.NTI_CHAT_CONFIG = { API_BASE_URL: "http://api.test", CHAT_ENDPOINT: "/chat" };
+  w.NTI_CHAT_CONFIG = { API_BASE_URL: "http://api.test", CHAT_ENDPOINT: "/chat", ...config };
   w.fetch = async (url, init) => {
-    calls.push({ url, body: JSON.parse(init.body) });
+    calls.push({ url, method: (init && init.method) || "GET", body: init && init.body ? JSON.parse(init.body) : null });
     return { ok: true, status: 200, json: async () => reply };
   };
   w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -186,4 +191,100 @@ test("demo-chatbot.js loads the feedback helper before the widget", () => {
   const loader = read("demo-chatbot.js");
   assert.match(loader, /nti-feedback\.js/);
   assert.ok(loader.indexOf("nti-feedback.js") < loader.indexOf("mount)"));
+});
+
+// --- new chat and idle -----------------------------------------------------------------------
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fast = { FEEDBACK_IDLE_MS: 80, FEEDBACK_RESET_DELAY_MS: 5 };
+const turnsShown = w => w.document.querySelectorAll(".nti-chat-user-message").length;
+const feedbackPosts = calls => calls.filter(c => c.url === "http://api.test/feedback");
+
+test("new chat after an answer shows the rating card first and keeps the conversation", opts, async () => {
+  const { w } = await boot(reply(false), { config: fast });
+  w.document.getElementById("nti-chat-reset").click();
+  await wait(10);
+  assert.ok(w.document.querySelector(".nti-feedback-card"), "the card appears");
+  assert.equal(turnsShown(w), 1, "the conversation is still there");
+});
+
+test("rating from the new-chat card is sent as new_chat, then the chat resets", opts, async () => {
+  const { w, calls } = await boot(reply(false), { config: fast });
+  w.document.getElementById("nti-chat-reset").click();
+  await wait(10);
+  w.document.querySelector("[data-star='4']").click();
+  w.document.querySelector("[data-role=submit]").click();
+  await wait(60);
+  assert.equal(feedbackPosts(calls)[0].body.trigger, "new_chat");
+  assert.equal(turnsShown(w), 0, "the new chat is empty");
+  assert.equal(w.document.querySelector(".nti-feedback-card"), null);
+});
+
+test("skipping the new-chat card also starts the new chat", opts, async () => {
+  const { w, calls } = await boot(reply(false), { config: fast });
+  w.document.getElementById("nti-chat-reset").click();
+  await wait(10);
+  w.document.querySelector("[data-role=skip]").click();
+  await wait(60);
+  assert.equal(feedbackPosts(calls)[0].body.outcome, "skipped");
+  assert.equal(turnsShown(w), 0);
+});
+
+test("a second click on new chat while the card is open starts the new chat anyway", opts, async () => {
+  const { w } = await boot(reply(false), { config: fast });
+  const reset = w.document.getElementById("nti-chat-reset");
+  reset.click();
+  await wait(10);
+  reset.click();
+  await wait(10);
+  assert.equal(turnsShown(w), 0);
+});
+
+test("new chat on an empty conversation resets at once, with no card", opts, async () => {
+  const { w } = await boot(reply(false), { config: fast });
+  const reset = w.document.getElementById("nti-chat-reset");
+  reset.click(); await wait(10); reset.click(); await wait(10);
+  reset.click(); await wait(10);
+  assert.equal(w.document.querySelector(".nti-feedback-card"), null);
+});
+
+test("new chat after the chat was already rated resets at once", opts, async () => {
+  const { w } = await boot(reply(true), { config: fast });
+  w.document.querySelector("[data-role=skip]").click();
+  await wait(30);
+  w.document.getElementById("nti-chat-reset").click();
+  await wait(30);
+  assert.equal(turnsShown(w), 0);
+  assert.equal(w.document.querySelector(".nti-feedback-card"), null);
+});
+
+test("without the helper file, new chat resets at once", opts, async () => {
+  const { w } = await boot(reply(false), { withHelper: false, config: fast });
+  w.document.getElementById("nti-chat-reset").click();
+  await wait(10);
+  assert.equal(turnsShown(w), 0);
+});
+
+test("after the idle time the card appears without clearing the chat, sent as idle", opts, async () => {
+  const { w, calls } = await boot(reply(false), { config: fast });
+  assert.equal(w.document.querySelector(".nti-feedback-card"), null);
+  await wait(150);
+  assert.ok(w.document.querySelector(".nti-feedback-card"));
+  assert.equal(turnsShown(w), 1);
+  w.document.querySelector("[data-star='3']").click();
+  w.document.querySelector("[data-role=submit]").click();
+  await wait(30);
+  assert.equal(feedbackPosts(calls)[0].body.trigger, "idle");
+  assert.equal(turnsShown(w), 1, "idle never clears the chat");
+});
+
+test("the idle card is not added again once the chat has been rated", opts, async () => {
+  const { w } = await boot(reply(true), { config: fast });
+  w.document.querySelector("[data-role=skip]").click();
+  await wait(200);
+  assert.equal(w.document.querySelectorAll(".nti-feedback-card").length, 1);
+});
+
+test("the idle time is five minutes by default", () => {
+  assert.match(read("ask-nti-widget.js"), /FEEDBACK_IDLE_MS\) \|\| 300000/);
 });

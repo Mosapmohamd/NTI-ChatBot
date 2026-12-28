@@ -395,11 +395,13 @@
           safeUrl: value => { const url = sourceUrl(value); return url || null; }
         }));
       }
-      if (turn.askFeedback && window.ntiFeedback) {
+      if (turn.askFeedback && window.ntiFeedback && (!turn.feedbackDone || feedbackCards.has(turn))) {
         if (!feedbackCards.has(turn)) feedbackCards.set(turn, window.ntiFeedback.buildCard(document, {
           sessionId,
           endpoint: window.ntiFeedback.endpointFor(window.NTI_CHAT_CONFIG),
-          lang: /[\u0600-\u06FF]/.test(turn.answer ?? '') ? 'ar' : 'en'
+          lang: /[\u0600-\u06FF]/.test(turn.answer ?? '') ? 'ar' : 'en',
+          trigger: turn.feedbackTrigger || 'thanks',
+          onDone: () => feedbackFinished(turn)
         }));
         reply.append(feedbackCards.get(turn));
       }
@@ -586,12 +588,49 @@
         save();
         render();
         scrollToTurn();
+        armIdle();
       }
     }
   }
 
   stop.onclick = () => active?.abort();
+  // The rating card comes before a new chat and after five quiet minutes; the visitor never loses
+  // the conversation to it (a second click on "new chat" always starts the new chat).
+  const idleMs = Number(cfg.FEEDBACK_IDLE_MS) || 300000;
+  const resetDelayMs = Number(cfg.FEEDBACK_RESET_DELAY_MS) || 1200;
+  let pendingReset = false;
+  let idleTimer;
+  const feedbackDone = () => turns.some(item => item.feedbackDone);
+  function showFeedbackCard(trigger) {
+    const last = turns[turns.length - 1];
+    if (!window.ntiFeedback || active || !last?.answer || feedbackDone()) return false;
+    if (!turns.some(item => item.askFeedback)) {
+      last.askFeedback = true;
+      last.feedbackTrigger = trigger;
+      save();
+      render();
+    }
+    scrollArea.scrollTop = scrollArea.scrollHeight;
+    return true;
+  }
+  function armIdle() {
+    clearTimeout(idleTimer);
+    if (feedbackDone()) return;
+    idleTimer = setTimeout(() => showFeedbackCard('idle'), idleMs);
+  }
+  function feedbackFinished(turn) {
+    turn.feedbackDone = true;
+    save();
+    clearTimeout(idleTimer);
+    if (pendingReset) setTimeout(() => { if (pendingReset) resetChat(); }, resetDelayMs);
+  }
   byId('reset').onclick = () => {
+    if (!pendingReset && showFeedbackCard('new_chat')) { pendingReset = true; return; }
+    resetChat();
+  };
+  function resetChat() {
+    pendingReset = false;
+    clearTimeout(idleTimer);
     active?.abort();
     active = undefined;
     const oldSessionId = sessionId;
@@ -611,7 +650,7 @@
     save();
     render();
     input.focus();
-  };
+  }
 
   panel.querySelectorAll('.chat-suggestions button').forEach(button => {
     const control=button.dataset?.ntiControl??''; const id=button.dataset?.ntiChoice??'';
