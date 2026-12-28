@@ -473,36 +473,42 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
 
 ## Core Speech Recognition (ASR)
 
-This module provides local audio preprocessing and Speech-to-Text (STT) transcription for the NTI Chatbot using **Cohere Transcribe 2.0**.
+This module provides local audio preprocessing and Speech-to-Text (STT) transcription for the NTI Chatbot with selectable local model presets (`seif-ct2` default, `cohere-nano`, `cohere-2.0`).
 
 ### Features
 
 - Audio input validation and loading (WAV, MP3, M4A, FLAC, OGG, OPUS, WEBM, AAC).
 - Audio conversion to mono and resampling to 16 kHz float32.
-- Speech recognition via the official Hugging Face Transformers `cohere_asr_v2` integration (`AutoProcessor` + `AutoModelForSpeechSeq2Seq` + `apply_transcription_request`).
-- Loaded **once** from local storage (`models/cohere-transcribe-2.0/`) and reused across requests.
+- Supports both **CTranslate2 INT8 Whisper** (`seif-ct2`, default) and Hugging Face Transformers `cohere_asr_v2` (`cohere-nano`, `cohere-2.0`).
+- Loaded **once** from local storage (`models/<model-dir>/`) and reused across requests.
 - Preserves Arabic–English code-switching verbatim (no destructive text normalization).
-- Follows the model card recommendation: auto language detection (`language=None`) for clips ≥ 4 s, explicit `ar` for shorter clips in `auto` mode.
 
-### Model
+### Model Setup (Local & Docker)
 
-- **Model:** `CohereLabs/cohere-transcribe-2.0`
-- **Pinned Revision:** `e7a14c47621a0b2f905fe22e42f601ac0e218201`
-- **Local Directory:** `models/cohere-transcribe-2.0/` (ignored by Git via `.gitignore`)
-- **Dependencies:** `transformers>=5.27.0`, `huggingface-hub`, `torch`, `soundfile`, `librosa`, `python-multipart`
+Model weights live under `models/` (ignored by Git via `.gitignore` and mounted read-only into Docker at `/srv/models`).
+
+Download the default **`seif-ct2`** model once from the repository root:
+
+```powershell
+hf download Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2 --revision 7676461a26fc6d62d1d852f54749c24d9cc383f7 --local-dir models/whisper-medium-arabic-codeswitched-ct2
+```
+
+- **Default Model (`seif-ct2`):** `Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2` (`ct2_whisper`, INT8)
+- **Optional Presets:** `cohere-nano` (`CohereLabs/cohere-transcribe-2.0-nano`), `cohere-2.0` (`CohereLabs/cohere-transcribe-2.0`)
+- **Dependencies:** `ctranslate2`, `torch`, `transformers>=5.27.0`, `huggingface-hub`, `soundfile`, `librosa`, `python-multipart` (plus `libsndfile1` & `ffmpeg` in `backend/Dockerfile`)
 - **Target sample rate:** 16,000 Hz (mono)
 - **Supported language options:** Arabic (`ar`), English (`en`), and automatic (`auto`).
-- **Transcript mode:** `verbatim` (default) or `clean` (`STT_TRANSCRIPT_MODE`).
+- **Docker:** `docker-compose.yml` mounts `./models:/srv/models:ro`; after downloading the model on the host and rebuilding (`docker compose up --build`), verify readiness at `GET http://localhost:8000/transcribe/status`.
 
 ### Configuration (`backend/app/config.py`)
 
 Environment variables (all optional; defaults shown):
-- `STT_MODEL_NAME=CohereLabs/cohere-transcribe-2.0`
-- `STT_MODEL_REVISION=e7a14c47621a0b2f905fe22e42f601ac0e218201`
-- `STT_MODEL_PATH=<PROJECT_ROOT>/models/cohere-transcribe-2.0`
+- `STT_MODEL_KEY=seif-ct2` (`seif-ct2` | `cohere-nano` | `cohere-2.0`)
 - `STT_DEVICE=auto` (`auto` | `cuda` | `cpu`)
+- `STT_COMPUTE_TYPE=int8`
 - `STT_LOCAL_FILES_ONLY=true`
 - `STT_TRANSCRIPT_MODE=verbatim`
+- `STT_PREWARM=0` (set `1` to prewarm on startup)
 - `VOICE_INPUT=true`
 
 ### API Endpoints
@@ -512,18 +518,18 @@ Environment variables (all optional; defaults shown):
 
 ### Frontend Voice Flow (`frontend/nti-website-ui/ask-nti-widget.js`)
 
-User records audio via `MediaRecorder` → POSTs audio to `POST /transcribe` → Cohere Transcribe 2.0 transcribes locally → transcript populates the chat input → user submits through the existing `POST /chat` RAG/LangGraph flow. Browser TTS (`demo-accessibility.js` / `window.speechSynthesis`) remains untouched. Falls back to browser `SpeechRecognition` only if `MediaRecorder` is unavailable.
+User records audio via `MediaRecorder` (encoded to 16 kHz mono WAV in the browser) → POSTs audio to `POST /transcribe` → configured local STT model transcribes → transcript populates the chat input → user submits through the existing `POST /chat` RAG/LangGraph flow. Browser TTS (`demo-accessibility.js` / `window.speechSynthesis`) remains untouched. Falls back to browser `SpeechRecognition` only if `MediaRecorder` is unavailable.
 
 ### Module Structure
 
 ```text
 backend/app/
-├── config.py                     # Centralized STT_* settings
+├── config.py                     # Centralized STT_* presets & settings
 ├── speech_api.py                 # FastAPI /transcribe & /transcribe/status router
 └── speech/
     ├── __init__.py
     ├── audio_preprocessing.py    # Validation, mono conversion, 16 kHz resampling
-    └── speech_recognition.py     # Singleton Cohere Transcribe 2.0 service
+    └── speech_recognition.py     # Singleton CT2 Whisper / Cohere ASR service
 ```
 
 ### Testing
@@ -531,11 +537,8 @@ backend/app/
 Run the STT, preprocessing, and API tests from the repository root:
 
 ```powershell
-$env:PYTHONPATH="backend"
-.\.venv\Scripts\python.exe -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py backend/tests/test_speech_api.py -v
+.\.venv\Scripts\python.exe -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py -v
 ```
-
-**Latest unit/API test results:** 22 passed.
 
 
 ## Test UI (internal)

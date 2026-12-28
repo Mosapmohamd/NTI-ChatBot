@@ -10,3 +10,9 @@ backend/tests
 backend/cache_eval*
 backend/*.csv
 backend/*.jsonl
+models
+.venv
+.venv-*
+qdrant_storage
+NTI-BGE-M3-embeddings
+.sessions
