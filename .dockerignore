@@ -16,3 +16,4 @@ models
 qdrant_storage
 NTI-BGE-M3-embeddings
 .sessions
+snapshots

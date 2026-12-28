@@ -1,0 +1,102 @@
+# Single-server deployment (docs/DEPLOY_LIGHTSAIL.md). Only Caddy is reachable from outside.
+#   docker compose -f docker-compose.prod.yml up -d --build
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  caddy:
+    <<: *defaults
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    # These win over .env: they describe this stack, not a choice.
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: nti_chunks
+      REDIS_URL: redis://redis:6379/0
+      HF_HOME: /models
+      EMBEDDING_DIM: "1024"
+      EMBEDDING_DEVICE: cpu
+      ALLOWED_SOURCE_DOMAIN: nti.sci.eg
+      FEEDBACK_DB_PATH: /srv/.sessions/nti_feedback.sqlite
+      SESSION_MEMORY_DB_PATH: /srv/.sessions/nti_sessions.sqlite
+      DEBUG_UI: "0"
+    volumes:
+      - hf_cache:/models
+      - sessions:/srv/.sessions
+      - ./data:/srv/data:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+      start_interval: 5s
+
+  qdrant:
+    <<: *defaults
+    image: qdrant/qdrant:v1.12.4
+    # Loopback only, for scripts/qdrant_snapshot.py on the server.
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    <<: *defaults
+    image: redis/redis-stack-server:7.4.0-v8
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  caddy_data:
+  caddy_config:
+  qdrant_data:
+  redis_data:
+  hf_cache:
+  sessions:

@@ -1,0 +1,9 @@
+# TLS certificates are issued automatically for PUBLIC_HOST.
+{$PUBLIC_HOST} {
+	encode zstd gzip
+	# The largest real request is a 30 s voice recording (about 1 MB).
+	request_body {
+		max_size 10MB
+	}
+	reverse_proxy backend:8000
+}

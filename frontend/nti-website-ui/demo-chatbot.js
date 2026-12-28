@@ -31,7 +31,7 @@
     return;
   }
   const config = document.createElement("script");
-  config.src = "/nti-chat-config.js?v=3";
+  config.src = "/nti-chat-config.js?v=4";
   config.onload = loadWidget;
   config.onerror = loadWidget;
   document.head.appendChild(config);
