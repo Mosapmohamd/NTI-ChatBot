@@ -40,6 +40,7 @@ services:
     volumes:
       - hf_cache:/models
       - ./data:/srv/data:ro
+      - ./models:/srv/models:ro
     depends_on:
       qdrant:
         condition: service_started

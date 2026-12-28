@@ -473,47 +473,72 @@ python -m backend.app.retrieval.evaluate --backend bge-m3 --latency-report --out
 
 ## Core Speech Recognition (ASR)
 
-This module provides the core audio preprocessing and speech recognition functionality for the chatbot.
+This module provides local audio preprocessing and Speech-to-Text (STT) transcription for the NTI Chatbot with selectable local model presets (`seif-ct2` default, `cohere-nano`, `cohere-2.0`).
 
 ### Features
 
-- Audio input validation and loading.
-- Audio conversion to mono.
-- Audio resampling to 16 kHz.
-- Support for common audio formats: WAV, MP3, M4A, FLAC, OGG, OPUS, WEBM, and AAC.
-- Speech recognition using the Arabic dialectal Whisper checkpoint.
-- Support for Arabic, English, and automatic language selection.
+- Audio input validation and loading (WAV, MP3, M4A, FLAC, OGG, OPUS, WEBM, AAC).
+- Audio conversion to mono and resampling to 16 kHz float32.
+- Supports both **CTranslate2 INT8 Whisper** (`seif-ct2`, default) and Hugging Face Transformers `cohere_asr_v2` (`cohere-nano`, `cohere-2.0`).
+- Loaded **once** from local storage (`models/<model-dir>/`) and reused across requests.
+- Preserves Arabic–English code-switching verbatim (no destructive text normalization).
 
-### Model
+### Model Setup (Local & Docker)
 
-- **Model:** `oddadmix/whisper-large-v3-turbo-arabic-dialectal`
-- **Task:** Automatic Speech Recognition (ASR)
-- **Target sample rate:** 16,000 Hz
+Model weights live under `models/` (ignored by Git via `.gitignore` and mounted read-only into Docker at `/srv/models`).
+
+Download the default **`seif-ct2`** model once from the repository root:
+
+```powershell
+hf download Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2 --revision 7676461a26fc6d62d1d852f54749c24d9cc383f7 --local-dir models/whisper-medium-arabic-codeswitched-ct2
+```
+
+- **Default Model (`seif-ct2`):** `Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2` (`ct2_whisper`, INT8)
+- **Optional Presets:** `cohere-nano` (`CohereLabs/cohere-transcribe-2.0-nano`), `cohere-2.0` (`CohereLabs/cohere-transcribe-2.0`)
+- **Dependencies:** `ctranslate2`, `torch`, `transformers>=5.27.0`, `huggingface-hub`, `soundfile`, `librosa`, `python-multipart` (plus `libsndfile1` & `ffmpeg` in `backend/Dockerfile`)
+- **Target sample rate:** 16,000 Hz (mono)
 - **Supported language options:** Arabic (`ar`), English (`en`), and automatic (`auto`).
+- **Docker:** `docker-compose.yml` mounts `./models:/srv/models:ro`; after downloading the model on the host and rebuilding (`docker compose up --build`), verify readiness at `GET http://localhost:8000/transcribe/status`.
+
+### Configuration (`backend/app/config.py`)
+
+Environment variables (all optional; defaults shown):
+- `STT_MODEL_KEY=seif-ct2` (`seif-ct2` | `cohere-nano` | `cohere-2.0`)
+- `STT_DEVICE=auto` (`auto` | `cuda` | `cpu`)
+- `STT_COMPUTE_TYPE=int8`
+- `STT_LOCAL_FILES_ONLY=true`
+- `STT_TRANSCRIPT_MODE=verbatim`
+- `STT_PREWARM=0` (set `1` to prewarm on startup)
+- `VOICE_INPUT=true`
+
+### API Endpoints
+
+- `GET /transcribe/status` — Returns STT readiness metadata (`model`, `model_revision`, `local_files_present`, `loaded`, `device`, `transcript_mode`) without triggering a model load.
+- `POST /transcribe` — Multipart form upload (`file`: audio file, `language`: `auto` | `ar` | `en`). Returns `{success, transcription, language, effective_language, audio_duration, processing_time, total_processing_time, model, model_revision, error}`.
+
+### Frontend Voice Flow (`frontend/nti-website-ui/ask-nti-widget.js`)
+
+User records audio via `MediaRecorder` (encoded to 16 kHz mono WAV in the browser) → POSTs audio to `POST /transcribe` → configured local STT model transcribes → transcript populates the chat input → user submits through the existing `POST /chat` RAG/LangGraph flow. Browser TTS (`demo-accessibility.js` / `window.speechSynthesis`) remains untouched. Falls back to browser `SpeechRecognition` only if `MediaRecorder` is unavailable.
 
 ### Module Structure
 
 ```text
-backend/app/speech/
-├── __init__.py
-├── audio_preprocessing.py
-└── speech_recognition.py
+backend/app/
+├── config.py                     # Centralized STT_* presets & settings
+├── speech_api.py                 # FastAPI /transcribe & /transcribe/status router
+└── speech/
+    ├── __init__.py
+    ├── audio_preprocessing.py    # Validation, mono conversion, 16 kHz resampling
+    └── speech_recognition.py     # Singleton CT2 Whisper / Cohere ASR service
 ```
-
-- `audio_preprocessing.py`: Validates audio inputs, loads audio, converts stereo to mono, and resamples audio to the target sample rate.
-- `speech_recognition.py`: Loads the ASR model and provides transcription functionality.
 
 ### Testing
 
-Unit tests cover audio validation, preprocessing, resampling, language validation, and transcription behavior using mocked model components.
+Run the STT, preprocessing, and API tests from the repository root:
 
-Run the tests from the project root:
-
-```bash
-python -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py -v
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/data/test_audio_preprocessing.py tests/data/test_speech_recognition.py -v
 ```
-
-**Latest test results:** 20 passed.
 
 
 ## Test UI (internal)

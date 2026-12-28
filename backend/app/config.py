@@ -112,3 +112,64 @@ LANGFUSE_HOST: str = (
     or os.environ.get("LANGFUSE_BASE_URL", "").strip()
     or "https://cloud.langfuse.com"
 )
+
+# Speech-to-Text (STT) configuration.
+# Supported STT_MODEL_KEY presets: "seif-ct2" | "cohere-nano" | "cohere-2.0" | "cohere-api"
+PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+STT_PRESETS: dict[str, dict[str, str]] = {
+    "seif-ct2": {
+        "name": "Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2",
+        "revision": "7676461a26fc6d62d1d852f54749c24d9cc383f7",
+        "path": str(PROJECT_ROOT / "models" / "whisper-medium-arabic-codeswitched-ct2"),
+        "backend": "ct2_whisper",
+    },
+    "cohere-nano": {
+        "name": "CohereLabs/cohere-transcribe-2.0-nano",
+        "revision": "d99838e261282b5198596c33d7a106ca66230ff0",
+        "path": str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0-nano"),
+        "backend": "cohere_asr_v2",
+    },
+    "cohere-2.0": {
+        "name": "CohereLabs/cohere-transcribe-2.0",
+        "revision": "e7a14c47621a0b2f905fe22e42f601ac0e218201",
+        "path": str(PROJECT_ROOT / "models" / "cohere-transcribe-2.0"),
+        "backend": "cohere_asr_v2",
+    },
+    # Hosted: Cohere's Audio Transcriptions API (no local model, no GPU); needs COHERE_API_KEY.
+    "cohere-api": {
+        "name": "cohere-transcribe-2.0",
+        "revision": "hosted-api",
+        "path": "",
+        "backend": "cohere_api",
+    },
+}
+# Change this one line to switch the STT model: "seif-ct2" | "cohere-nano" | "cohere-2.0" | "cohere-api"
+ACTIVE_STT_MODEL: str = "seif-ct2"
+STT_MODEL_KEY: str = os.environ.get("STT_MODEL_KEY", ACTIVE_STT_MODEL).strip().lower()
+_STT_DEFAULT = STT_PRESETS.get(STT_MODEL_KEY, STT_PRESETS["seif-ct2"])
+STT_BACKEND: str = os.environ.get("STT_BACKEND", _STT_DEFAULT["backend"]).strip().lower()
+STT_MODEL_NAME: str = os.environ.get("STT_MODEL_NAME", _STT_DEFAULT["name"]).strip()
+STT_MODEL_REVISION: str = os.environ.get("STT_MODEL_REVISION", _STT_DEFAULT["revision"]).strip()
+STT_MODEL_PATH: Path = Path(os.environ.get("STT_MODEL_PATH", _STT_DEFAULT["path"]))
+STT_DEVICE: str = os.environ.get("STT_DEVICE", "auto").strip().lower()
+STT_COMPUTE_TYPE: str = os.environ.get("STT_COMPUTE_TYPE", "int8").strip().lower()
+STT_BEAM_SIZE: int = _int("STT_BEAM_SIZE", 1)
+STT_LOCAL_FILES_ONLY: bool = _bool("STT_LOCAL_FILES_ONLY", True)
+STT_TRANSCRIPT_MODE: str = os.environ.get("STT_TRANSCRIPT_MODE", "verbatim").strip().lower()
+STT_AUTO_LANG_MIN_SECONDS: float = _float("STT_AUTO_LANG_MIN_SECONDS", 4.0)
+STT_MAX_DURATION_SECONDS: float = _float("STT_MAX_DURATION_SECONDS", 30.0)
+VOICE_INPUT: bool = _bool("VOICE_INPUT", True)
+# cohere-api only: the key stays in .env (git-ignored); the model is STT_MODEL_NAME
+# ("cohere-transcribe-2.0" or "cohere-transcribe-2.0-nano").
+COHERE_API_KEY: str = os.environ.get("COHERE_API_KEY", "").strip()
+COHERE_STT_URL: str = os.environ.get("COHERE_STT_URL", "https://api.cohere.com/v2/audio/transcriptions").strip()
+COHERE_STT_TIMEOUT_S: float = _float("COHERE_STT_TIMEOUT_S", 60.0)
+
+# Visitor feedback (star rating after a thanks): one SQLite file, one row per chat.
+FEEDBACK_DB_PATH: str = os.environ.get(
+    "FEEDBACK_DB_PATH",
+    str(Path(__file__).resolve().parents[2] / ".sessions" / "nti_feedback.sqlite"),
+)
+# Keys the stored hash of a session id (the raw id is never stored). Set your own in .env.
+FEEDBACK_HASH_SECRET: str = os.environ.get("FEEDBACK_HASH_SECRET", "nti-chatbot-feedback")
+APP_VERSION: str = os.environ.get("APP_VERSION", "dev")

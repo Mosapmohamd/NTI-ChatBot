@@ -162,7 +162,7 @@ class FeedbackRequest(BaseModel):
     outcome: Literal["rated", "skipped"]
     stars: int | None = Field(default=None, ge=1, le=5)  # required when rated, absent when skipped
     comment: str | None = Field(default=None, max_length=500)  # only when rated
-    trigger: Literal["thanks", "close"]
+    trigger: Literal["thanks", "close", "new_chat", "idle"]
 
     @model_validator(mode="after")
     def _stars_and_comment_follow_the_outcome(self) -> "FeedbackRequest":

@@ -1,6 +1,7 @@
 "use strict";
 // Loads the real widget in jsdom with a fake /chat reply. Needs jsdom (see complaint-card.test.js).
 const test = require("node:test");
+const { after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -17,9 +18,12 @@ const DRAFT = {
   program_id: "hireready", source_url: "https://nti.sci.eg/contact_us.html",
 };
 
+const windows = [];
+after(() => windows.forEach(w => w.close()));
 async function boot(reply, { withHelper = true } = {}) {
   const dom = new JSDOM("<!doctype html><body></body>", { url: "https://nti.sci.eg/", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window;
+  windows.push(w); // the widget's idle timer is real: closed in after() so node can exit
   const calls = [];
   w.NTI_CHAT_CONFIG = { API_BASE_URL: "http://api.test", CHAT_ENDPOINT: "/chat" };
   w.fetch = async (url, init) => {

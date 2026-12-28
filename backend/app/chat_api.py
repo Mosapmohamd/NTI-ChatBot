@@ -14,6 +14,8 @@ from app.assistant.session_store import (
     SessionTerminatedError,
 )
 from app.contract import ChatRequest, ChatResponse
+from app.feedback.prompt import should_ask
+from app.feedback.store import FeedbackStore
 
 
 class AssistantHandler(Protocol):
@@ -31,6 +33,8 @@ def create_router(
     get_assistant: Callable[[], AssistantHandler],
     *,
     get_session_store: Callable[[], SessionStore | None] | None = None,
+    feedback_store: FeedbackStore | None = None,
+    feedback_secret: str = "",
 ) -> APIRouter:
     router = APIRouter()
 
@@ -42,11 +46,14 @@ def create_router(
         session_id = _validate_session_id(req.session_id)
         cleaned = req.model_copy(update={"message": message, "session_id": session_id})
         try:
-            return get_assistant().handle(cleaned)
+            response = get_assistant().handle(cleaned)
         except (SessionTerminatedError, SessionExpiredError, SessionLifecycleError) as exc:
             raise HTTPException(status_code=410, detail=str(exc))
         except Exception as exc:  # Qdrant or the model is down: say so, don't crash
             raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
+        if feedback_store is not None and should_ask(feedback_store, feedback_secret, session_id, message):
+            return response.model_copy(update={"ask_feedback": True})
+        return response
 
     def _terminate(session_id: str) -> dict[str, object]:
         sid = _validate_session_id(session_id)

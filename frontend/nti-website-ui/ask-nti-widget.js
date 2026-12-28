@@ -3,9 +3,9 @@
   if (document.getElementById("nti-chat-preview")) return;
   const style = document.createElement("link");
   style.rel = "stylesheet";
-  style.href = "/ask-nti-chat-hd.css?v=7";
+  style.href = "/ask-nti-chat-hd.css?v=21";
   if (!document.querySelector('link[href^="/ask-nti-chat-hd.css"]')) document.head.append(style);
-  document.body.insertAdjacentHTML("beforeend", "<aside class=\"nti-chat-preview\" id=\"nti-chat-preview\" aria-label=\"Ask NTI\" hidden>\n<header><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span><strong>Ask NTI</strong><button type=\"button\" id=\"nti-chat-reset\" aria-label=\"محادثة جديدة\" title=\"محادثة جديدة\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf2ea;</span></button><button type=\"button\" id=\"nti-chat-close\" aria-label=\"تصغير Ask NTI\" title=\"تصغير\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf068;</span></button></header>\n<div class=\"chat-body\"><p>أقدر أساعدك إزاي؟</p>\n<div class=\"chat-suggestions\"><button type=\"button\" data-nti-control=\"browse\" data-nti-choice=\"browse\">إيه البرامج والمسارات التدريبية المتاحة؟</button><button type=\"button\">إيه الفرق بين HireReady - Upskilling - Creativa؟</button><button type=\"button\">إيه شروط التقديم في برامج HireReady؟</button><button type=\"button\">مقرات المعهد</button></div>\n<div id=\"nti-chat-history\" aria-label=\"Conversation\"></div><p hidden role=\"status\" id=\"nti-chat-status\" dir=\"auto\"></p><ul id=\"nti-chat-sources\" hidden></ul></div>\n<form id=\"nti-chat-form\" data-demo-form><input aria-label=\"اكتب سؤالك\" placeholder=\"اكتب سؤالك هنا\" dir=\"auto\" required maxlength=\"500\"><button type=\"button\" id=\"nti-chat-mic\" aria-label=\"استخدم الميكروفون\" title=\"استخدم الميكروفون\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf130;</span></button><button type=\"submit\" hidden aria-label=\"إرسال\" title=\"إرسال\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf062;</span></button><button type=\"button\" id=\"nti-chat-stop\" aria-label=\"إيقاف الرد\" title=\"إيقاف الرد\" hidden><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf0c8;</span></button></form>\n</aside>\n<button type=\"button\" class=\"nti-chat-reopen\" id=\"nti-chat-reopen\" aria-controls=\"nti-chat-preview\" aria-expanded=\"false\"><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span>Ask NTI</button>");
+  document.body.insertAdjacentHTML("beforeend", "<aside class=\"nti-chat-preview\" id=\"nti-chat-preview\" aria-label=\"Ask NTI\" hidden>\n<header><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span><strong>Ask NTI</strong><button type=\"button\" id=\"nti-chat-reset\" aria-label=\"محادثة جديدة\" title=\"محادثة جديدة\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf2ea;</span></button><button type=\"button\" id=\"nti-chat-close\" aria-label=\"تصغير Ask NTI\" title=\"تصغير\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf068;</span></button></header>\n<div class=\"chat-body\">\n<div class=\"chat-suggestions\"><button type=\"button\" data-nti-control=\"browse\" data-nti-choice=\"browse\">البرامج والمسارات التدريبية المتاحة</button><button type=\"button\">الفرق بين HireReady - Upskilling - Creativa</button><button type=\"button\">شروط التقديم في برامج HireReady</button><button type=\"button\">مقرات المعهد</button></div>\n<div id=\"nti-chat-history\" aria-label=\"Conversation\"></div><p hidden role=\"status\" id=\"nti-chat-status\" dir=\"auto\"></p><ul id=\"nti-chat-sources\" hidden></ul></div>\n<form id=\"nti-chat-form\" data-demo-form><input aria-label=\"اكتب سؤالك\" placeholder=\"اكتب سؤالك هنا\" dir=\"auto\" required maxlength=\"500\"><button type=\"button\" id=\"nti-chat-mic\" aria-label=\"استخدم الميكروفون\" title=\"استخدم الميكروفون\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf130;</span></button><button type=\"submit\" hidden aria-label=\"إرسال\" title=\"إرسال\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf062;</span></button><button type=\"button\" id=\"nti-chat-stop\" aria-label=\"إيقاف الرد\" title=\"إيقاف الرد\" hidden><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf0c8;</span></button></form>\n</aside>\n<button type=\"button\" class=\"nti-chat-reopen\" id=\"nti-chat-reopen\" aria-controls=\"nti-chat-preview\" aria-expanded=\"false\"><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span>Ask NTI</button>");
 })();
 
   const byId = id => document.getElementById('nti-chat-' + id);
@@ -30,6 +30,8 @@
   // What the visitor types into a complaint card (name, national ID, phone). Memory only: never
   // saved with the turns and never sent; it goes into the visitor's own mail link.
   const complaintState = new WeakMap();
+  // The rating card of a reply, kept so a re-render shows the same card (stars, comment, thanks).
+  const feedbackCards = new WeakMap();
   async function copyText(text) {
     if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
     const area = document.createElement('textarea');
@@ -153,8 +155,14 @@
     const names = [...titles].filter(([,url])=>url).map(([title])=>title).sort((a,b)=>b.length-a.length);
     const inline = names.length ? new RegExp("(?<![\\p{L}\\p{N}])(?:" + names.map(escape).join("|") + ")(?![\\p{L}\\p{N}])","giu") : null;
     container.replaceChildren();
+    const normalizedText = String(text ?? '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])\*\*[ \t]*\n+[ \t]*/g, '$1$2 ')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])[ \t]*\n+[ \t]*/g, '$1$2 **')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])\*\*[ \t]+/g, '$1$2 ')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])[ \t]+/g, '$1$2 **');
     let list;
-    for (const line of text.split('\n').map(line => line.trim()).filter(Boolean)) {
+    for (const line of normalizedText.split('\n').map(line => line.trim()).filter(Boolean)) {
       const item = /^(?:([-*•])|(\d+)\.)\s+(.+)/.exec(line);
       const tag = item ? (item[2] ? 'OL' : 'UL') : 'P';
       if (item && list?.tagName !== tag) {
@@ -165,39 +173,62 @@
       }
       const node = document.createElement(item ? 'li' : 'p');
       node.dir = 'auto';
-      const rendered = (item ? item[3] : line.replace(/^#{1,6}\s+/, '')).replace(/\*\*([^*]+)\*\*/g, '$1');
-      function appendPlain(value) {
+      const headingMatch = !item ? /^#{1,6}\s+(.+)/.exec(line) : null;
+      const rendered = item ? item[3] : (headingMatch ? headingMatch[1] : line);
+      function appendPlain(target, value) {
+        const clean = value.replace(/\*\*/g, '');
         let offset = 0;
-        if (inline) for (const hit of value.matchAll(inline)) {
+        if (inline) for (const hit of clean.matchAll(inline)) {
           const url = titles.get(hit[0].toLowerCase());
           if (!url) continue;
-          appendText(node, value.slice(offset,hit.index));
+          appendText(target, clean.slice(offset, hit.index));
           const link = document.createElement('a');
           link.href = url.href;
           link.className = 'nti-chat-inline-track';
-          appendText(link,hit[0]);
-          node.append(link);
+          appendText(link, hit[0]);
+          target.append(link);
           used.add(sourceKey(url));
           offset = hit.index + hit[0].length;
         }
-        appendText(node, value.slice(offset));
+        appendText(target, clean.slice(offset));
       }
-      const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-      let offset = 0;
-      for (const hit of rendered.matchAll(markdownLink)) {
-        appendPlain(rendered.slice(offset,hit.index));
-        const url = sourceUrl(hit[2]);
-        if (url) {
-          const link = document.createElement('a');
-          link.href = url.href;
-          link.className = 'nti-chat-inline-link';
-          appendText(link,hit[1]);
-          node.append(link);
-          used.add(sourceKey(url));
-        } else appendText(node,hit[1]);
-        offset = hit.index + hit[0].length;
+      function appendLinksAndPlain(target, value) {
+        const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+        let offset = 0;
+        for (const hit of value.matchAll(markdownLink)) {
+          appendPlain(target, value.slice(offset, hit.index));
+          const url = sourceUrl(hit[2]);
+          if (url) {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.className = 'nti-chat-inline-link';
+            appendText(link, hit[1].replace(/\*\*/g, ''));
+            target.append(link);
+            used.add(sourceKey(url));
+          } else appendPlain(target, hit[1]);
+          offset = hit.index + hit[0].length;
+        }
+        appendPlain(target, value.slice(offset));
       }
-      appendPlain(rendered.slice(offset));
+      function appendFormatted(target, value) {
+        const boldRe = /\*\*([^*\n]+?)\*\*/g;
+        let bOff = 0;
+        for (const bHit of value.matchAll(boldRe)) {
+          appendLinksAndPlain(target, value.slice(bOff, bHit.index));
+          const strong = document.createElement('strong');
+          appendLinksAndPlain(strong, bHit[1]);
+          target.append(strong);
+          bOff = bHit.index + bHit[0].length;
+        }
+        appendLinksAndPlain(target, value.slice(bOff));
+      }
+      if (headingMatch) {
+        const strong = document.createElement('strong');
+        appendLinksAndPlain(strong, rendered.replace(/\*\*/g, ''));
+        node.append(strong);
+      } else {
+        appendFormatted(node, rendered);
+      }
       if (item) list.append(node);
       else {
         list = null;
@@ -498,6 +529,16 @@
           safeUrl: value => { const url = sourceUrl(value); return url || null; }
         }));
       }
+      if (turn.askFeedback && window.ntiFeedback && (!turn.feedbackDone || feedbackCards.has(turn))) {
+        if (!feedbackCards.has(turn)) feedbackCards.set(turn, window.ntiFeedback.buildCard(document, {
+          sessionId,
+          endpoint: window.ntiFeedback.endpointFor(window.NTI_CHAT_CONFIG),
+          lang: /[\u0600-\u06FF]/.test(turn.answer ?? '') ? 'ar' : 'en',
+          trigger: turn.feedbackTrigger || 'thanks',
+          onDone: () => feedbackFinished(turn)
+        }));
+        reply.append(feedbackCards.get(turn));
+      }
       const visibleChoices = (turn.choices ?? []).filter(choice => turn.browseTracks === true || choice?.kind === 'clarification' || choice?.id?.startsWith('account-'));
       if (index === turns.length - 1 && visibleChoices.length) {
         const options = document.createElement('div');
@@ -661,6 +702,7 @@
         : null;
       turn.refused = Boolean(chatResult.refused);
       turn.complaint = window.ntiComplaintMail?.normalizeDraft(chatResult.complaint) ?? null;
+      turn.askFeedback = chatResult.ask_feedback === true;
       turn.profileMissing = Array.isArray(chatResult.profile_missing) ? chatResult.profile_missing : [];
       turn.replyKind = typeof chatResult.reply_kind === 'string' ? chatResult.reply_kind : null;
       // Backend clarification options use {label, value}; adapt them to widget buttons.
@@ -693,12 +735,49 @@
         save();
         render();
         scrollToTurn();
+        armIdle();
       }
     }
   }
 
   stop.onclick = () => active?.abort();
+  // The rating card comes before a new chat and after five quiet minutes; the visitor never loses
+  // the conversation to it (a second click on "new chat" always starts the new chat).
+  const idleMs = Number(cfg.FEEDBACK_IDLE_MS) || 300000;
+  const resetDelayMs = Number(cfg.FEEDBACK_RESET_DELAY_MS) || 1200;
+  let pendingReset = false;
+  let idleTimer;
+  const feedbackDone = () => turns.some(item => item.feedbackDone);
+  function showFeedbackCard(trigger) {
+    const last = turns[turns.length - 1];
+    if (!window.ntiFeedback || active || !last?.answer || feedbackDone()) return false;
+    if (!turns.some(item => item.askFeedback)) {
+      last.askFeedback = true;
+      last.feedbackTrigger = trigger;
+      save();
+      render();
+    }
+    scrollArea.scrollTop = scrollArea.scrollHeight;
+    return true;
+  }
+  function armIdle() {
+    clearTimeout(idleTimer);
+    if (feedbackDone()) return;
+    idleTimer = setTimeout(() => showFeedbackCard('idle'), idleMs);
+  }
+  function feedbackFinished(turn) {
+    turn.feedbackDone = true;
+    save();
+    clearTimeout(idleTimer);
+    if (pendingReset) setTimeout(() => { if (pendingReset) resetChat(); }, resetDelayMs);
+  }
   byId('reset').onclick = () => {
+    if (!pendingReset && showFeedbackCard('new_chat')) { pendingReset = true; return; }
+    resetChat();
+  };
+  function resetChat() {
+    pendingReset = false;
+    clearTimeout(idleTimer);
     active?.abort();
     active = undefined;
     const oldSessionId = sessionId;
@@ -718,7 +797,7 @@
     save();
     render();
     input.focus();
-  };
+  }
 
   panel.querySelectorAll('.chat-suggestions button').forEach(button => {
     const control=button.dataset?.ntiControl??''; const id=button.dataset?.ntiChoice??'';
@@ -732,8 +811,147 @@
     ask(question);
   };
 
+  const sttEndpoint = String(cfg.STT_ENDPOINT || "/transcribe");
+  const canRecordAudio = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRecognition) {
+  if (canRecordAudio) {
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let chunks = [];
+    let recording = false;
+
+    const resetMicUI = () => {
+      recording = false;
+      mic.setAttribute('aria-pressed', 'false');
+      mic.setAttribute('aria-label', 'Use microphone');
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+    };
+
+    const encodeWav16kMono = async blob => {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      const ctx = new AudioCtx();
+      try {
+        const arr = await blob.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        const targetSr = 16000;
+        const frameCount = Math.max(1, Math.ceil(decoded.duration * targetSr));
+        const offline = new OfflineAudioContext(1, frameCount, targetSr);
+        const src = offline.createBufferSource();
+        src.buffer = decoded;
+        src.connect(offline.destination);
+        src.start(0);
+        const rendered = await offline.startRendering();
+        const pcm = rendered.getChannelData(0);
+        const buffer = new ArrayBuffer(44 + pcm.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcm.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, targetSr, true);
+        view.setUint32(28, targetSr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcm.length * 2, true);
+        let offset = 44;
+        for (let i = 0; i < pcm.length; i++, offset += 2) {
+          const s = Math.max(-1, Math.min(1, pcm[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return new Blob([view], { type: 'audio/wav' });
+      } finally {
+        try { await ctx.close(); } catch {}
+      }
+    };
+
+    const uploadAudioForTranscription = async blob => {
+      if (!blob || !blob.size) return;
+      status.hidden = false;
+      status.classList.add('nti-chat-processing');
+      status.textContent = 'Transcribing voice input...';
+      try {
+        // Convert browser WebM/Opus to 16 kHz mono WAV so the backend decodes it without ffmpeg.
+        let uploadBlob = blob;
+        let filename = 'voice_input.wav';
+        try {
+          const wavBlob = await encodeWav16kMono(blob);
+          if (wavBlob && wavBlob.size > 44) {
+            uploadBlob = wavBlob;
+          } else {
+            const mime = blob.type || 'audio/webm';
+            const ext = mime.includes('ogg') ? '.ogg' : (mime.includes('mp4') ? '.m4a' : (mime.includes('wav') ? '.wav' : '.webm'));
+            filename = 'voice_input' + ext;
+          }
+        } catch {
+          const mime = blob.type || 'audio/webm';
+          const ext = mime.includes('ogg') ? '.ogg' : (mime.includes('mp4') ? '.m4a' : (mime.includes('wav') ? '.wav' : '.webm'));
+          filename = 'voice_input' + ext;
+        }
+        const formData = new FormData();
+        formData.append('file', uploadBlob, filename);
+        formData.append('language', 'auto');
+        const resp = await fetch(apiBase + sttEndpoint, { method: 'POST', body: formData });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.success) {
+          throw new Error(data.detail || data.error || 'Transcription failed');
+        }
+        const text = String(data.transcription || '').trim();
+        status.hidden = true;
+        status.classList.remove('nti-chat-processing');
+        if (text) {
+          input.value = text.slice(0, 500);
+          syncSend();
+          input.focus();
+        } else {
+          status.hidden = false;
+          status.textContent = 'No speech detected. Please try again.';
+        }
+      } catch (err) {
+        status.hidden = false;
+        status.classList.remove('nti-chat-processing');
+        status.textContent = (err && err.message) ? ('Voice error: ' + err.message) : 'Voice transcription failed. You can type your question.';
+      }
+    };
+
+    mic.onclick = async () => {
+      if (recording && mediaRecorder) {
+        try { mediaRecorder.stop(); } catch {}
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mediaRecorder?.mimeType || 'audio/webm' });
+          resetMicUI();
+          uploadAudioForTranscription(blob);
+        };
+        mediaRecorder.start();
+        recording = true;
+        mic.setAttribute('aria-pressed', 'true');
+        mic.setAttribute('aria-label', 'Stop listening');
+        status.hidden = false;
+        status.classList.add('nti-chat-processing');
+        status.textContent = 'Listening... click microphone again to stop.';
+      } catch {
+        resetMicUI();
+        status.hidden = false;
+        status.classList.remove('nti-chat-processing');
+        status.textContent = 'Microphone unavailable. You can type your question.';
+      }
+    };
+  } else if (SpeechRecognition) {
     const recognition = new SpeechRecognition();
     let listening = false;
     recognition.lang = /^ar\b/.test(navigator.language) ? 'ar-EG' : 'en-US';

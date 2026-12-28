@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   "use strict";
   if (document.querySelector('script[data-ask-nti-widget]')) return;
   if (document.getElementById("nti-chat-preview")) return;
@@ -7,7 +7,7 @@
     const mount = () => {
       if (document.querySelector('script[data-ask-nti-widget]') || document.getElementById("nti-chat-preview")) return;
       const script = document.createElement("script");
-      script.src = "/ask-nti-widget.js?v=10";
+      script.src = "/ask-nti-widget.js?v=31";
       script.defer = true;
       script.dataset.askNtiWidget = "true";
       document.head.appendChild(script);
@@ -22,7 +22,8 @@
     });
     Promise.all([
       loadHelper("/nti-local-links.js?v=2", () => window.ntiLocalLinks),
-      loadHelper("/nti-complaint-mail.js?v=1", () => window.ntiComplaintMail)
+      loadHelper("/nti-complaint-mail.js?v=1", () => window.ntiComplaintMail),
+      loadHelper("/nti-feedback.js?v=1", () => window.ntiFeedback)
     ]).then(mount);
   };
   if (window.NTI_CHAT_CONFIG) {

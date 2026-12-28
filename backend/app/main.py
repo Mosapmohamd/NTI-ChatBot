@@ -1,6 +1,8 @@
-from contextlib import asynccontextmanager
 import json
+import logging
 import os
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -17,6 +19,12 @@ from app.chat_api import (
     get_default_session_store,
     shutdown_default_session_store,
 )
+from app.feedback.routes import create_router as create_feedback_router
+from app.feedback.store import FeedbackStore, SqliteFeedbackStore
+from app.speech.speech_recognition import get_speech_recognizer
+from app.speech_api import create_speech_router
+
+logger = logging.getLogger(__name__)
 
 ENTRY_REDIRECTS = {"/index.html": "/", "/chatbot.html": "/?ask=open"}
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui"
@@ -34,8 +42,12 @@ def create_app(
     get_assistant=None,
     get_llm=None,
     session_store: SessionStore | None = None,
+    get_recognizer=None,
+    feedback_store: FeedbackStore | None = None,
 ) -> FastAPI:
+    feedback = feedback_store or SqliteFeedbackStore(config.FEEDBACK_DB_PATH)  # file made on first use
     use_default_store = get_assistant is None and get_pipeline is None and session_store is None
+    default_mode = get_pipeline is None and get_assistant is None
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -44,6 +56,23 @@ def create_app(
             active_store = get_default_session_store()
         if active_store is not None:
             active_store.start_cleanup_loop()
+        stt_prewarm_env = os.environ.get("STT_PREWARM", "0").strip().lower()
+        if default_mode and stt_prewarm_env in {"1", "true", "yes", "on"}:
+            def _warm_speech() -> None:
+                if not config.VOICE_INPUT:
+                    return
+                try:
+                    rec = get_speech_recognizer()
+                    if not rec.has_local_model() and rec.local_files_only:
+                        logger.warning("Skipping STT prewarm: local model missing at %s", rec.model_path)
+                        return
+                    logger.info("Prewarming STT model (%s)...", rec.model_id)
+                    rec.load_model()
+                    logger.info("STT model prewarmed in %.2fs.", rec.load_time_sec or 0.0)
+                except Exception:
+                    logger.exception("STT model prewarm failed")
+
+            threading.Thread(target=_warm_speech, name="prewarm-stt", daemon=True).start()
         try:
             yield
         finally:
@@ -71,6 +100,8 @@ def create_app(
             create_assistant_router(
                 get_assistant,
                 get_session_store=(lambda: session_store) if session_store is not None else None,
+                feedback_store=feedback,
+                feedback_secret=config.FEEDBACK_HASH_SECRET,
             )
         )
     elif get_pipeline is not None:
@@ -86,6 +117,8 @@ def create_app(
                     enable_memory=session_store is not None,
                 ),
                 get_session_store=lambda: session_store,
+                feedback_store=feedback,
+                feedback_secret=config.FEEDBACK_HASH_SECRET,
             )
         )
     else:
@@ -93,8 +126,15 @@ def create_app(
             create_assistant_router(
                 build_assistant,
                 get_session_store=lambda: session_store or get_default_session_store(),
+                feedback_store=feedback,
+                feedback_secret=config.FEEDBACK_HASH_SECRET,
             )
         )
+
+    app.include_router(
+        create_feedback_router(feedback, secret=config.FEEDBACK_HASH_SECRET, app_version=config.APP_VERSION)
+    )
+    app.include_router(create_speech_router(get_recognizer=get_recognizer))
 
     if get_pipeline is None:
         from app.debug_ui import build_pipeline

@@ -127,5 +127,5 @@ $('clear-history').onclick=async()=>{
  finally{button.disabled=false;button.textContent='مسح سجل التتبع';}
 };$('filter').oninput=render;$('path').onchange=render;$('outcome').onchange=render;document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));load(false);});load();
 </script>  <script defer src="/demo-accessibility.js?v=8"></script>
-  <script defer src="/demo-chatbot.js?v=9"></script>
+  <script defer src="/demo-chatbot.js?v=14"></script>
 </body></html>
