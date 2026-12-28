@@ -3,9 +3,9 @@
   if (document.getElementById("nti-chat-preview")) return;
   const style = document.createElement("link");
   style.rel = "stylesheet";
-  style.href = "/ask-nti-chat-hd.css?v=6";
+  style.href = "/ask-nti-chat-hd.css?v=21";
   if (!document.querySelector('link[href^="/ask-nti-chat-hd.css"]')) document.head.append(style);
-  document.body.insertAdjacentHTML("beforeend", "<aside class=\"nti-chat-preview\" id=\"nti-chat-preview\" aria-label=\"Ask NTI\" hidden>\n<header><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span><strong>Ask NTI</strong><button type=\"button\" id=\"nti-chat-reset\" aria-label=\"محادثة جديدة\" title=\"محادثة جديدة\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf2ea;</span></button><button type=\"button\" id=\"nti-chat-close\" aria-label=\"تصغير Ask NTI\" title=\"تصغير\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf068;</span></button></header>\n<div class=\"chat-body\"><p>أقدر أساعدك إزاي؟</p>\n<div class=\"chat-suggestions\"><button type=\"button\" data-nti-control=\"browse\" data-nti-choice=\"browse\">إيه البرامج والمسارات التدريبية المتاحة؟</button><button type=\"button\">إيه الفرق بين HireReady - Upskilling - Creativa؟</button><button type=\"button\">إيه شروط التقديم في برامج HireReady؟</button><button type=\"button\">مقرات المعهد</button></div>\n<div id=\"nti-chat-history\" aria-label=\"Conversation\"></div><p hidden role=\"status\" id=\"nti-chat-status\" dir=\"auto\"></p><ul id=\"nti-chat-sources\" hidden></ul></div>\n<form id=\"nti-chat-form\" data-demo-form><input aria-label=\"اكتب سؤالك\" placeholder=\"اكتب سؤالك هنا\" dir=\"auto\" required maxlength=\"500\"><button type=\"button\" id=\"nti-chat-mic\" aria-label=\"استخدم الميكروفون\" title=\"استخدم الميكروفون\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf130;</span></button><button type=\"submit\" hidden aria-label=\"إرسال\" title=\"إرسال\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf062;</span></button><button type=\"button\" id=\"nti-chat-stop\" aria-label=\"إيقاف الرد\" title=\"إيقاف الرد\" hidden><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf0c8;</span></button></form>\n</aside>\n<button type=\"button\" class=\"nti-chat-reopen\" id=\"nti-chat-reopen\" aria-controls=\"nti-chat-preview\" aria-expanded=\"false\"><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span>Ask NTI</button>");
+  document.body.insertAdjacentHTML("beforeend", "<aside class=\"nti-chat-preview\" id=\"nti-chat-preview\" aria-label=\"Ask NTI\" hidden>\n<header><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span><strong>Ask NTI</strong><button type=\"button\" id=\"nti-chat-reset\" aria-label=\"محادثة جديدة\" title=\"محادثة جديدة\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf2ea;</span></button><button type=\"button\" id=\"nti-chat-close\" aria-label=\"تصغير Ask NTI\" title=\"تصغير\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf068;</span></button></header>\n<div class=\"chat-body\">\n<div class=\"chat-suggestions\"><button type=\"button\" data-nti-control=\"browse\" data-nti-choice=\"browse\">البرامج والمسارات التدريبية المتاحة</button><button type=\"button\">الفرق بين HireReady - Upskilling - Creativa</button><button type=\"button\">شروط التقديم في برامج HireReady</button><button type=\"button\">مقرات المعهد</button></div>\n<div id=\"nti-chat-history\" aria-label=\"Conversation\"></div><p hidden role=\"status\" id=\"nti-chat-status\" dir=\"auto\"></p><ul id=\"nti-chat-sources\" hidden></ul></div>\n<form id=\"nti-chat-form\" data-demo-form><input aria-label=\"اكتب سؤالك\" placeholder=\"اكتب سؤالك هنا\" dir=\"auto\" required maxlength=\"500\"><button type=\"button\" id=\"nti-chat-mic\" aria-label=\"استخدم الميكروفون\" title=\"استخدم الميكروفون\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf130;</span></button><button type=\"submit\" hidden aria-label=\"إرسال\" title=\"إرسال\"><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf062;</span></button><button type=\"button\" id=\"nti-chat-stop\" aria-label=\"إيقاف الرد\" title=\"إيقاف الرد\" hidden><span class=\"nti-control-icon\" aria-hidden=\"true\">&#xf0c8;</span></button></form>\n</aside>\n<button type=\"button\" class=\"nti-chat-reopen\" id=\"nti-chat-reopen\" aria-controls=\"nti-chat-preview\" aria-expanded=\"false\"><span class=\"nti-chat-icon\" aria-hidden=\"true\"></span>Ask NTI</button>");
 })();
 
   const byId = id => document.getElementById('nti-chat-' + id);
@@ -153,8 +153,14 @@
     const names = [...titles].filter(([,url])=>url).map(([title])=>title).sort((a,b)=>b.length-a.length);
     const inline = names.length ? new RegExp("(?<![\\p{L}\\p{N}])(?:" + names.map(escape).join("|") + ")(?![\\p{L}\\p{N}])","giu") : null;
     container.replaceChildren();
+    const normalizedText = String(text ?? '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])\*\*[ \t]*\n+[ \t]*/g, '$1$2 ')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])[ \t]*\n+[ \t]*/g, '$1$2 **')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])\*\*[ \t]+/g, '$1$2 ')
+      .replace(/(^|\n)[ \t]*\*\*(\d+[.)])[ \t]+/g, '$1$2 **');
     let list;
-    for (const line of text.split('\n').map(line => line.trim()).filter(Boolean)) {
+    for (const line of normalizedText.split('\n').map(line => line.trim()).filter(Boolean)) {
       const item = /^(?:([-*•])|(\d+)\.)\s+(.+)/.exec(line);
       const tag = item ? (item[2] ? 'OL' : 'UL') : 'P';
       if (item && list?.tagName !== tag) {
@@ -165,39 +171,62 @@
       }
       const node = document.createElement(item ? 'li' : 'p');
       node.dir = 'auto';
-      const rendered = (item ? item[3] : line.replace(/^#{1,6}\s+/, '')).replace(/\*\*([^*]+)\*\*/g, '$1');
-      function appendPlain(value) {
+      const headingMatch = !item ? /^#{1,6}\s+(.+)/.exec(line) : null;
+      const rendered = item ? item[3] : (headingMatch ? headingMatch[1] : line);
+      function appendPlain(target, value) {
+        const clean = value.replace(/\*\*/g, '');
         let offset = 0;
-        if (inline) for (const hit of value.matchAll(inline)) {
+        if (inline) for (const hit of clean.matchAll(inline)) {
           const url = titles.get(hit[0].toLowerCase());
           if (!url) continue;
-          appendText(node, value.slice(offset,hit.index));
+          appendText(target, clean.slice(offset, hit.index));
           const link = document.createElement('a');
           link.href = url.href;
           link.className = 'nti-chat-inline-track';
-          appendText(link,hit[0]);
-          node.append(link);
+          appendText(link, hit[0]);
+          target.append(link);
           used.add(sourceKey(url));
           offset = hit.index + hit[0].length;
         }
-        appendText(node, value.slice(offset));
+        appendText(target, clean.slice(offset));
       }
-      const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-      let offset = 0;
-      for (const hit of rendered.matchAll(markdownLink)) {
-        appendPlain(rendered.slice(offset,hit.index));
-        const url = sourceUrl(hit[2]);
-        if (url) {
-          const link = document.createElement('a');
-          link.href = url.href;
-          link.className = 'nti-chat-inline-link';
-          appendText(link,hit[1]);
-          node.append(link);
-          used.add(sourceKey(url));
-        } else appendText(node,hit[1]);
-        offset = hit.index + hit[0].length;
+      function appendLinksAndPlain(target, value) {
+        const markdownLink = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+        let offset = 0;
+        for (const hit of value.matchAll(markdownLink)) {
+          appendPlain(target, value.slice(offset, hit.index));
+          const url = sourceUrl(hit[2]);
+          if (url) {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.className = 'nti-chat-inline-link';
+            appendText(link, hit[1].replace(/\*\*/g, ''));
+            target.append(link);
+            used.add(sourceKey(url));
+          } else appendPlain(target, hit[1]);
+          offset = hit.index + hit[0].length;
+        }
+        appendPlain(target, value.slice(offset));
       }
-      appendPlain(rendered.slice(offset));
+      function appendFormatted(target, value) {
+        const boldRe = /\*\*([^*\n]+?)\*\*/g;
+        let bOff = 0;
+        for (const bHit of value.matchAll(boldRe)) {
+          appendLinksAndPlain(target, value.slice(bOff, bHit.index));
+          const strong = document.createElement('strong');
+          appendLinksAndPlain(strong, bHit[1]);
+          target.append(strong);
+          bOff = bHit.index + bHit[0].length;
+        }
+        appendLinksAndPlain(target, value.slice(bOff));
+      }
+      if (headingMatch) {
+        const strong = document.createElement('strong');
+        appendLinksAndPlain(strong, rendered.replace(/\*\*/g, ''));
+        node.append(strong);
+      } else {
+        appendFormatted(node, rendered);
+      }
       if (item) list.append(node);
       else {
         list = null;

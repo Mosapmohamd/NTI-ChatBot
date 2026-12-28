@@ -91,7 +91,10 @@ _SYSTEM = {
         "dates, deadlines, fees, durations, eligibility requirements, registration status, "
         "contact details, or program availability.\n"
         "4. Keep every program, initiative, training track, audience, and branch distinct. "
-        "Never transfer information from one program, track, or location to another.\n"
+        "Never transfer information from one program, track, or location to another. "
+        "If the same track name appears under more than one program or initiative, "
+        "list and describe each program's version separately with its own program name, "
+        "audience, duration, and registration status—never merge them into one item.\n"
         "5. For questions about locations and branches, preserve the exact relationship "
         "between the institution, branch, city, and address. State clearly which NTI branch "
         "is located at the provided address. Never reverse or misrepresent this relationship. "
@@ -776,12 +779,82 @@ def _detect_source_conflicts(parsed_chunks: list[dict[str, Any]]) -> list[tuple[
     return conflicts
 
 
+def _extract_program_label(chunk: RetrievedChunk, detail: dict[str, Any] | None = None) -> str:
+    """Return a concise official program/initiative label for disambiguating duplicate citation titles."""
+    raw = ""
+    if detail and isinstance(detail.get("initiative"), str):
+        raw = detail["initiative"].strip()
+    if not raw and chunk.text:
+        m = re.match(r"^\s*\[[^\]]*\bProgram:\s*([^|\]]+)", chunk.text)
+        if m:
+            raw = m.group(1).strip()
+    if raw:
+        short = re.sub(r"^Digital Egypt Youth(?:\s*\(DEY\))?\s*[–—-]\s*", "", raw, flags=re.IGNORECASE).strip()
+        return short or raw
+    url_low = (chunk.url or "").lower()
+    if "/summertraining/" in url_low:
+        return "Summer Training"
+    if "/dey/coursescr" in url_low or "/dey/creativa" in url_low:
+        return "DEY Creativa"
+    if "/dey/courses4m" in url_low or "/dey/hireready" in url_low:
+        return "DEY HireReady"
+    if "/dey/courses6m" in url_low:
+        return "DEY CIT Career Launch"
+    if "/dey/coursesev" in url_low or "/dey/specialized_programs" in url_low:
+        return "DEY Upskilling"
+    if "/eta/" in url_low:
+        return "Huawei ETA"
+    if "/dip/" in url_low:
+        return "Postgraduate Diploma"
+    return ""
+
+
+def _build_citations(
+    indices: Sequence[int],
+    usable: Sequence[RetrievedChunk],
+    hit_details: Sequence[dict[str, Any]] | None = None,
+) -> list[Citation]:
+    """Collect deduplicated citations and append the program name ONLY when duplicate titles collide."""
+    entries: list[tuple[int, RetrievedChunk]] = []
+    seen_urls: set[str] = set()
+    for n in indices:
+        if not 1 <= n <= len(usable):
+            continue
+        c = usable[n - 1]
+        if c.url not in seen_urls:
+            seen_urls.add(c.url)
+            entries.append((n - 1, c))
+
+    title_counts: dict[str, int] = {}
+    for _, c in entries:
+        key = (c.title or "").strip().casefold()
+        title_counts[key] = title_counts.get(key, 0) + 1
+
+    citations: list[Citation] = []
+    for idx, c in entries:
+        title = (c.title or "").strip()
+        if title and title_counts.get(title.casefold(), 0) > 1:
+            detail = hit_details[idx] if (hit_details and idx < len(hit_details)) else None
+            prog = _extract_program_label(c, detail)
+            if prog and prog.casefold() not in title.casefold():
+                title = f"{title} ({prog})"
+        citations.append(Citation(title=title, url=c.url))
+    return citations
+
+
 def _split_claims(text: str) -> list[str]:
+    # Normalize bold-wrapped numbered prefixes (including those split across a newline)
+    # so sentence splitting never tears "**1. Heading:**" into "**1." and "Heading:**".
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    normalized = re.sub(r"(?m)^\s*\*\*(\d+[.)])\*\*\s*\n+\s*", r"\1 ", normalized)
+    normalized = re.sub(r"(?m)^\s*\*\*(\d+[.)])\s*\n+\s*", r"\1 **", normalized)
     out: list[str] = []
-    for line in text.splitlines():
+    for line in normalized.splitlines():
         line = line.strip()
         if not line:
             continue
+        line = re.sub(r"^\*\*(\d+[.)])\*\*\s+", r"\1 ", line)
+        line = re.sub(r"^\*\*(\d+[.)])\s+", r"\1 **", line)
         # Preserve bullets intact, split multi-sentence prose conservatively at sentence endings
         if re.match(r"^(?:[-*•]|\d+[.)])\s+", line):
             out.append(line)
@@ -1477,15 +1550,7 @@ def generate_answer(
 
     # Collect deduplicated NTI citations in supporting order and strip any bracketed [n] markers
     # from the user-facing response so only clean text + structured citations are returned.
-    citations: list[Citation] = []
-    seen_urls: set[str] = set()
-    for n in cited_indices:
-        if not 1 <= n <= len(usable):
-            continue
-        c = usable[n - 1]
-        if c.url not in seen_urls:
-            seen_urls.add(c.url)
-            citations.append(Citation(title=c.title, url=c.url))
+    citations = _build_citations(cited_indices, usable, hit_details)
 
     answer = _MARKER.sub("", rebuilt)
     answer = re.sub(r"[ \t]+([.,!?؟،؛:])", r"\1", answer)

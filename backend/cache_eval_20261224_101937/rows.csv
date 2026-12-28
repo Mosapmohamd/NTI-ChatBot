@@ -1,0 +1,73 @@
+﻿group,kind,lang,question,status,hit,similarity,guard_ok,matched_question,matched_group,lookup_ms,before_ms,after_ms,should_hit,correct
+hr-allowance,base,ar,كام قيمة البدل الشهري اللي بيتصرف في هاير ريدي؟,miss,False,,,,,345.77,629.38,975.15,True,
+hr-allowance-en,base,en,What is the monthly allowance in HireReady?,miss,False,,,,,301.07,11271.93,11573.0,True,
+upskilling-hours,base,en,How many hours a week is each course in the evening upskilling scholarship?,miss,False,0.48698598146399996,False,What is the monthly allowance in HireReady?,hr-allowance-en,1531.09,22835.74,24366.83,True,
+career-launch-hours,base,ar,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,miss,False,,,,,191.44,20328.55,20519.99,True,
+progig-max,base,ar,ما هو الحد الأقصى لمبلغ تمويل اللاب توب في مبادرة ProGIG؟,miss,False,0.376933991909,False,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,949.8,8123.59,9073.39,True,
+hr-transport,base,en,Does HireReady give trainees transportation to the institute?,miss,False,0.639172554016,True,What is the monthly allowance in HireReady?,hr-allowance-en,186.07,3919.18,4105.24,True,
+hr-partners,base,ar,مين الشركات الشريكة في هاير ريدي؟,miss,False,0.26434803008999996,False,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,187.65,24143.62,24331.27,True,
+creativa-qena,base,ar,فين مكان كرياتيفا في قنا؟,miss,False,0.260054945946,False,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,185.35,1432.05,1617.4,True,
+hr-what,base,en,What is HireReady?,miss,False,0.790137648582,True,What is the monthly allowance in HireReady?,hr-allowance-en,170.76,14590.53,14761.29,True,
+diploma-price,base,ar,كام سعر الساعة المعتمدة في الدبلومة؟,miss,False,0.43825149536100005,False,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,221.24,21913.0,22134.24,True,
+creativa-years,base,en,How many years after graduating can someone still apply to the Creativa hubs?,miss,False,0.47259610891299997,False,How many hours a week is each course in the evening upskilling scholarship?,upskilling-hours,227.41,6281.68,6509.09,True,
+hr-ai-tracks,base,ar,إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي؟,miss,False,0.596223711967,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,368.36,22251.7,22620.06,True,
+upskilling-hours,repeat,en,How many hours a week is each course in the evening upskilling scholarship?,hit_exact,True,1.0,True,How many hours a week is each course in the evening upskilling scholarship?,upskilling-hours,49.46,22835.74,49.46,True,True
+hr-what,paraphrase,en,Can you explain what the HireReady program is?,miss,False,0.9142941832542,True,What is HireReady?,hr-what,228.35,19996.07,20224.42,True,
+hr-allowance-en,negative,en,What is the monthly allowance in Upskilling?,miss,False,0.7231904864309999,False,What is the monthly allowance in HireReady?,hr-allowance-en,210.28,3785.4,3995.69,False,
+creativa-qena,paraphrase,ar,كرياتيفا قنا موقعها فين؟,miss,False,0.874214828014,True,فين مكان كرياتيفا في قنا؟,creativa-qena,200.71,26110.7,26311.41,True,
+diploma-price,paraphrase,ar,ايه تكلفة الساعة المعتمدة في الدبلومة؟,hit_semantic,True,0.9829570055008,True,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,214.08,22183.87,214.08,True,True
+creativa-years,repeat_variant,en,how many years after graduating can someone still apply to the creativa hubs ?,hit_exact,True,1.0,True,how many years after graduating can someone still apply to the creativa hubs ?,creativa-years,1.36,6281.68,1.36,True,True
+hr-transport,paraphrase,en,Is transportation to the institute provided for HireReady trainees?,hit_semantic,True,0.9726030230522,True,Does HireReady give trainees transportation to the institute?,hr-transport,234.16,13035.07,234.16,True,True
+upskilling-hours,negative,en,How many hours a week is each course in the summer training?,miss,False,0.760075986385,False,How many hours a week is each course in the evening upskilling scholarship?,upskilling-hours,210.52,21648.53,21859.05,False,
+hr-allowance,repeat,ar,كام قيمة البدل الشهري اللي بيتصرف في هاير ريدي؟,miss,False,0.559195041656,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,212.08,629.38,841.46,True,
+career-launch-hours,paraphrase,ar,عدد ساعات التدريب اليومية في كارير لانش كام؟,miss,False,0.899094462395,True,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,223.13,16812.9,17036.03,True,
+progig-max,paraphrase,ar,أقصى مبلغ تمويل للابتوب في ProGIG كام؟,miss,False,0.455576479435,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,360.29,9337.71,9698.0,True,
+hr-allowance-en,negative,en,What is the duration of HireReady?,miss,False,0.880567312241,True,What is HireReady?,hr-what,188.27,15424.3,15612.56,False,
+hr-allowance-en,paraphrase,en,How much is the monthly stipend for HireReady trainees?,miss,False,0.9000971317291,True,What is the monthly allowance in HireReady?,hr-allowance-en,188.5,15237.24,15425.74,True,
+hr-transport,repeat_variant,en,does hireready give trainees transportation to the institute ?,hit_exact,True,1.0,True,does hireready give trainees transportation to the institute ?,hr-transport,1.04,3919.18,1.04,True,True
+hr-ai-tracks,negative,ar,إيه التراكات اللي ليها علاقة بالأمن السيبراني في هاير ريدي؟,miss,False,0.775893330574,True,إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي؟,hr-ai-tracks,194.03,13664.23,13858.26,False,
+diploma-price,negative,ar,كام عدد الساعات المعتمدة اللي بتتحسب في الدبلومة؟,miss,False,0.853049039841,True,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,201.23,15735.27,15936.5,False,
+career-launch-hours,negative,ar,هاير ريدي بيبقى كام ساعة تدريب في اليوم؟,miss,False,0.743565917015,False,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,183.1,932.42,1115.52,False,
+creativa-qena,repeat_variant,ar,  فين مكان كرياتيفا في قنا  ؟ ,hit_exact,True,1.0,True,  فين مكان كرياتيفا في قنا  ؟ ,creativa-qena,1.05,1432.05,1.05,True,True
+progig-max,repeat,ar,ما هو الحد الأقصى لمبلغ تمويل اللاب توب في مبادرة ProGIG؟,miss,False,0.487332046032,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,205.38,8123.59,8328.98,True,
+hr-what,negative,en,What is Upskilling?,miss,False,0.636882185936,True,How many hours a week is each course in the evening upskilling scholarship?,upskilling-hours,189.34,13391.27,13580.61,False,
+career-launch-hours,repeat_variant,ar,  كارير لانش بيبقى كام ساعة تدريب في اليوم  ؟ ,hit_exact,True,1.0,True,  كارير لانش بيبقى كام ساعة تدريب في اليوم  ؟ ,career-launch-hours,1.2,20328.55,1.2,True,True
+hr-transport,paraphrase,en,Do HireReady trainees get transport to the institute?,hit_semantic,True,0.9793762564659,True,Does HireReady give trainees transportation to the institute?,hr-transport,203.51,11955.82,203.51,True,True
+hr-transport,repeat,en,Does HireReady give trainees transportation to the institute?,hit_exact,True,1.0,True,Does HireReady give trainees transportation to the institute?,hr-transport,1.71,3919.18,1.71,True,True
+creativa-qena,negative,ar,فين مكان كرياتيفا في أسيوط؟,miss,False,0.853826761246,True,فين مكان كرياتيفا في قنا؟,creativa-qena,245.92,1855.18,2101.1,False,
+hr-what,paraphrase,en,Tell me about the HireReady program.,miss,False,0.785515129566,True,What is HireReady?,hr-what,186.61,20626.22,20812.83,True,
+hr-ai-tracks,paraphrase,ar,هاير ريدي فيه تراكات ذكاء اصطناعي ايه؟,miss,False,0.857626140118,True,إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي؟,hr-ai-tracks,226.74,13028.52,13255.25,True,
+hr-ai-tracks,repeat,ar,إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي؟,hit_exact,True,1.0,True,إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي؟,hr-ai-tracks,1.89,22251.7,1.89,True,True
+diploma-price,repeat_variant,ar,  كام سعر الساعة المعتمدة في الدبلومة  ؟ ,hit_exact,True,1.0,True,  كام سعر الساعة المعتمدة في الدبلومة  ؟ ,diploma-price,1.57,21913.0,1.57,True,True
+career-launch-hours,repeat,ar,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,hit_exact,True,1.0,True,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,1.52,20328.55,1.52,True,True
+hr-allowance,repeat_variant,ar,  كام قيمة البدل الشهري اللي بيتصرف في هاير ريدي  ؟ ,miss,False,0.5608680248260001,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,269.5,629.38,898.88,True,
+creativa-qena,repeat,ar,فين مكان كرياتيفا في قنا؟,hit_exact,True,1.0,True,فين مكان كرياتيفا في قنا؟,creativa-qena,1.68,1432.05,1.68,True,True
+hr-partners,repeat,ar,مين الشركات الشريكة في هاير ريدي؟,hit_exact,True,1.0,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,1.36,24143.62,1.36,True,True
+hr-ai-tracks,repeat_variant,ar,  إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي  ؟ ,hit_exact,True,1.0,True,  إيه التراكات اللي ليها علاقة بالذكاء الاصطناعي في هاير ريدي  ؟ ,hr-ai-tracks,1.44,22251.7,1.44,True,True
+hr-partners,paraphrase,ar,الشركات الشريكة لبرنامج هاير ريدي ايه؟,miss,False,0.898055553436,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,241.43,14662.26,14903.69,True,
+upskilling-hours,paraphrase,en,Weekly hours per course in the evening Upskilling scholarship?,hit_semantic,True,0.9458267688751,True,How many hours a week is each course in the evening upskilling scholarship?,upskilling-hours,207.57,24778.11,207.57,True,False
+hr-allowance-en,repeat_variant,en,what is the monthly allowance in hireready ?,hit_exact,True,1.0,True,what is the monthly allowance in hireready ?,hr-allowance-en,1.01,11271.93,1.01,True,True
+diploma-price,repeat,ar,كام سعر الساعة المعتمدة في الدبلومة؟,hit_exact,True,1.0,True,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,0.97,21913.0,0.97,True,True
+hr-what,repeat,en,What is HireReady?,hit_exact,True,1.0,True,What is HireReady?,hr-what,1.1,14590.53,1.1,True,True
+hr-partners,paraphrase,ar,ايه الشركات اللي بتتعاون مع هاير ريدي؟,miss,False,0.867285013199,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,227.77,16631.78,16859.54,True,
+hr-what,repeat_variant,en,what is hireready ?,hit_exact,True,1.0,True,what is hireready ?,hr-what,1.59,14590.53,1.59,True,True
+upskilling-hours,paraphrase,en,What is the weekly time commitment for each course in the Upskilling evening scholarship?,miss,False,0.9260323643684,True,How many hours a week is each course in the evening upskilling scholarship?,upskilling-hours,265.83,23818.62,24084.45,True,
+creativa-years,paraphrase,en,What is the maximum time since graduation allowed to apply to Creativa hubs?,miss,False,0.9145601987839,True,How many years after graduating can someone still apply to the Creativa hubs?,creativa-years,237.2,16833.9,17071.1,True,
+progig-max,negative,ar,ما هي الفايدة السنوية لتمويل اللاب توب في مبادرة ProGIG؟,miss,False,0.4803596735,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,227.78,9279.56,9507.34,False,
+progig-max,negative,ar,ما هو الحد الأقصى لمبلغ تمويل اللاب توب في مبادرة Upskilling؟,miss,False,0.477831065655,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,187.2,14175.78,14362.98,False,
+hr-allowance,negative,ar,كام مدة برنامج هاير ريدي؟,miss,False,0.6310549974440001,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,170.22,1086.57,1256.79,False,
+hr-allowance,paraphrase,ar,البدل الشهري بتاع هاير ريدي بكام؟,miss,False,0.514958024025,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,198.23,1248.68,1446.91,True,
+upskilling-hours,repeat_variant,en,how many hours a week is each course in the evening upskilling scholarship ?,hit_exact,True,1.0,True,how many hours a week is each course in the evening upskilling scholarship ?,upskilling-hours,0.97,22835.74,0.97,True,True
+hr-transport,negative,en,Does Upskilling give trainees transportation to the institute?,miss,False,0.78365957737,False,Does HireReady give trainees transportation to the institute?,hr-transport,192.42,15485.35,15677.77,False,
+creativa-years,negative,en,How many years after graduating can someone still apply to HireReady?,miss,False,0.736440718174,True,What is HireReady?,hr-what,251.76,13002.33,13254.1,False,
+hr-partners,negative,ar,مين الشركات الشريكة في كرياتيفا؟,miss,False,0.669876217842,True,فين مكان كرياتيفا في قنا؟,creativa-qena,212.27,13116.58,13328.85,False,
+progig-max,repeat_variant,ar,  ما هو الحد الأقصى لمبلغ تمويل اللاب توب في مبادرة ProGIG  ؟ ,miss,False,0.490293264389,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,215.14,8123.59,8338.74,True,
+hr-allowance-en,repeat,en,What is the monthly allowance in HireReady?,hit_exact,True,1.0,True,What is the monthly allowance in HireReady?,hr-allowance-en,1.82,11271.93,1.82,True,True
+hr-partners,repeat_variant,ar,  مين الشركات الشريكة في هاير ريدي  ؟ ,hit_exact,True,1.0,True,  مين الشركات الشريكة في هاير ريدي  ؟ ,hr-partners,1.75,24143.62,1.75,True,True
+creativa-years,repeat,en,How many years after graduating can someone still apply to the Creativa hubs?,hit_exact,True,1.0,True,How many years after graduating can someone still apply to the Creativa hubs?,creativa-years,1.87,6281.68,1.87,True,True
+hr-allowance,negative,ar,كام قيمة البدل الشهري اللي بيتصرف في Upskilling؟,miss,False,0.5255077481270001,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,387.48,724.23,1111.7,False,
+hr-allowance,paraphrase,ar,ايه قيمة المكافأة الشهرية للمتدربين في هاير ريدي؟,miss,False,0.578805208206,True,مين الشركات الشريكة في هاير ريدي؟,hr-partners,342.71,998.24,1340.95,True,
+creativa-qena,paraphrase,ar,عنوان كرياتيفا في قنا ايه؟,miss,False,0.873871028423,True,فين مكان كرياتيفا في قنا؟,creativa-qena,227.97,1105.88,1333.85,True,
+progig-max,paraphrase,ar,ايه اقصى قيمة تمويل لشراء لاب توب في مبادرة ProGIG؟,miss,False,0.5046197175980001,False,كام سعر الساعة المعتمدة في الدبلومة؟,diploma-price,358.86,18380.19,18739.05,True,
+hr-allowance-en,paraphrase,en,HireReady monthly allowance amount?,hit_semantic,True,0.9807407855988,True,What is the monthly allowance in HireReady?,hr-allowance-en,266.43,12132.7,266.43,True,False
+career-launch-hours,paraphrase,ar,التدريب في كارير لانش بيستمر كام ساعة في اليوم؟,miss,False,0.9194867014885,True,كارير لانش بيبقى كام ساعة تدريب في اليوم؟,career-launch-hours,215.25,8118.13,8333.38,True,

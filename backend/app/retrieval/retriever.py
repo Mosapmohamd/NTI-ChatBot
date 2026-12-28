@@ -1352,6 +1352,9 @@ class Retriever:
             _apply_location_preference(candidates, processed), processed
         )
         selected = self._select_results(ranked_candidates, top_k=k, processed=processed)
+        selected = self._expand_dominant_record_siblings(
+            selected, ranked_candidates=ranked_candidates, top_k=k, processed=processed
+        )
 
         # Selective adjacent expansion: run globally if enabled, or automatically when caller left
         # expand_adjacent=None and query is complete_list/broad_discovery or hits contain multi-chunk
@@ -1553,10 +1556,17 @@ class Retriever:
             )
         )
         effective_diversify = self.diversify_urls or is_broad_unscoped or is_track_listing_query
+        dominant_record_id = self._detect_dominant_multi_chunk_record(
+            candidates,
+            processed=processed,
+            is_track_listing_query=is_track_listing_query,
+        )
 
         def _cap_reached(hit: RetrievalHit, rec_key: str | None) -> bool:
             if not self.max_chunks_per_record or not rec_key:
                 return False
+            if dominant_record_id and hit.record_id == dominant_record_id:
+                return per_record_counts[rec_key] >= max(top_k, hit.chunk_count or 0, 7)
             if self.max_chunks_per_record >= 2:
                 if target_track and (hit.track_code or "").upper() == target_track:
                     return False
@@ -1641,7 +1651,11 @@ class Retriever:
                 else (f"track::{hit.record_id}" if is_track_listing else None)
             )
             div_key = broad_init_key or url_key
-            if effective_diversify and div_key in seen_urls:
+            if (
+                effective_diversify
+                and not (dominant_record_id and hit.record_id == dominant_record_id)
+                and div_key in seen_urls
+            ):
                 deferred.append(hit)
                 continue
 
@@ -1669,6 +1683,178 @@ class Retriever:
             take(hit, norm_text, rec_key)
 
         return selected
+
+    @staticmethod
+    def _detect_dominant_multi_chunk_record(
+        candidates: list[RetrievalHit],
+        *,
+        processed: ProcessedQuery | None,
+        is_track_listing_query: bool = False,
+    ) -> str | None:
+        """Detect when a top-ranked result is a single multi-chunk directory/overview page
+        (e.g., NTI Scientific Departments with 5 chunks or NTI Scientific Labs with 7 chunks)
+        so URL diversification and per-record capping do not drop sibling items from that page."""
+        if not candidates or is_track_listing_query:
+            return None
+        if processed is not None:
+            intent = getattr(processed, "intent", None)
+            decomp = getattr(processed, "decomposition_reason", None)
+            if intent == "comparison" or decomp in (
+                "broad_program_discovery",
+                "multi_location_decomposition",
+            ):
+                return None
+
+        def _is_multi_chunk_overview(hit: RetrievalHit) -> bool:
+            chunk_count = hit.chunk_count or 0
+            return bool(
+                hit.record_id
+                and hit.record_type not in ("track", "course")
+                and hit.section_type in ("overview", "category_index", "terms")
+                and 3 <= chunk_count <= 15
+            )
+
+        # 1. On enumeration/list queries ("ما هي الأقسام العلمية...", "what are ..."), if a
+        #    multi-chunk overview/directory page appears in the top 10 candidates and its
+        #    title/heading explicitly matches a topic expansion term (e.g. "departments", "labs"),
+        #    prefer that page directly over generic Arabic pages mentioning "المعهد القومي للاتصالات".
+        topic_terms: set[str] = set()
+        is_enum = False
+        if processed is not None:
+            q = processed.original_query or ""
+            is_enum = bool(
+                re.search(
+                    r"(?:ما هي|ما هى|ايه هي|إيه هي|ايه هما|إيه هما|كل |جميع|قائمة|عدد|"
+                    r"الأقسام|الاقسام|المعامل|what are|list all|all the)",
+                    q,
+                    re.IGNORECASE,
+                )
+            )
+            topic_terms = {
+                t.lower()
+                for t in (processed.expanded_terms or ())
+                if len(t) >= 4
+                and t.lower()
+                not in (
+                    "nti",
+                    "egypt",
+                    "national",
+                    "telecommunication",
+                    "institute",
+                    "scientific",
+                    "training",
+                    "program",
+                    "programs",
+                )
+            }
+            if is_enum and topic_terms:
+                for h in candidates[: min(25, len(candidates))]:
+                    if not _is_multi_chunk_overview(h):
+                        continue
+                    title_low = f"{h.title or ''} {' '.join(h.heading_path or ())}".lower()
+                    if any(term in title_low for term in topic_terms):
+                        return h.record_id
+
+        # 2. Otherwise, if the #1 top candidate itself is a multi-chunk overview/directory record
+        #    and appears >= 2 times in the top 8 candidates (or is chunk 1 of an enumeration query),
+        #    treat it as the dominant record — but NEVER expand an unrelated page whose title does
+        #    not match explicit topic terms (e.g., never expand NTI Sites when asking for departments).
+        top0 = candidates[0]
+        if _is_multi_chunk_overview(top0):
+            top0_title = f"{top0.title or ''} {' '.join(top0.heading_path or ())}".lower()
+            if topic_terms and not any(term in top0_title for term in topic_terms):
+                return None
+            top_slice = candidates[: min(8, len(candidates))]
+            if sum(1 for h in top_slice if h.record_id == top0.record_id) >= 2:
+                return top0.record_id
+            if is_enum and top0.chunk_index == 1:
+                return top0.record_id
+        return None
+
+    def _expand_dominant_record_siblings(
+        self,
+        selected: list[RetrievalHit],
+        *,
+        ranked_candidates: list[RetrievalHit],
+        top_k: int,
+        processed: ProcessedQuery | None,
+    ) -> list[RetrievalHit]:
+        """When the primary answer comes from a single multi-chunk overview/directory page
+        (e.g. Scientific Departments 5/5 or Scientific Labs 7/7), include any missing sibling
+        chunks from that same record_id so enumerated lists are never truncated to 1 item."""
+        if not selected:
+            return selected
+        dominant_record_id = self._detect_dominant_multi_chunk_record(
+            ranked_candidates,
+            processed=processed,
+            is_track_listing_query=False,
+        )
+        if not dominant_record_id:
+            return selected
+        anchor = next((h for h in selected if h.record_id == dominant_record_id), None)
+        if anchor is None:
+            return selected
+        chunk_count = anchor.chunk_count or 0
+        if not (3 <= chunk_count <= 15):
+            return selected
+        present_ids = {h.chunk_id for h in selected if h.chunk_id}
+        present_for_rec = sum(1 for h in selected if h.record_id == dominant_record_id)
+        if present_for_rec >= chunk_count:
+            return selected
+        try:
+            sparse_index = self.get_sparse_index()
+        except Exception:
+            return selected
+        siblings = [
+            doc
+            for doc in sparse_index.docs
+            if doc.get("record_id") == dominant_record_id
+            and doc.get("chunk_id")
+            and doc.get("chunk_id") not in present_ids
+        ]
+        if not siblings:
+            return selected
+        siblings.sort(key=lambda d: int(d.get("chunk_index") or 0))
+        # Prefer one representative chunk per distinct heading_path first so multi-section pages
+        # with 10+ chunks (e.g. 5 departments split into 10 chunks) cover every section cleanly
+        # without overflowing the context window.
+        seen_headings = {
+            tuple(h.heading_path or ())
+            for h in selected
+            if h.record_id == dominant_record_id and h.heading_path
+        }
+        primary_siblings: list[dict[str, Any]] = []
+        extra_siblings: list[dict[str, Any]] = []
+        for doc in siblings:
+            hp = tuple(doc.get("heading_path") or ())
+            if hp and hp not in seen_headings:
+                seen_headings.add(hp)
+                primary_siblings.append(doc)
+            else:
+                extra_siblings.append(doc)
+        ordered_siblings = primary_siblings if primary_siblings else extra_siblings
+        out = list(selected)
+        max_total = max(top_k, min(10, len(ordered_siblings) + present_for_rec + 1))
+        for doc in ordered_siblings:
+            sib_hit = _build_hit(
+                doc,
+                score=anchor.score,
+                method=anchor.retrieval_method,
+                dense_score=anchor.dense_score,
+                sparse_score=anchor.sparse_score,
+                sparse_rank=anchor.sparse_rank,
+                fusion_score=anchor.fusion_score,
+            )
+            out.append(sib_hit)
+        dom_hits = sorted(
+            [h for h in out if h.record_id == dominant_record_id],
+            key=lambda h: int(h.chunk_index or 0),
+        )
+        other_hits = [h for h in out if h.record_id != dominant_record_id]
+        merged = (dom_hits + other_hits)[:max_total]
+        for idx, hit in enumerate(merged, 1):
+            hit.rank = idx
+        return merged
 
     def _attach_adjacent_chunks(self, hits: list[RetrievalHit]) -> None:
         """Optionally attach unseen previous/next chunks from the same record_id."""

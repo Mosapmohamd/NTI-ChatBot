@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+data
+Notebooks
+docs
+evals
+evaluation
+backend/tests
+backend/cache_eval*
+backend/*.csv
+backend/*.jsonl

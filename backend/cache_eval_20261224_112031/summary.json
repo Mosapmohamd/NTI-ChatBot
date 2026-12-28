@@ -1,0 +1,217 @@
+{
+  "uncacheable_groups": [
+    "hr-allowance",
+    "progig-max"
+  ],
+  "wrong_hit_details": [
+    {
+      "question": "Weekly hours per course in the evening Upskilling scholarship?",
+      "matched_question": "How many hours a week is each course in the evening upskilling scholarship?",
+      "kind": "paraphrase",
+      "similarity": 0.9458267688751,
+      "url_jaccard": 0.0,
+      "cached_urls": "https://www.nti.sci.eg/dey/specialized_programs.html",
+      "fresh_urls": "https://www.nti.sci.eg/dey/coursesev.php?catID=202#track-2611 | https://www.nti.sci.eg/dey/coursesev.php?catID=205#track-2631"
+    },
+    {
+      "question": "HireReady monthly allowance amount?",
+      "matched_question": "What is the monthly allowance in HireReady?",
+      "kind": "paraphrase",
+      "similarity": 0.9807407855988,
+      "url_jaccard": 0.0,
+      "cached_urls": "https://www.nti.sci.eg/dey/HireReady.html",
+      "fresh_urls": ""
+    }
+  ],
+  "questions": 60,
+  "before": {
+    "mean": 12929.691833333334,
+    "p50": 13664.23,
+    "p95": 24143.62
+  },
+  "after": {
+    "mean": 6749.8805,
+    "p50": 1329.97,
+    "p95": 20815.92
+  },
+  "speedup_mean": 1.9155438134546727,
+  "hit_rate_should_hit": 0.5555555555555556,
+  "false_hit_rate": 0.0,
+  "guard_rejects": 0,
+  "hits": 25,
+  "wrong_hits": 2,
+  "hit_mean_ms": {
+    "before": 15280.861200000001,
+    "after": 68.0408
+  },
+  "miss_overhead_ms": 272.33714285714285,
+  "llm_generations_saved": 25,
+  "by_kind": {
+    "negative": {
+      "n": 15,
+      "hit_rate": 0.0,
+      "before_mean_ms": 10220.466666666667,
+      "after_mean_ms": 10445.310666666666
+    },
+    "paraphrase": {
+      "n": 21,
+      "hit_rate": 0.23809523809523808,
+      "before_mean_ms": 14620.600476190475,
+      "after_mean_ms": 10952.83761904762
+    },
+    "repeat": {
+      "n": 12,
+      "hit_rate": 0.8333333333333334,
+      "before_mean_ms": 13143.4125,
+      "after_mean_ms": 762.5491666666667
+    },
+    "repeat_variant": {
+      "n": 12,
+      "hit_rate": 0.8333333333333334,
+      "before_mean_ms": 13143.4125,
+      "after_mean_ms": 762.7491666666666
+    }
+  },
+  "sweep": [
+    {
+      "threshold": 0.8,
+      "hit_rate_should_hit": 0.8,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 3,
+      "false_hit_rate": 0.2
+    },
+    {
+      "threshold": 0.81,
+      "hit_rate_should_hit": 0.8,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 3,
+      "false_hit_rate": 0.2
+    },
+    {
+      "threshold": 0.82,
+      "hit_rate_should_hit": 0.8,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 3,
+      "false_hit_rate": 0.2
+    },
+    {
+      "threshold": 0.83,
+      "hit_rate_should_hit": 0.8,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 3,
+      "false_hit_rate": 0.2
+    },
+    {
+      "threshold": 0.84,
+      "hit_rate_should_hit": 0.8,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 3,
+      "false_hit_rate": 0.2
+    },
+    {
+      "threshold": 0.85,
+      "hit_rate_should_hit": 0.8,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 3,
+      "false_hit_rate": 0.2
+    },
+    {
+      "threshold": 0.86,
+      "hit_rate_should_hit": 0.7777777777777778,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 1,
+      "false_hit_rate": 0.06666666666666667
+    },
+    {
+      "threshold": 0.87,
+      "hit_rate_should_hit": 0.7555555555555555,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 1,
+      "false_hit_rate": 0.06666666666666667
+    },
+    {
+      "threshold": 0.88,
+      "hit_rate_should_hit": 0.7111111111111111,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 1,
+      "false_hit_rate": 0.06666666666666667
+    },
+    {
+      "threshold": 0.89,
+      "hit_rate_should_hit": 0.7111111111111111,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "hit_rate_should_hit": 0.6666666666666666,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.91,
+      "hit_rate_should_hit": 0.6444444444444445,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.92,
+      "hit_rate_should_hit": 0.5777777777777777,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.93,
+      "hit_rate_should_hit": 0.5555555555555556,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.94,
+      "hit_rate_should_hit": 0.5555555555555556,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "hit_rate_should_hit": 0.5333333333333333,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.96,
+      "hit_rate_should_hit": 0.5333333333333333,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.97,
+      "hit_rate_should_hit": 0.5333333333333333,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.98,
+      "hit_rate_should_hit": 0.4888888888888889,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    },
+    {
+      "threshold": 0.99,
+      "hit_rate_should_hit": 0.4444444444444444,
+      "wrong_group_hits": 0,
+      "false_hits_on_negatives": 0,
+      "false_hit_rate": 0.0
+    }
+  ]
+}

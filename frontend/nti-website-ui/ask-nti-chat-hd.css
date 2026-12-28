@@ -1,4 +1,6 @@
-.nti-chat-preview,.nti-chat-reopen{position:fixed;right:95px;bottom:20px;z-index:99998;font:14px/1.5 system-ui,sans-serif}
+@font-face{font-family:"Baloo Bhaijaan 2";font-style:normal;font-weight:400 700;font-display:swap;src:url("https://fonts.gstatic.com/s/baloobhaijaan2/v21/zYX9KUwuEqdVGqM8tPDdAA_Y-_bMAIRsdO_q.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+.nti-chat-preview,.nti-chat-reopen{position:fixed;right:95px;bottom:20px;z-index:99998;font:14px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif}
+.nti-chat-preview,.nti-chat-preview *:not(.nti-control-icon),.nti-chat-reopen,.nti-chat-reopen *:not(.nti-control-icon){font-family:"Baloo Bhaijaan 2",system-ui,sans-serif}
 .nti-chat-preview{z-index:100000;width:min(320px,calc(100vw - 24px));color:#17324a;background:#fff;border:1px solid #d6e1eb;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px #17324a24;text-align:start}
 .nti-chat-preview *{box-sizing:border-box}
 .nti-chat-preview[hidden],.nti-chat-reopen[hidden],.nti-chat-preview [hidden]{display:none!important}
@@ -41,7 +43,7 @@
 .nti-chat-preview #nti-chat-reset{margin-inline-start:auto;font-size:20px}
 .nti-chat-preview #nti-chat-close{margin-inline-start:0}
 .nti-chat-preview #nti-chat-mic,.nti-chat-preview #nti-chat-stop{min-width:35px;padding-inline:6px}
-.nti-chat-preview #nti-chat-mic[aria-pressed=true]{background:#a11c38}
+.nti-chat-preview #nti-chat-mic[aria-pressed=true]{background:#0c4c7d;color:#fff;box-shadow:0 0 0 3px #c9e3fb}
 .nti-chat-preview .nti-chat-user-message{margin:14px 0 6px auto;background:#e9f3fa;width:fit-content;max-width:92%;overflow-wrap:anywhere}
 .nti-chat-preview .nti-chat-reply{margin:0 0 12px;padding:10px 12px;border:1px solid #e1e8ef;border-radius:8px;background:#fff;overflow-wrap:anywhere;text-align:start}
 .nti-chat-preview .nti-chat-reply p{margin:0 0 8px;padding:0;border:0}

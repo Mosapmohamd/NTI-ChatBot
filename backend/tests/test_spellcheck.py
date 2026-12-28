@@ -81,3 +81,8 @@ def test_query_processor_resolves_initiative_with_typo():
 
     assert pq.original_query == "ايه سروط التقدييم في كريتفا؟"
     assert pq.filters.initiative_id == "dey-creativa"
+
+    pq_tracks = qp.process("عايز اعرف ايه كل تركات الai الموجوده في هاير ريدى")
+    assert pq_tracks.intent == "complete_list"
+    assert pq_tracks.filters.initiative_id == "dey-hireready"
+    assert "tracks" in pq_tracks.expanded_terms
