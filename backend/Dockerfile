@@ -7,4 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app/ /srv/backend/app/
 COPY frontend/nti-website-ui/ /srv/frontend/nti-website-ui/
 WORKDIR /srv/backend
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Peers allowed to say who the visitor is (X-Forwarded-For): this machine and Docker's networks,
+# where the reverse proxy runs. Anyone else is counted by their own address. Never "*".
+ENV FORWARDED_ALLOW_IPS="127.0.0.1,172.16.0.0/12"
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

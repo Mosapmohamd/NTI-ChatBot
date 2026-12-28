@@ -1,6 +1,6 @@
 # Backend & API
 fastapi>=0.115
-uvicorn[standard]>=0.30
+uvicorn[standard]>=0.31
 pydantic>=2.7
 langgraph>=1.0
 langgraph-checkpoint-sqlite>=3.0

@@ -606,6 +606,17 @@
   const apiBase = String(cfg.API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
   const apiEndpoint = String(cfg.CHAT_ENDPOINT || "/chat");
   const requestTimeout = Number(cfg.REQUEST_TIMEOUT_MS) || 60000;
+  // What the visitor reads when the backend answers 429. A long wait (a daily cap) is not counted out.
+  function limitedMessage(response, arabic, voice) {
+    const seconds = Number(response.headers?.get('retry-after'));
+    const soon = seconds > 0 && seconds <= 90;
+    if (arabic) {
+      const what = voice ? 'رسايل صوتية كتير' : 'رسائل كتير';
+      return 'بعتّ ' + what + ' ورا بعض. ' + (soon ? 'استنى ' + seconds + ' ثانية وجرّب تاني.' : 'جرّب تاني بعدين.');
+    }
+    const what = voice ? 'voice messages' : 'messages';
+    return 'You sent too many ' + what + '. ' + (soon ? 'Please try again in ' + seconds + ' seconds.' : 'Please try again later.');
+  }
   const sessionKey = "nti-fastapi-session-id";
   const createSessionId = () => window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
   let sessionId = sessionStorage.getItem(sessionKey);
@@ -680,6 +691,10 @@
         sessionId = createSessionId();
         sessionStorage.setItem(sessionKey, sessionId);
         response = await sendChat();
+      }
+      if (response.status === 429) {
+        turn.answer = limitedMessage(response, /[\u0600-\u06ff]/u.test(question), false);
+        return;
       }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -900,6 +915,13 @@
         formData.append('file', uploadBlob, filename);
         formData.append('language', 'auto');
         const resp = await fetch(apiBase + sttEndpoint, { method: 'POST', body: formData });
+        if (resp.status === 429) {
+          // The spoken language is unknown before transcription: say it in both.
+          status.hidden = false;
+          status.classList.remove('nti-chat-processing');
+          status.textContent = limitedMessage(resp, true, true) + ' / ' + limitedMessage(resp, false, true);
+          return;
+        }
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok || !data.success) {
           throw new Error(data.detail || data.error || 'Transcription failed');
