@@ -1,0 +1,1052 @@
+[
+  {
+    "question_id": "RAG_EVAL_001",
+    "question": "متى تأسس المعهد القومي للاتصالات (NTI) وتحت أي وزارة يعمل؟",
+    "ground_truth": "تأسس المعهد القومي للاتصالات (NTI) عام 1983 كمركز للتميز في التعليم والبحث التطبيقي والاستشارات الفنية في مصر، ويعمل وفق استراتيجيات وزارة الاتصالات وتكنولوجيا المعلومات (MCIT).",
+    "reference_chunk_ids": [
+      "initiative-876f62d9eb197cce5db6-cbbc7ce3b2d5366a"
+    ],
+    "reference_contexts": [
+      "NTI – National Telecommunication Institute > NTI – National Telecommunication Institute\n\n# About NTI\n\nThe National Telecommunication Institute (NTI) is a center of\nexcellence that was established in 1983. NTI is an educational,\napplied research, and technical consultation institution in\nEgypt. NTI operates according to the strategies of the Ministry\nof Telecommunication and Information Technology (MCIT) in Egypt.\nNTI recognizes the role of ICT as an engine of development for\ndigital society through its proper utilization in all aspects of\nlife. NTI plays a significant role in achieving the strategic\ngoals of the ICT sector in Egypt’s Vision 2030 for digital\ntransformation. NTI works closely with industry stakeholders to\nprovide high quality capacity building and training programs;\ncreate qualified professionals and cadres; and serve as a key\nscientific and applied research institution in developing modern\nsolutions to tackle critical issues facing ICT industries within\ntheir respective areas, and provide consultancies and technical\nservices to various ICT governmental institutions and industry\ncompanies. These services are the most essential pillars for\nsustainable development.\n\n![](https://www.nti.sci.eg/images/ntiabout.jpg)\n\n# H.E. Eng. Raafat Hendy, Minister of MCIT NTI Board Chairman Message\n\nThe Ministry of Communications and Information Technology (MCIT)\nis adamant in its pursuit to implement a comprehensive capacity\nbuilding strategy to build digital Egypt. Our objective is to\nequip Egyptian talents with the technical, managerial and\npersonal skills required to shape a digital future, and position\nEgypt as a regional hub for ICT talents, thereby advancing the\nnational digital transformation agenda, and contributing to the\nregional and global ICT markets. The National Telecommunications\nInstitute (NTI) plays a pivotal role in implementing this\nstrategy by offering a wide-array of high-quality capacity\nbuilding programs to young people from Egypt and neighboring\ncountries, to empower them to play an active role in the digital\neconomy.\n\nMCIT 2030 strategy contributes to achieving the objectives of\nEgypt's 2030 Vision, through building Digital Egypt. One of\nthese objectives entails encouraging innovation. NTI, as a\ncenter of excellence and an expert house in the region,\ncontributes to promoting innovation by providing resources and\nsupport for research and development activities that drive\ninnovation in CIT. NTI has specialized and highly equipped\nlaboratories located in its branches across Cairo and various\ngovernorates in Egypt. These state-of-the-art facilities are\ndedicated to meeting the diverse needs of technology\nenthusiasts, researchers, and industry professionals,\nemphasizing a steadfast commitment to quality, affordability,\nand prompt service.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI – National Telecommunication Institute",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_002",
+    "question": "من هو مدير المعهد القومي للاتصالات (NTI) وفقاً للموقع الرسمي؟",
+    "ground_truth": "مدير المعهد القومي للاتصالات (NTI) هو الأستاذ الدكتور أحمد خطاب (Prof. Ahmed Khattab).",
+    "reference_chunk_ids": [
+      "initiative-876f62d9eb197cce5db6-72802ac68a2c6224"
+    ],
+    "reference_contexts": [
+      "# Prof. Ahmed Khattab NTI Director Message\n\nOver the past forty years since its establishment in 1983 as a\nspecialized center of excellence, the National\nTelecommunications Institute (NTI) has been providing research,\neducational, and technical consulting services to support\ndecision-making for the telecommunications sector. Believing\nthat the human being is the cornerstone, NTI offers many\ncapacity building initiatives that aim to build a prosperous\ndigital society by working to develop skills and empower digital\nnational energies to be able to accelerate the process of\ndigital transformation. The trainee-centered capacity building\nprograms at NTI aim to produce well-qualified cadres to meet the\nneeds of current and future labor markets in various fields of\nCIT.\n\nNTI plays a pivotal role in the communications technology\nindustry through applied research projects, technical\nconsultations and technical support to provide advanced\nsolutions that contribute to addressing the problems faced by\nthe industry in accordance with the priorities and policy\ndirections of the development of the CIT sector in Egypt.\n\nWe constantly seek to develop and enhance our programs with the\nlatest technologies in order to maintain our leadership locally\nand regionally and enhance our capabilities to compete globally.\nWe will continue to look creatively toward the future of our\norganization. We will move forward in striving to efficiently\nachieve the goals for which NTI was established to benefit the\nEgyptian society in general and the communications and\ninformation technology sector in particular, and provide a\nlively research and educational environment that always listens\nto new ideas and works to create technological innovations. We\nwill seek to complete the journey of success through fruitful\nand creative cooperation between the institute’s faculty and\nstaff, trainees, and all stakeholders and success partners.\n\n![](https://www.nti.sci.eg/images/directors/dr_ahmed_2.jpeg)\n\n![](https://www.nti.sci.eg/images/directors/dr_ahmed_2.jpeg)\n\nOver the past forty years since its establishment in 1983 as a\nspecialized center of excellence, the National\nTelecommunications Institute (NTI) has been providing research,\neducational, and technical consulting services to support\ndecision-making for the telecommunications sector. Believing\nthat the human being is the cornerstone, NTI offers many\ncapacity building initiatives that aim to build a prosperous\ndigital society by working to develop skills and empower digital\nnational energies to be able to accelerate the process of\ndigital transformation. The trainee-centered capacity building\nprograms at NTI aim to produce well-qualified cadres to meet the\nneeds of current and future labor markets in various fields of\nCIT.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI – National Telecommunication Institute",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_003",
+    "question": "Where is NTI's oldest campus located, and what main facilities does it include?",
+    "ground_truth": "NTI's oldest campus is located in Nasr City. It includes five scientific departments equipped with modern facilities, laboratories, and classrooms for applied research, hands-on learning, and consultations, as well as Vendor-Specific Academies labs.",
+    "reference_chunk_ids": [
+      "initiative-637fa80ee9f5279ba004-c6a3ba9da54ee275"
+    ],
+    "reference_contexts": [
+      "NTI – National Telecommunication Institute > NTI – National Telecommunication Institute\n\n# NTI Sites\n\nNasr City Campus\n\nThe oldest campus of the National Telecommunication Institute -\nNTI is located in Nasr City. NTI has five scientific departments\nthat are well-equipped with modern facilities, laboratories, and\nclassrooms used for applied research, hands-on Learning and\nconsultations.\n\nThe Nasr city headquarter also includes Vendor-Specific Academies\nlabs to allow our trainees to pursue their career goals in the\nfield of ICT.\n\n![](https://www.nti.sci.eg/images/sites/nasr_city/nasr-city-01.jpg)\n![](https://www.nti.sci.eg/images/sites/nasr_city/nasr-city-02.jpg)\n![](https://www.nti.sci.eg/images/sites/nasr_city/nasr-city-03.jpg)\n\nSmart Village Campus\n\nThe Smart Village campus encompasses several state-of-art of\ntelecommunications facilities. The campus includes one of the most\nimportant fiber optic centers (FOC) in the region. NTI's FOC is\nutilized for providing different activities such as consultations,\ntraining, and applied research for technicians who are working in\nthe construction, operation, and maintenance of fiber optic\nnetworks fields.\n\nNTI Smart Village campus includes an outstanding integrated\nrobotics laboratory to serve the robotics applications,\nparticularly in the automotive sector, in addition to a fully\nequipped remote access network labs that allowing students and\nresearchers to remotely access the resources and applications\nthrough a high-quality and high-speed internal network.\n\nThe campus has several fully equipped training classrooms featured\nwith modern and advanced equipment including laboratories which\ncreating simulation networks similar to the ICT multinational\ncompanies networks. This service is contributing in providing\ndistinctive practical and applied training.\n\n![](https://www.nti.sci.eg/images/sites/smart/smart-01.jpg)\n![](https://www.nti.sci.eg/images/sites/smart/smart-02.jpg)\n![](https://www.nti.sci.eg/images/sites/smart/smart-03.jpg)\n\nKnowledge City Campus\n\n"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI – National Telecommunication Institute",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_004",
+    "question": "ما هو عنوان مقر المعهد القومي للاتصالات في القرية الذكية وأرقام التليفونات والفاكس الخاصة به؟",
+    "ground_truth": "عنوان مقر القرية الذكية هو: الكيلو 28 طريق القاهرة الإسكندرية الصحراوي - مبنى B147 - القرية الذكية، مصر (KM 28, Cairo Alexandria Desert Road - Building B147 - Smart Village). أرقام التليفون: 35342423 - 35342424 - 35342452، ورقم الفاكس: 35342483.",
+    "reference_chunk_ids": [
+      "initiative-a12a2bb98b4b1daa19f0-db9c7c99f50ccdd8"
+    ],
+    "reference_contexts": [
+      "NTI Contact and Locations > NTI Contact and Locations\n\n# Contact Us\n\nNasr City\n\nAddress:5 Mahmoud El Miligui Street, 6th district\n- Nasr City. Cairo - Egypt.\n\nTelephone:24048561 - 23892143 - 23892137\n\nFax:23892092\n\nSmart Village\n\nAddress:KM\n28, Cairo Alexandria Desert Road - Building B147 - Smart Village.\nEgypt.\n\nTelephone:35342423\n- 35342424 - 35342452\n\nFax:35342483\n\nNew Capital\n\nAddress:B04\nknowledge City.\n\nCreativa\n\nNTI Giza:مركز إبداع مصر الرقمية - ش أحمد زويل أمام\nكوبرى ثروت - بين السريات - الجيزة\n\nNTI Monufia:مراكز إبداع مصر الرقمية شارع استاد\nالجامعه بجوار المستشفى العسكري خلف حمام السباحه الأولمبي - شبين\nالكوم – المنوفية\n\nNTI Mansoura:مركز إبداع مصر الرقمية - جامعة المنصورة\n- بوابة توشكي - داخل مدينة الأمل - أمام كلية الفنون الجميلة -\nالمنصورة\n\nNTI Alexandria:مركز إبداع مصر الرقمية - 1 محمود سلامة\n- كوم الدكة غرب - العطارين - ميدان الشهداء - مبنى مركز حركة بريد\nالإسكندرية - الإسكندرية\n\nNTI Bani sweif:مراكز إبداع مصر الرقمية - القرية\nالتكنولوجية بجوار بوابات الكارتة - بنى سويف الجديدة\n\nNTI Minya:مراكز إبداع مصر الرقمية - الطريق الزراعي\nالقاهرة أسوان ـــ بداخل جامعة المنيا خلف كلية التربية النوعية –\nالمنيا\n\nNTI Qena:مركز إبداع مصر الرقمية - جامعة جنوب الوادي -\nبوابة الطلاب رقم 7 - بجوار مدرجات كلية التربية و مبنى التعليم\nالمفتوح - قنا\n\nNTI Sohag:مراكز إبداع مصر الرقمية - جامعة سوهاج -\nالكوامل – أمام كلية الهندسة - سوهاج\n\nNTI Aswan:مركز إبداع مصر الرقمية - جامعة أسوان مدينة\nصحاري - أول بوابة شمال بعد بوابة الجامعة الرئيسية مدخل الطلاب -\nأسوان\n\nNTI New Valley:مركز إبداع مصر الرقمية - ديوان عام\nمحافظة الوادى الجديد - الوادى الجديد/ مدينة الخارجة\n\nNTI Banha:مركز إبداع مصر الرقمية - بجانب طريق القاهرة\nالإسكندرية الزراعى - خلف كلية الحاسبات والذكاء الاصطناعى بجامعة\nبنها - بنها الجديدة - القليوبية\n\nNTI Port Said:مركز ابداع مصر الرقمية - تقاطع شارع\nالحرية وشارع 10 - بجوار كليه الهندسة جامعة بورسعيد - بورفؤاد\n\nNTI Fayoum:مركز ابداع مصر الرقمية - بداخل جامعة\nالفيوم - بجوار مبنى كلية التربية - حى الجامعة - الفيوم\n\nNTI Asyut:مركز ابداع مصر الرقمية كرياتيفا المعهد القومي للاتصالات بجامعة أسيوط التكنولوجية - القرية الذكية - طريق أسيوط القاهرة الصحراوي الشرقى - مدينة أسيوط الجديدة - محافظة أسيوط"
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI Contact and Locations",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_005",
+    "question": "Where is the NTI Knowledge City campus located, and what key technology areas does it focus on?",
+    "ground_truth": "The NTI Knowledge City campus is located in the New Capital, Egypt (Address: B04 Knowledge City). It promotes innovation and research in embedded systems, artificial intelligence, Internet of Things (IoT), and big data, and includes specialized labs in wireless mobile generations, mobile phone technology, integrated communication systems, and information security in telecommunications.",
+    "reference_chunk_ids": [
+      "initiative-637fa80ee9f5279ba004-76c3b81b07b13d4d",
+      "initiative-a12a2bb98b4b1daa19f0-db9c7c99f50ccdd8"
+    ],
+    "reference_contexts": [
+      "-01.jpg)\n![](https://www.nti.sci.eg/images/sites/smart/smart-02.jpg)\n![](https://www.nti.sci.eg/images/sites/smart/smart-03.jpg)\n\nKnowledge City Campus\n\nNTI Knowledge City campus is located in the New Capital,Egypt.\nThis campus is a hub for knowledge-based industries, and\neducational facilities. The campus works to promote innovation and\nresearch in specific areas such as embedded systems, artificial\nintelligence, Internet of Things (IoT), and big data, to serve the\ninformation and communications technology industry.\n\nThe campus includes various laboratories specialized in the\ntelecommunications fields, including wireless mobile generations,\nmobile phone technology, integrated communication systems, and\ninformation security in telecommunications, among other modern\ncommunication areas.\n\nThese laboratories contribute to providing a modern and advanced\neducational and research environment.\n\nThis campus is embraced smart systems with latest global\ntechnologies. The Building Management Systems (BMS) is applied for\neffective utilization, installed to monitor and control a\nbuildings technical systems and services.\n\nThe campus offers opportunities to the industrial companies those\nare operating in the field of telecommunications and information\ntechnology to be located in one place. This service will foster\nthe collaboration and knowledge exchange among them.\n\nMoreover, the campus plays a pivotal role in providing job\nopportunities to the youth in the global national and\ninternational ICT companies those operate in the capital city.\nThese companies are expanding to establish centers of excellence,\nand big data centers to invest in Egypt.\n\n![](https://www.nti.sci.eg/images/sites/capital/1.jpg)\n![](https://www.nti.sci.eg/images/sites/capital/3.jpg)\n![](https://www.nti.sci.eg/images/sites/capital/2.jpg)\n\nCreativa Innovation HUBS\n\n![](https://www.nti.sci.eg/images/sites/creativa/creativa-plan.jpg)",
+      "NTI Contact and Locations > NTI Contact and Locations\n\n# Contact Us\n\nNasr City\n\nAddress:5 Mahmoud El Miligui Street, 6th district\n- Nasr City. Cairo - Egypt.\n\nTelephone:24048561 - 23892143 - 23892137\n\nFax:23892092\n\nSmart Village\n\nAddress:KM\n28, Cairo Alexandria Desert Road - Building B147 - Smart Village.\nEgypt.\n\nTelephone:35342423\n- 35342424 - 35342452\n\nFax:35342483\n\nNew Capital\n\nAddress:B04\nknowledge City.\n\nCreativa\n\nNTI Giza:مركز إبداع مصر الرقمية - ش أحمد زويل أمام\nكوبرى ثروت - بين السريات - الجيزة\n\nNTI Monufia:مراكز إبداع مصر الرقمية شارع استاد\nالجامعه بجوار المستشفى العسكري خلف حمام السباحه الأولمبي - شبين\nالكوم – المنوفية\n\nNTI Mansoura:مركز إبداع مصر الرقمية - جامعة المنصورة\n- بوابة توشكي - داخل مدينة الأمل - أمام كلية الفنون الجميلة -\nالمنصورة\n\nNTI Alexandria:مركز إبداع مصر الرقمية - 1 محمود سلامة\n- كوم الدكة غرب - العطارين - ميدان الشهداء - مبنى مركز حركة بريد\nالإسكندرية - الإسكندرية\n\nNTI Bani sweif:مراكز إبداع مصر الرقمية - القرية\nالتكنولوجية بجوار بوابات الكارتة - بنى سويف الجديدة\n\nNTI Minya:مراكز إبداع مصر الرقمية - الطريق الزراعي\nالقاهرة أسوان ـــ بداخل جامعة المنيا خلف كلية التربية النوعية –\nالمنيا\n\nNTI Qena:مركز إبداع مصر الرقمية - جامعة جنوب الوادي -\nبوابة الطلاب رقم 7 - بجوار مدرجات كلية التربية و مبنى التعليم\nالمفتوح - قنا\n\nNTI Sohag:مراكز إبداع مصر الرقمية - جامعة سوهاج -\nالكوامل – أمام كلية الهندسة - سوهاج\n\nNTI Aswan:مركز إبداع مصر الرقمية - جامعة أسوان مدينة\nصحاري - أول بوابة شمال بعد بوابة الجامعة الرئيسية مدخل الطلاب -\nأسوان\n\nNTI New Valley:مركز إبداع مصر الرقمية - ديوان عام\nمحافظة الوادى الجديد - الوادى الجديد/ مدينة الخارجة\n\nNTI Banha:مركز إبداع مصر الرقمية - بجانب طريق القاهرة\nالإسكندرية الزراعى - خلف كلية الحاسبات والذكاء الاصطناعى بجامعة\nبنها - بنها الجديدة - القليوبية\n\nNTI Port Said:مركز ابداع مصر الرقمية - تقاطع شارع\nالحرية وشارع 10 - بجوار كليه الهندسة جامعة بورسعيد - بورفؤاد\n\nNTI Fayoum:مركز ابداع مصر الرقمية - بداخل جامعة\nالفيوم - بجوار مبنى كلية التربية - حى الجامعة - الفيوم\n\nNTI Asyut:مركز ابداع مصر الرقمية كرياتيفا المعهد القومي للاتصالات بجامعة أسيوط التكنولوجية - القرية الذكية - طريق أسيوط القاهرة الصحراوي الشرقى - مدينة أسيوط الجديدة - محافظة أسيوط"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "medium",
+    "initiative": "NTI – National Telecommunication Institute | NTI Contact and Locations",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_006",
+    "question": "ما هي الأقسام العلمية الخمسة في المعهد القومي للاتصالات؟",
+    "ground_truth": "يضم المعهد القومي للاتصالات خمسة أقسام علمية هي: قسم تخطيط الشبكات (Network Planning Department)، قسم الحاسبات والنظم (Computers and Systems Department)، قسم الإلكترونيات (Electronics Department)، قسم الإرسال (Transmission Department)، وقسم التبادل والحركة (Switching and Traffic Department).",
+    "reference_chunk_ids": [
+      "initiative-cdd4e33066c5b61746ba-816eeb842d8fed58",
+      "initiative-cdd4e33066c5b61746ba-bd6186f4c28383ef",
+      "initiative-cdd4e33066c5b61746ba-b3b4e2060cf1fc5c",
+      "initiative-cdd4e33066c5b61746ba-e63ee99276fa49a8",
+      "initiative-cdd4e33066c5b61746ba-2071308d377791de"
+    ],
+    "reference_contexts": [
+      "NTI Scientific Departments > NTI Scientific Departments\n\n# Scientific Departments\n\n##### NTI consists of five scientific departments which have a group of experts and scientists.\n\n## Network Planning Department\n\nThe Network Planning department plays a critical role in\nensuring the efficient and reliable operation of a\ntelecommunication networks.\n\nSome of the key activities that a Network Planning\ndepartment undertake:\n\nNetwork Design and Optimization\n\n* Capacity Planning, Network topology design, Resource\n  allocation, and Technology selection.\n\nNetwork Deployment\n\n* Planning and arranging for the installation of new\n  network infrastructure.\n* Making certain that new hardware is compatible with\n  current networks.\n* Validating and testing newly deployed networks.\n\nSafety Monitoring and Performance Management\n\n* Regularly keeping a close watch on network performance\n  and seeing possible issues, taking remedial measures to\n  address problems with network performance, Reporting to\n  regulating authorities and operators on network safety\n  measures, and Ensuring compliance with all relevant\n  regulations and standards.\n\nNetwork Security\n\n* Recognizing and evaluating threats to network security.\n* Creating and carrying out security guidelines and\n  protocols.\n\nCompliance and Regulatory Affairs\n\n* Ensuring compliance with all relevant regulations and\n  standards and Preparing reports and documentation for\n  regulatory agencies.\n\nThe Department has academic members who work in several\nresearch fields such as:\n\n* Design and evaluate the performance of computer networks.\n* Wireless and mobile networks security planning and\n  optimization.\n* Wireless and mobile networks security.\n* Green communication networks.\n* Cloud computing.\n* Cognitive Radio.\n\nFor more information, you can contact\n[NetworkDept@nti.sci.eg](mailto:NetworkDept@nti.sci.eg)\n\n",
+      "## Computers and Systems Department\n\nThe Computers and Systems Department is interested in\neverything new in many computer areas related to information\ntechnology, including multiple operating systems, whether\nWindows Server or Linux, computer programming and\napplications, typical and modern computer networks and their\nsecurity, building cloud computing and virtual systems, as\nwell as programming modern networks and their applications,\nwhether automatic control using Software-defined programming\nor artificial intelligence.\n\nThe department provides the consultation and training for\nboth the graduate and the undergraduate engineers in these\nfields.\n\nThe Computers and Systems Department acting on:\n\n* Academic, applied and practical training in the fields of\n  cloud computing, data security, networks, various\n  operating systems, artificial intelligence and data\n  analysis.\n* Supervising, operating and maintaining the institute’s\n  networks in its various branches.\n* Follow up on diploma server services and exam work on the\n  LMS.\n\nThe Department has academic members who work in several\nresearch fields such as:\n\n* Cloud Computing.\n* Machine learning, artificial intelligence and data mining.\n* Multimedia Communication.\n* Information Security.\n* Internet of Things (IoT).\n* Smart cites & their applications.\n\nFor more information, you can contact\n[computer\\_dept@nti.sci.eg](mailto:computer_dept@nti.sci.eg)\n\n",
+      "## Electronics Department\n\nThe Department of Electronics focuses on applied and\nscientific research in the field of design and engineering\nof communications electronics. The department supports and\ncooperates with the local industry and provides high-level\ntraining programs in the field of electronics design, such\nas embedded systems, integrated circuit design (IC. Design)\n, and printed circuits board (PCB), in addition to assistive\ntechnologies such as Artificial Intelligence (AI) and the\nInternet of Things (IoT). The department plays a pivotal\nrole in the country in designing and manufacturing printed\ncircuits board with single/double layers with high quality\nthrough Printed circuits laboratory. The department plays\nimportant role in the field of Robotics.\n\nElectronics Department acting on:\n\n* Design, manufacture and measurement of printed electronic\n  circuits.\n* Design, program, test and develop the tracking device.\n\nThe Department has academic members who work in several\nresearch fields such as:\n\n* Integrated Circuit Design (IC design).\n* Printed Circuit Board (PCB).\n* Embedded systems.\n* Artificial Intelligence (AI).\n* Internet of things (IoT).\n\nFor more information, you can contact\n[Electronics.Dept@nti.sci.eg](mailto:Electronics.Dept@nti.sci.eg)\n\n",
+      "## Transmission Department\n\nThe department's interests focus on transmission systems and\ntransmission technologies. It offers continuous education\nand professional training for telecommunication engineers\nespecially in the optical and microwave communication\ndomains. The department also offers consultation for\ncompanies operating microwave and optical systems.\n\nThe department has several laboratories for practical\ntraining: FTTx lab equipped with all necessary equipment and\ntools for field planning and testing, AirPON lab\ndemonstrating FTTH solution for congested areas with\ncomplete distribution network configuration; digital\ncommunication lab offering fundamental training for\ntelecommunication engineers equipped with PDH and SDH\ntesting equipment.\n\nTransmission Department acting on:\n\n* Training in the field of planning, implementation,\n  operation, and testing of optical fiber networks.\n* Implementing special courses for some government agencies\n  and private companies in the field of fiber systems and\n  microwave systems\n* Offers consultations in the field of telecommunications\n  systems using optical fibers and radio telecommunications\n  systems,\n\nThe Department has academic members who work in several\nresearch fields such as:\n\n* 6G Reconfigurable intelligent surface.\n* TeraHertz communication and sensing.\n* AI in 6G and MIMO antenna.\n\nFor more information, you can contact\n[Transmission.Dept@nti.sci.eg](mailto:Transmission.Dept@nti.sci.eg)\n\n",
+      "## Switching and Traffic Department\n\nThe Switching and Traffic department studies\ntelecommunications networks and systems. The department’s\nfaculty and engineers actively participate in the areas of\nresearch, consultancy and training.\n\nThe department offers consultancy services covering a range\nof telecommunications aspects like data and voice networks,\nunified communications, and converged infrastructure. The\nconsultancy process involves:\n\n* Assessing the client's current systems, networks,\n  hardware, software, and integration capabilities,\n  alongside evaluating organizational needs, user\n  requirements, budget constraints, and future expansion\n  plans.\n* Evaluating and recommending technologies, solutions, and\n  vendors based on client needs.\n* Designing and implementing customized solutions to align\n  with client goals and technical requirements, with\n  assistance provided in implementation planning, vendor\n  selection, and project management for smooth deployment.\n* Monitoring and optimizing performance along with risk\n  management and security measures implementation to ensure\n  the protection of client networks against various threats.\n* Training on new technologies is offered if required.\n\nThe department encompasses comprehensive curricula designed\nto equip individuals with the knowledge, skills, and\ncompetencies required to excel in various roles within the\nindustry.\n\nThe Department has academic members who work in several\nresearch fields such as:\n\n* Telecommunications Networks Signaling.\n* VoIP and Beyond.\n* Network and Data Security (Cyber Security).\n* Internet of Things (IoT).\n* Artificial Intelligent (AI) and Machine Learning (ML).\n* Machine Unlearning.\n* Smart Utilities.\n* Vehicular Communications.\n* Intelligent Reflective Surface (IRS) in Cellular\n  Communications.\n* Augmented Reality (AR).\n\nFor more information, you can contact\n[SwitchingDepartment@nti.sci.eg](mailto:SwitchingDepartment@nti.sci.eg)"
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "medium",
+    "initiative": "NTI Scientific Departments",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_007",
+    "question": "What are the three certification levels offered by the Huawei ICT Academy at NTI?",
+    "ground_truth": "The Huawei ICT Academy offers three certification levels: Huawei Certified ICT Associate (HCIA), Huawei Certified ICT Professional (HCIP), and Huawei Certified ICT Expert (HCIE).",
+    "reference_chunk_ids": [
+      "initiative_section-16cd48803b7cf10bf97f-a85e2f3e7dbca9e1"
+    ],
+    "reference_contexts": [
+      "NTI International Academies > Huawei ICT Academy offers three levels of certification: Huawei Certified ICT Associate (HCIA), Huawei Certified ICT Professional (HCIP), and Huawei Certifie...\n\nHuawei ICT Academy offers three levels of\ncertification: Huawei Certified ICT Associate\n(HCIA), Huawei Certified ICT Professional (HCIP),\nand Huawei Certified ICT Expert (HCIE)\n\n![](https://www.nti.sci.eg/images/academy/new/huwai.png)"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI International Academies",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_008",
+    "question": "ما هو كود تراك Agentic AI Developer في مبادرة HireReady، وكم مدة الجزء التقني فيه، ومن هم الخريجون المؤهلون للتقديم عليه؟",
+    "ground_truth": "كود تراك Agentic AI Developer في HireReady هو I017، ومدة الجزء التقني فيه 294 ساعة. المؤهلون للتقديم هم خريجو: هندسة الاتصالات والإلكترونيات، وهندسة الحاسبات، وعلوم (علوم الحاسب والإحصاء والرياضيات)، والحاسبات والمعلومات، والحاسبات والذكاء الاصطناعي، والحاسبات وعلوم البيانات.",
+    "reference_chunk_ids": [
+      "track-52299325bafd98b81dce-5490fd71a248dca5"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – HireReady > Artificial intelligence > Agentic AI Developer\n\n# Agentic AI Developer   Code: I017\n\n![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/I017.jpg)\n\n## Part 1: Technical Program - Duration: 294 Hours.\n\n### Objectives:\n\n* This program is designed to prepare AI graduates for the job market by equipping them with the practical skills needed to build real-world Agentic AI systems. Through hands-on training in LLMs, NLP, RAG, tool integration, and multi-agent frameworks, participants gain the industry-ready expertise required to develop autonomous AI agents and succeed in modern AI engineering roles.\n\n### Who May Apply?\n\n* Graduates of:\n  + Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.\n  + Engineering of Science (Computer Science, Statistics and Mathematics).\n  + Computing and Informatics.\n  + Computing and Artificial Intelligence.\n  + Computing and Data Science.\n\n### Contents:\n\n* Introduction to Agentic AI.\n* Agentic AI ecosystem and toolchains.\n* NLP Foundations for Agentic Systems.\n* NLP as the \"engine\" of Agentic AI.\n* Text preprocessing & pipelines.\n* LLM Fundamentals & Transformer Architecture.\n* Encoder–Decoder vs Decoder-only architectures.\n* Attention, self-attention, multi-head attention, Positional encoding.\n* Model selection: GPT, LLaMA, Mistral, Phi, Qwen.\n* Prompt Engineering for NLP & Agents.\n* Tools, Skills & Function Calling.\n* Memory Systems & Vector Databases.\n* Reasoning, Planning & Task Decomposition.\n* LLM-driven planning algorithms.\n* Multi-Agent Systems.\n* RAG (Retrieval-Augmented Generation) for NLP Agents.\n* Text Workflows & Document Intelligence.\n* Software Engineering for Agentic AI Systems.\n* Building Agents with LangChain.\n* Autonomous Agents & Self-Improving Systems.\n* NLP Automation & External Integration.\n* Agents for Data Engineering & Machine Learning.\n* Agent Frameworks such as (LangChain, LangGraph ..etc)\n* Model Context Protocol (MCP)\n* AI Safety and Guardrails such as ( Prompt Injection, Jailbreak Attacks , Data Leakage )\n* Deployment, Scaling & Monitoring.\n* Capstone Projects.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": "Agentic AI Developer"
+  },
+  {
+    "question_id": "RAG_EVAL_009",
+    "question": "Which bank partnered with NTI to provide laptop financing under the ProGIG initiative?",
+    "ground_truth": "NTI signed a cooperation protocol with Nasser Social Bank (بنك ناصر الاجتماعي) to finance laptops for freelancers who are graduates or trainees of MCIT initiatives and affiliated entities under the ProGIG initiative.",
+    "reference_chunk_ids": [
+      "initiative-079a92a1c94e0dcdc535-01ab5cbe9b67a351"
+    ],
+    "reference_contexts": [
+      "NTI ProGIG Laptop Initiative > NTI ProGIG Laptop Initiative\n\n#### مبادرة تمويل اللاب توب\n\n#### ProGIG\n\nجهازك خطوتك الاولي نحو عالم العمل الحر في مجال الاتصالات وتكنولوجيا المعلومات.\n\nفي ضوء استراتيجية وزارة الاتصالات وتكنولوجيا المعلومات لتحقيق رؤية \"مصر الرقمية\"، يُعد تحفيز العمل الحر عبر الإنترنت أولوية وطنية، ويتطلب ذلك امتلاك الشباب لجهاز لاب توب كأداة أساسية للتمكين الرقمي، والتعلم، وتنفيذ المهام، والانخراط في سوق العمل الحر بكفاءة.\n\nابرم المعهد القومي للاتصالات بروتوكول التعاون مع بنك ناصر الاجتماعي نحو تقديم الدعم للمستفدين من العاملين بمجال العمل الحر من خريجي ومتدربي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة من خلال تمويل أجهزة لاب توب للمستفيدين وفقا للقواعد والشروط الموضحة.\n\n![](https://www.nti.sci.eg/ProGIG/images/logo-banner.png)\n\n##### المستفيدين:\n\n* العاملين بمجال العمل الحر من خريجي ومتدربي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة.\n\n##### محددات التمويل:\n\n* الحد الأقصى للتمويل 65.000 جنية.\n* العائد السنوي 16%.\n* مدة التمويل سنتان.\n* خصم 50% من قيمة المصروفات الإدارية.\n* يتم تمويل أجهزة اللاب توب فقط ولا يجوز تمويل العميل بأكثر من جهاز واحد من خلال المبادرة.\n\n"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI ProGIG Laptop Initiative",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_010",
+    "question": "إيه الإيميل اللي أبعتله لو عايز أصحح بياناتي أو أغير رغباتي في منحة HireReady؟ وماذا يحدث عند تعديل الرغبات؟",
+    "ground_truth": "لتصحيح البيانات أو تغيير الرغبات في منحة HireReady يجب إرسال بريد إلكتروني إلى D4m@nti.sci.eg متضمناً الاسم بالكامل والرقم القومي. وعند تغيير الرغبات يتم طلب حذف جميع الرغبات أولاً ثم إدخال رغبات جديدة من نفس الحساب الشخصي، مع ملاحظة أن التعديلات تُعامل كتسجيل جديد اعتباراً من تاريخ التعديل.",
+    "reference_chunk_ids": [
+      "faq_pair-5747c0ba7d414ec11abf-639e1591de6e87a3",
+      "faq_pair-f3f43037c23ad3624f46-527fdcfc5cb187ff"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: What should I do if I entered incorrect information in the registration form and want to correct it?\nA: Send an email to [D4m@nti.sci.eg](mailto:D4m@nti.sci.eg) with your full name and national ID number, and follow-up will be done.",
+      "Frequently Asked Questions\n\nQ: How can I change my preferences?\nA: Send an email to [D4m@nti.sci.eg](mailto:D4m@nti.sci.eg) with your full name and national ID number, requesting the deletion of all preferences. After that, you can enter new preferences using the same personal account. Please note that modifications will be treated as a new registration starting from the date of the modifications."
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_011",
+    "question": "What is the total and technical duration of the Big Data Essentials track in DEY Upskilling, and what core technologies does it cover?",
+    "ground_truth": "Big Data Essentials in DEY Upskilling has a total duration of 72 hours, including a 60-hour technical module, with no prerequisites (NA). It covers Linux essentials for Hadoop platforms, Python programming (including pandas and Scikit-learn), Structured Query Language (SQL), and working on Hadoop big data platforms.",
+    "reference_chunk_ids": [
+      "track-9a86ba6860cc45cf7095-e63f14ccdf98301c"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – Upskilling Programs > Information Technology > Big Data Essentials\n\n# Big Data Essentials - Module Details\n\n### Module Name: Big Data Essentials (72 Hours)\n\n### Technical Module Duration: 60 Hours.\n\n### Module Description\n\n* This course is customized for Big Data essential knowledge. In this course, trainees learn the Linux essentials needed for Hadoop platforms. Then, they will learn Python programming and focuses on the history, features, and application fields of the Python language, the basic syntax and advanced usage of Python, and learning the modules frequently used in Python programming, such as pandas, and Scikit-learn. Additionally, it gives trainees a brief overview of how to process data using Structured Query Language (SQL). Finally, trainees will have an introduction to bigdata and work on Hadoop platforms.\n\n### Target Audience\n\n* Engineers (Communications and Electronics Department, Computer Engineering Department) graduates.\n* Information and Computer graduates.\n* Information Technology graduates.\n* Computer Science graduates.\n\n### Module Prerequisites\n\n* NA\n\n### Module Contents\n\n* Linux Essentials\n  + Command Line Skills.\n  + Navigating the File system.\n  + Overview of command line interface.\n  + Navigating file sand directories.\n  + Ownership and Permissions.\n* SQL Essentials\n  + Introduction to SQL.\n  + Creating Tables.\n  + Querying Data.\n  + Sorting Data.\n* Python for Data Analysis\n  + DATA Types, and Variables.\n  + Strings.\n  + Python Syntax.\n  + Jupyter Notebook.\n  + Number Types: Integers and Floats.\n  + Errors in Python.\n  + DATA structures of PYTHON.\n  + Functions and loops.\n  + Classes and Objects.\n  + Use Cases.\n* Introduction to Big Data.\n* Hadoop platform (HDFS, Zookeeper).\n\n"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – Upskilling Programs",
+    "track": "Big Data Essentials"
+  },
+  {
+    "question_id": "RAG_EVAL_012",
+    "question": "ما هي المجالات السبعة التي يغطيها معمل Cisco CCIE Mobile Lab في مصر؟",
+    "ground_truth": "يغطي معمل CCIE Mobile Lab في مصر سبعة مسارات تكنولوجية هي: CCIE Enterprise Infrastructure، وCCIE Enterprise Wireless، وCCIE Security، وCCIE Data Center، وCCIE Collaboration، وCCIE Service Provider، وCisco Certified DevNet Expert.",
+    "reference_chunk_ids": [
+      "initiative-6dba0c05703e843ee533-41d2a089ed8d0172"
+    ],
+    "reference_contexts": [
+      "#### Who Should Apply?\n\nIf you are:\n\n* An infrastructure designer or architect.\n* A senior network or security engineer.\n* A developer working on network automation (DevNet).\n* A driven IT professional aiming for global recognition.\n\nIf you are planning to travel to sit for the CCIE lab exam, now you can have it in Egypt.\n\n#### Why Egypt? Why Now?\n\nEgypt is rapidly becoming a regional hub for ICT talent. This initiative reflects MCIT and NTI’s commitment to providing world-class training, certification, and innovation pathways to youth and professionals across the country.\n\n#### The mobile lab will cover the following technology tracks:\n\n* CCIE Enterprise Infrastructure.\n* CCIE Enterprise Wireless.\n* CCIE Security.\n* CCIE Data Center.\n* CCIE Collaboration.\n* CCIE Service Provider.\n* Cisco Certified DevNet Expert."
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "NTI CCIE Mobile Lab",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_013",
+    "question": "When did NTI start the Cisco Networking Academy Program (CNAP), and when was it accredited as a Cisco Academy Training Center (CATC) for MENA?",
+    "ground_truth": "NTI started with the Cisco Networking Academy Program (CNAP) in 2001 as both a Regional and Local Academy, was accredited by Cisco Systems in July 2006 as a Cisco Academy Training Center (CATC) for the MENA region, and was selected in May 2012 as an Instructor Training Center (ITC) and Academy Support Center (ASC).",
+    "reference_chunk_ids": [
+      "initiative_section-5b89cfd593120a660153-a56d891a4e309c41"
+    ],
+    "reference_contexts": [
+      "NTI International Academies > NTI has started with Cisco Networking Academy Program (CNAP) since 2001 as both Regional and Local Academy.\n\nNTI has started with Cisco Networking Academy\nProgram (CNAP) since 2001 as both Regional and\nLocal Academy. NTI has been accredited by Cisco\nSystems in July 2006 as Cisco Academy Training\nCenter (CATC) for MENA region. NTI was selected by\nCisco Systems in May 2012 as an Instructor\nTraining Center (ITC) and Academy Support Center\n(ASC).\n\n![](https://www.nti.sci.eg/images/academy/new/cicso.png)"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "medium",
+    "initiative": "NTI International Academies",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_014",
+    "question": "كم عدد الساعات الإجمالية وساعات الجزء التقني لتراك UI/UX Design في مبادرة Creativa Innovation Hubs، وما المهارات التي يغطيها؟",
+    "ground_truth": "تبلغ مدة تراك UI/UX Design في Creativa Innovation Hubs إجمالي 120 ساعة، منها 90 ساعة للجزء التقني. ويغطي مراحل تصميم واجهة وتجربة المستخدم لتطبيقات الويب والموبايل بداية من البحث وتوليد الأفكار (research and ideation) والـ wireframing وحتى النماذج الأولية (prototyping) والتصميمات النهائية.",
+    "reference_chunk_ids": [
+      "track-f394568c785538c31e84-f59c55f67c829781"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – Creativa Innovation Hubs > i-Lance Tracks > UI/UX Design\n\n# UI/UX Design (120 Hours)\n\n## Part 1 Technical Part: UI/UX Design (90 Hours)\n\n### Module Description:\n\n* As a UI/UX Design Trainee, you will assist in creating intuitive and visually appealing user interfaces and seamless user experiences. You will be part of a design team working on both web and mobile applications, where you will learn the full process from research and ideation to final designs and prototypes.\n\n### Module Objectives:\n\n* These modules cover a comprehensive range of essential UI/UX design skills, from research and wireframing to prototyping and advanced topics. By the completion of the course, students should have the knowledge, practical experience, and confidence to begin working as a UI/UX designer or improve their design skills.\n\n### Target Audience:\n\n* **Aspiring UI/UX Designers:** Individuals who are new to UI/UX design and looking to start their career in the field.\n* **Graphic Designers Looking to Transition to UI/UX Design:** Professionals with a background in graphic design who want to expand their skill set and focus on digital design, especially user experience.\n* **Students or Recent Graduates in Related Fields:** Students or recent graduates who have studied fields such as graphic design, computer science, or marketing and are looking to specialize in UI/UX design.\n* **Freelancers and Digital Designers:** Independent designers or those working on contract who wish to specialize in UI/UX design or add this to their freelance portfolio.\n* **Marketing Professionals Seeking to Understand UX/UI:** Marketers and digital marketing professionals who want to deepen their understanding of user experience to enhance the marketing of digital products.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "factual",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – Creativa Innovation Hubs",
+    "track": "UI/UX Design"
+  },
+  {
+    "question_id": "RAG_EVAL_015",
+    "question": "How is the Cybersecurity Technologies and Operations track in CIT Career Launch structured across its two phases, and what roles does it prepare trainees for?",
+    "ground_truth": "Spanning six months (420 hours), Cybersecurity Technologies and Operations in CIT Career Launch is divided into two phases: an entry-level track covering system and network foundations, SOC essentials, cloud platforms, and penetration testing, and an advanced-level track focused on automation, SIEM, forensic analysis, secure coding, and compliance frameworks. It prepares trainees for SOC Analyst, IR Specialist, pen tester, and GRC roles.",
+    "reference_chunk_ids": [
+      "track-e4f26e9fafba385043df-50bb9eb522f8f18e"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – CIT Career Launch > Cybersecurity > Cybersecurity Technologies and Operations\n\n# Cybersecurity Technologies and Operations\n\n## Path to SOC Analyst, IR Specialist, pen tester and GRC Roles\n\n### Overview:\n\n* This intensive program offers a structured and hands-on journey through foundational and advanced cybersecurity concepts, tools, and practices. Designed for aspiring cybersecurity professionals, the course equips participants with essential knowledge in system administration, networks, cloud platforms, security operations, threat detection, incident response, penetration testing, and governance, risk, and compliance (GRC).\n* Spanning six months (420 hours), the program is divided into two phases:\n  + An entry-level track covering system and network foundations, SOC essentials, cloud platforms, and penetration testing.\n  + An advanced-level track focused on automation, SIEM, forensic analysis, secure coding, and compliance frameworks.\n* Each module blends theoretical learning with lab-based exercises and culminates in real-world capstone projects to ensure job readiness.\n* By the end of this program, participants will be prepared for industry-recognized job roles such as:\n  + SOC Analyst (Tier 1/2).\n  + Security Operations Specialist.\n  + Cybersecurity Auditor.\n  + Incident Response Analyst.\n  + Pen Tester.\n  + Information Security Engineer.\n  + GRC Associate.\n\n"
+    ],
+    "language": "en",
+    "question_type": "factual",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": "Cybersecurity Technologies and Operations"
+  },
+  {
+    "question_id": "RAG_EVAL_016",
+    "question": "ما هي المجالات الثلاثة الرئيسية في مبادرة CIT Career Launch وما الذي يميز فلسفة التدريب فيها؟",
+    "ground_truth": "تركز مبادرة CIT Career Launch على ثلاثة مجالات تكنولوجية رئيسية هي: الأمن السيبراني (Cybersecurity)، والـ DevOps، وشبكات الاتصالات (Telecom Networks). وما يميزها هو فلسفة التدريب متعدد الأدوار (multi-role training philosophy) التي تؤهل المتدرب لإتقان عدة أدوار وظيفية داخل نفس التخصص من خلال مشاريع واقعية بالتعاون مع شركاء الصناعة.",
+    "reference_chunk_ids": [
+      "initiative_section-8ed42956b1f142165d9e-f57214533920e928"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – CIT Career Launch > About the initiative\n\nThe CIT Career Launch Initiative is a national scholarship program launched under the Digital Egypt Youth (DEY) framework to accelerate digital talent development and support Egypt’s long-term digital transformation strategy. This six-month intensive training program is uniquely designed to equip Egyptian university graduates with the critical skills required to succeed in three pivotal technology fields: Cybersecurity, DevOps, and Telecom Networks.\n\nWhat sets this initiative apart is its multi-role training philosophy, enabling participants to gain competence in several job roles within their selected specialization. Through a rigorous curriculum developed in collaboration with many industry-leading partners, trainees will engage in real-world projects, guided by expert mentors and practitioners.\n\nThe program fosters a hands-on learning experience and prepares participants for dynamic careers in digital infrastructure and security. It delivers technical excellence, soft skill development including English Oral Communication, and industry-recognized certification, empowering graduates with both competence and confidence as they enter the workforce.\n\nBy developing a future-ready workforce and deepening collaboration between academia and industry, CIT Career Launch Initiative is a direct contribution to Egypt’s ambition to become a regional hub for ICT innovation and digital leadership."
+    ],
+    "language": "ar",
+    "question_type": "program_track_info",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_017",
+    "question": "What are the four specializations offered in the NTI Engineering Diploma?",
+    "ground_truth": "The Engineering Diploma offers four specializations: (1) Advanced Wireless Telecommunications Networks, (2) Networking and Infrastructure Technology, (3) Cybersecurity, and (4) Embedded Systems.",
+    "reference_chunk_ids": [
+      "initiative_section-b450a3142ebb60e38371-cc52d134d9894ec0"
+    ],
+    "reference_contexts": [
+      "NTI Postgraduate Diploma > Engineering Diploma\n\n# Engineering Diploma\n\n### Program aims\n\n* The program is intended for engineers working in the telecommunication sector to improve their knowledge and understanding in telecommunications and information engineering through four different specializations:\n  + Advanced Wireless Telecommunications Networks.\n  + Networking and Infrastructure Technology.\n  + Cybersecurity.\n  + Embedded Systems.\n* The program is offered as follows:\n  + First stage: First term – 15 weeks, 15 credit hours.\n  + Second stage: Second term – 15 weeks, 15 credit hours – including a 5 credit hours Graduation project.\n\n![](https://www.nti.sci.eg/dip/images/dip.jpg)\n\n* Attributes of the diploma program graduates, in general\n  + Apply the acquired knowledge in his/her profession.\n  + Identify professional problems and propose appropriate solutions for their problems.\n  + Master professional skills and use the most appropriate technological tools for improving professional practice.\n  + Communicate and lead teams through systemic professional work.\n  + Make decisions in the light of available information.\n  + Utilize available resources efficiently.\n  + Display awareness of his/her role in community development and environmental conservation.\n  + Realize of the need to develop him/hers self and engage in continuous education."
+    ],
+    "language": "en",
+    "question_type": "program_track_info",
+    "difficulty": "easy",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_018",
+    "question": "إيه التخصصات المتاحة في الدبلومة المهنية في الهندسة (Professional Diploma in Engineering)؟",
+    "ground_truth": "تتضمن الدبلومة المهنية في الهندسة ثلاثة تخصصات هي: الذكاء الاصطناعي وعلوم البيانات (Artificial Intelligence and Data Science)، وتطوير البرمجيات المدعوم بالذكاء الاصطناعي (AI-Powered Software Development)، والأمن السيبراني التطبيقي (Applied Cybersecurity).",
+    "reference_chunk_ids": [
+      "initiative_section-8074e22f9b15aee16a5b-cf081aeab0b199e0"
+    ],
+    "reference_contexts": [
+      "NTI Postgraduate Diploma > Professional Diploma in Engineering\n\n# Professional Diploma in Engineering\n\n### Program aims\n\n* The program aims to enhance the scientific and practical proficiency of ambitious professionals. It is designed for those seeking to develop their skills, improve their career prospects, and actively contributes to digital transformation through three specializations:\n  + Artificial Intelligence and Data Science.\n  + AI- Powered Software Development.\n  + Applied Cybersecurity.\n* For Artificial Intelligence and Data Science and AI- Powered Software Development, the program is offered as follows:\n  + First stage: First term – 15 weeks, 15 credit hours.\n  + Second stage: Second term – 15 weeks, 15 credit hours – including a 5 credit hours Graduation project.\n* For Applied Cybersecurity, the program is offered as follows:\n  + First stage: First term – 15 weeks, 12 credit hours.\n  + Second stage: Second term – 15 weeks, 12 credit hours – including a 4 credit hours Graduation project.\n\n![](https://www.nti.sci.eg/dip/images/dip.jpg)\n\n* Attributes of the Professional Diploma in Engineering, in general\n  + Apply acquired knowledge effectively in their profession.\n  + Identify professional problems and propose appropriate solutions.\n  + Master professional skills and utilize the most suitable technological tools to enhance professional practice.\n  + Communicate effectively and lead teams through systematic professional work.\n  + Make informed decisions based on available information.\n  + Utilize resources efficiently.\n  + Demonstrate awareness of their role in community development and environmental conservation.\n  + Recognize the need for self-development and engage in continuous education."
+    ],
+    "language": "ar",
+    "question_type": "program_track_info",
+    "difficulty": "easy",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_019",
+    "question": "What Cisco certification exam does the CCNA v7 – Routing and Switching track prepare trainees for, and what are its main objectives?",
+    "ground_truth": "The CCNA v7 – Routing and Switching track prepares learners to take the Cisco CCNA certification exam (200-301). Its main objectives include building small networks, understanding network addressing, implementing basic and advanced configurations on switches and routers, explaining enterprise wireless topologies, securing wired and wireless networks, and explaining WAN technologies.",
+    "reference_chunk_ids": [
+      "track-7807583b65ceface176b-5ed46fe450503069"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – Creativa Innovation Hubs > Network and Security > CCNA-Routing and Switching\n\n# CCNA v7 – Routing and Switching (120 Hours)\n\n## Part 1 Technical Part: CCNA v7 – Routing and Switching (90 Hours)\n\n### Scope:\n\n* This curriculum provides a comprehensive introduction to the networking\n  field and in-depth exposure to fundamental networking. With the support of\n  video and rich interactive media, participants learn, apply and practice\n  CCNA knowledge and skills through a series of in-depth hands-on experiences\n  and simulated activities that reinforce their learning. Upon completion of\n  this course, learners will be prepared to take the Cisco CCNA certification\n  exam (200-301).\n\n### Objectives:\n\n* Build small Networks.\n* Understand different addresses used in the data networks.\n* Implement basic and advanced configurations to the network switches and\n  routers.\n* Explain how wireless topologies work in an enterprise network.\n* Explain how to secure both wired and wireless networks.\n* Explain the different WAN technologies with the requirements for an\n  efficient and secured Internet connection.\n\n### Target Audience:\n\n* Engineers (Communications and Electronics Department, Computer Engineering\n  Department) graduates.\n* Information and Computer graduates.\n* Information Technology graduates.\n* Computer Science graduates\n\n"
+    ],
+    "language": "en",
+    "question_type": "program_track_info",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – Creativa Innovation Hubs",
+    "track": "CCNA-Routing and Switching"
+  },
+  {
+    "question_id": "RAG_EVAL_020",
+    "question": "ما هو محتوى الجزء التقني (60 ساعة) في تراك Odoo ERP Functional وما هي الشهادة/الامتحان المتاح بعد إتمامه؟",
+    "ground_truth": "يغطي الجزء التقني (60 ساعة) في تراك Odoo ERP Functional: مقدمة في ERP/Odoo، والمشتريات والتوريد (Purchase and Procurement)، والمبيعات وإدارة علاقات العملاء (Sales and CRM)، وإدارة المشاريع وسجلات الوقت (Project Management & Timesheets)، وإدارة المخزون (Inventory Management)، والتصنيع (MRP-Manufacturing & Shop Floor)، والموارد البشرية (Human Resources)، والمحاسبة والفواتير (Accounting and Invoicing)، ودراسة حالة (Case Study). وبعد إتمامه يحصل المتدرب على شهادة إتمام تمنحه دخولاً مجانياً لامتحان Odoo Student Diploma Exam.",
+    "reference_chunk_ids": [
+      "track-d49000517384b3430ab5-1502535258fa48a6",
+      "track-d49000517384b3430ab5-11f96b08ada3b926"
+    ],
+    "reference_contexts": [
+      "NTI ERP Courses > NTI - Odoo for Digital Transformation Courses > Odoo ERP Functional\n\n# Odoo ERP Functional\n\n### Scope\n\n* Odoo plays a significant role in the market as a comprehensive, open-source suite of business applications catering to various organizational needs. This training course outline provides a comprehensive framework to ensure effective learning and understanding of Odoo’s functionalities. By the end of the course, participants will be empowered to effectively utilize Odoo ERP functionalities to boost organizational performance and drive success. Participants who complete the course will receive a certificate of completion, signifying their understanding of Odoo ERP's functional scope, giving them free access to the Odoo Student Diploma Exam.\n\n### Objectives\n\n* To equip participants with the knowledge and skills to effectively utilize Odoo ERP functionalities across various business processes.\n* Provide hands-on experience in configuring and using the Odoo ERP system, allowing participants to apply learned concepts in real-world cases.\n* Develop necessary skills in different business aspects using Odoo.\n* Facilitate understanding of data analytics and reporting tools within Odoo to enable informed decision-making.\n* Train participants on how to customize Odoo functionalities to suit specific organizational requirements and workflows.\n\n### Target Audience\n\n* Graduates of universities from colleges of (Accounting, Finance, Management Information Systems, and Business Administration) with a maximum of 3 years of graduation.\n* Fourth-year students in universities from (Accounting, Finance, Management Information Systems, and Business Administration).\n\n",
+      "### Prerequisites\n\n* Fresh Graduate (Maximum 3 Years).\n* English Level (Good) at Least.\n* Acceptable personal skills.\n* Ability to learn.\n* Basic Computer Literacy.\n* Watch the attached link to the Odoo Tutorial Video before the technical interview.\n  <https://www.odoo.com/slides/getting-started-15>\n\n### Job Profile\n\n* Odoo ERP Implementer.\n\n## Part 1-Technical Part: Odoo ERP Functional (60 Hours)\n\n### Course Content\n\n* Introduction to ERP/Odoo.\n* Odoo ERP Purchase and Procurement.\n* Odoo ERP Sales and CRM.\n* Odoo Project Management & Timesheets.\n* Odoo ERP Inventory Management.\n* Odoo ERP MRP-Manufacturing & Shop Floor.\n* Odoo Human Resources.\n* Odoo ERP Accounting and Invoicing.\n* Case Study.\n\n## Part 2-Essential Soft Skills for Lasting Career Success (30 Hours)\n\n### Scope\n\n* In today's competitive job market, technical skills alone often aren't enough to secure and thrive in a career. Candidates with strong soft skills contribute essentially to a positive work environment and enhance productivity and career advancement opportunities. This course will support participants to improve their employability, adapt to evolving work environments, and build fulfilling careers in their chosen fields.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "program_track_info",
+    "difficulty": "medium",
+    "initiative": "NTI ERP Courses",
+    "track": "Odoo ERP Functional"
+  },
+  {
+    "question_id": "RAG_EVAL_021",
+    "question": "What Huawei certification exams do the ETA Huawei Big Data Associate, Cloud Computing, and Master 5G tracks prepare learners for?",
+    "ground_truth": "In NTI–Huawei ETA, Huawei Big Data Associate prepares learners for Huawei certification exam H13-711, Cloud Computing (HCIA - Cloud Service) prepares learners for exam H13-511, and Master 5G Mobile Network Technology with HCIA-5G prepares learners for exam H35-660.",
+    "reference_chunk_ids": [
+      "track-82317c309c1e7f7d9268-812661a676b9f1f5",
+      "track-1eefe55adf0b697aa098-604c5631349ff826",
+      "track-6c83b7222a909fab12fd-f6646906ba006da2"
+    ],
+    "reference_contexts": [
+      "NTI–Huawei Egyptian Talents Academy (ETA) > NTI - Huawei Egyptian Talents Academy Courses > Huawei Big Data Associate\n\n# Huawei Big Data Associate\n\n## Module Duration: 80 Hours as follows:\n\n### Module Description:\n\n* The future of big data appears promising to provide huge opportunities in\n  the Job market due to the immense need for big data professionals. This\n  program provides a comprehensive introduction to big data technologies. The\n  trainee learns how to Store, manage, and analyze unstructured data, Select\n  the correct big data stores for disparate data sets Process large data sets\n  using Hadoop and Spark to extract value, Query large data sets with Hive,\n  Plan and implement a big data strategy for your organization. . Upon\n  completion of this course, learners will be prepared to take the\n  **Huawei certification exam (H13-711)**.\n\n### Target Audience:\n\n* Engineers (Communications and Electronics Department, Computer Engineering\n  Department) graduates / students.\n* Information and Computer graduates/ students.\n* Information Technology graduates/ students.\n* Computer Science graduates / students.\n\n### Module Prerequisites:\n\n* There are no prerequisites for this course. Learners are expected to have\n  the following skills:\n  + Basic computer literacy.\n  + Basic PC operating system navigation skills.\n  + Basic internet usage skills.\n\n",
+      "NTI–Huawei Egyptian Talents Academy (ETA) > NTI - Huawei Egyptian Talents Academy Courses > Cloud Computing\n\n# Cloud Computing\n\n## Module Duration: 70 Hours as follows:\n\n### Module Description:\n\n* Huawei Certified ICT Associate - Cloud Service (HCIA - Cloud Service) is\n  designed for frontline engineers at Huawei local offices and representative\n  offices, and enthusiasts of Huawei Cloud services. An HCIA - Cloud Service\n  engineer can create an IT architecture using common compute, storage, and\n  network cloud services. After completing this course, you will understand\n  the key concepts of cloud computing services. You will know how to use and\n  manage cloud services to construct a cloud infrastructure. Upon completion\n  of this course, learners will be prepared to take the\n  **Huawei certification exam (H13-511)**.\n\n### Target Audience:\n\n* Engineers (Communications and Electronics Department, Computer Engineering\n  Department) graduates / students.\n* Information and Computer graduates/ students.\n* Information Technology graduates/ students.\n* Computer Science graduates / students.\n\n### Module Prerequisites:\n\n* There are no prerequisites for this course. Learners are expected to have\n  the following skills:\n  + Basic computer literacy.\n  + Basic PC operating system navigation skills.\n  + Basic internet usage skills.\n\n",
+      "NTI–Huawei Egyptian Talents Academy (ETA) > NTI - Huawei Egyptian Talents Academy Courses > Master 5G Mobile Network Technology with HCIA-5G\n\n# Module Title: Master 5G Mobile Network Technology with HCIA-5G\n\n## Module Duration: 70 Hours\n\n### Module Description:\n\n* This course structure delivers a comprehensive exploration of mobile network\n  generations, covering fundamental concepts, technological advancements, and\n  their practical applications essential for engineers in the mobile\n  communication field. Moreover, this course focuses on understanding the\n  evolution of 5G technology, learning about the architecture and essential\n  technologies behind 5G networks, exploring how 5G can be combined with new\n  technologies for innovative applications, understanding the fundamental\n  services and their applications in a 5G context, and finally the 5G\n  industrial applications and solutions. Upon completion of this course,\n  learners will be prepared to take the\n  **Huawei certification exam (H35-660)**.\n\n### Target Audience:\n\n* Engineers (Communications and Electronics Department) graduates / students.\n* Faculty of Navigation Sciences and Space Technology - graduates/ students.\n\n### Module Prerequisites:\n\n* There are no prerequisites for this course. Learners are expected to have\n  the following skills:\n  + Basic understanding of general telecommunications concepts and mobile\n    communication principles is recommended.\n\n"
+    ],
+    "language": "en",
+    "question_type": "program_track_info",
+    "difficulty": "hard",
+    "initiative": "NTI–Huawei Egyptian Talents Academy (ETA)",
+    "track": "Huawei Big Data Associate | Cloud Computing | Master 5G Mobile Network Technology with HCIA-5G"
+  },
+  {
+    "question_id": "RAG_EVAL_022",
+    "question": "ما هو كود تراك Next-Generation Telecom Engineer في HireReady وما هي أهم الموضوعات والأهداف التي يغطيها؟",
+    "ground_truth": "كود التراك هو W004 (مدة الجزء التقني 294 ساعة). تشمل أهدافه: Path to O-RAN، وRAN Functional Splits، وSplit 7.2x for O-RAN، وO-RAN Virtualization، وNon & Near RT RIC، وSlicing in O-RAN. ويغطي محتواه: مسح لشبكات المحمول (AMPS, GSM, UMTS, HSPA, LTE)، ومكونات ومعمارية شبكات 5G، ومفاهيم السحابة والمحاكاة الافتراضية والحاويات، وتطور Open RAN من المحطات التقليدية وvRAN إلى Open RAN.",
+    "reference_chunk_ids": [
+      "track-0a36775fa5e67f10c2ce-93edfd3e1ec1cf00"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – HireReady > Telecom Engineering > Next-Generation Telecom Engineer\n\n# Next-Generation Telecom Engineer   Code: W004\n\n![](https://www.nti.sci.eg/dey/pages/modules/images/tracks/W004.jpg?ver=2.00)\n\n## Part 1: Technical Program - Duration: 294 Hours.\n\n### Objectives:\n\n* Path to O-RAN, RAN Functional Splits.\n* Split 7.2x for O-RAN,\n* O-RAN Virtualization.\n* Non & Near RT RIC.\n* Slicing in O-RAN.\n\n### Prerequisites:\n\n* Electronics and Communications Engineers\n* Computer Engineers\n\n### Contents:\n\n1. Mobile Networks survey (AMPS, GSM, UMTS, HSPA, LTE).\n2. The Main components of a 5G Network Architecture, Technologies and applications.\n3. Cloud, virtualization and Containerization concepts.\n4. Open RAN:\n\n* Section 1: Design Goals of Open RAN\n* Section 2: Evolution to Open RAN\n  + Traditional Basestation Architecture.\n  + Evolution to the Contemporary Basestation.\n  + Evolution to Virtualized RAN (vRAN).\n  + From Virtualized RAN (vRAN) towards Open RAN.\n  + Difference Between Distributed RAN and Centralized RAN.\n  + Difference Between Centralized RAN and Cloud RAN.\n  + Path to 5G Open RAN: Horizontal Dis-aggregation.\n* Section 3: RAN Splits-Logical View\n  + Different RAN Functional Splits.\n  + RAN Split Option 1.\n  + RAN Split Option 2.\n  + RAN Split Option 8.\n  + RAN Split Option 6.\n  + RAN Splits Logical View.\n  + Option 7.2x for Open RAN.\n  + Enhanced CPRI (e-CPRI) Protocol.\n* Section 4: Overview of O-RAN Architecture\n  + Difference Between Open RAN and O-RAN.\n  + Control Plane & User Plane Dis-aggregation in O-RAN.\n  + Entities & Interfaces Introduced in O-RAN Alliance Architecture Functions.\n  + Options for Aggregation of O-RAN Nodes.\n  + O-RAN Control Loops.\n  + Major Entities in O-RAN Ecosystems.\n* Section 5: Virtualization techniques for O-RAN\n  + Evolution of Virtualization: Physical Network Functions (PNFs).\n  + Virtual Network Functions (VNFs).\n  + Monolithic Applications as VNFs.\n  + Cloud Native Network Function-Distributed Applications.\n  + O-Cloud Deployment Options.\n  + DEVOPS CI-CD in O-RAN.\n  + Network Automation to Reduce CAPEX and OPEX.\n"
+    ],
+    "language": "ar",
+    "question_type": "program_track_info",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": "Next-Generation Telecom Engineer"
+  },
+  {
+    "question_id": "RAG_EVAL_023",
+    "question": "What is the funding and repayment model of the Wazeefa-Tech Initiative, and which bank covers the training cost?",
+    "ground_truth": "Wazeefa-Tech is a presidential train-to-hire initiative under MCIT. Training cost varies by specialization with no additional expenses (extra expenses are paid by MCIT and Tahya Misr Fund). Nasr Social Bank covers the training cost with a zero-interest loan, and trainees repay the loan only after landing a job from salaries of not less than 6000 EGP in installments payable up to three years. The initiative reports a 95% hiring rate.",
+    "reference_chunk_ids": [
+      "initiative-086e76d8433fc74c48e0-13e069162b81986d"
+    ],
+    "reference_contexts": [
+      "Wazeefa-Tech Initiative > Wazeefa-Tech Initiative\n\n# Wazeefa-Tech Initiative\n\nThis presidential initiative is categorized under the\ntrain-to-hire programs strategy of MCIT. The philosophy here is\nhow to change the traditional model of training and skill\ndevelopment perception. The objective of this initiative is to\nencourage the candidate to invest in his/her future and get a\njob at the end of the program. During the journey of training\nthe candidates acquired specific technologies based on the ICT\ncompanies’ needs and requirements to ensure that candidates are\nprepared to contribute effectively upon hire. The cost of\ntraining varies according to the specializations with no\nadditional expenses. All extra expenses will be paid by MCIT and\nTahya Misr Fund. Thus, the trainees will pay only the cost of\nthe training after being employed. Nasr Social Bank will cover\nthe cost of the training with a zero-interest loan. Once the\ntrainee lands a job, he/she can repay the loan from their\nsalaries which not be less than 6000EGP, in installments payable\nup to three years. The advantage here is increased employability\nfor candidates by not only demonstrating their dedication to\ngaining relevant skills but also by providing them with the\nnecessary qualifications and experience sought by employers. The\nhiring rate of this initiative is 95% through our successful\npartners locally or regionally in the field of ICT, who have\ndifferent educational backgrounds and graduated from different\nuniversities.\n\n![](https://www.nti.sci.eg/images/about/wazefa2.jpg)\n[إجراءات الالتحاق بمبادرة وظيفة تك](https://www.nti.sci.eg/WazefaTech.pdf)"
+    ],
+    "language": "en",
+    "question_type": "program_track_info",
+    "difficulty": "medium",
+    "initiative": "Wazeefa-Tech Initiative",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_024",
+    "question": "What trainee job profiles does the DevOps Engineer track in CIT Career Launch prepare participants for?",
+    "ground_truth": "The DevOps Engineer track in CIT Career Launch prepares participants for the following job profiles: System Engineer, IT professionals and administrators responsible for designing, implementing, and managing platform infrastructure on cloud computing, DevOps/DevSecOps Engineer, Site Reliability Engineer (SRE), Cloud Platform/AWS Engineer, and Infrastructure Engineer.",
+    "reference_chunk_ids": [
+      "track-4d1059c730512747488e-5e7d3fa66c6c4b25"
+    ],
+    "reference_contexts": [
+      "### Hands On:\n\n* Hands on demonstration.\n* Hands on task.\n\n### Trainee Job Profile:\n\n* System Engineer.\n* IT professionals and administrators who are responsible for designing, implementing, and managing platform infrastructure on cloud computing.\n* DevOps/ DevSecOps Engineer.\n* Site Reliability Engineer (SRE).\n* Cloud Platform/AWS Engineer.\n* Infrastructure Engineer.\n\nRegistration status: (Registration closed for this track)"
+    ],
+    "language": "en",
+    "question_type": "program_track_info",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": "DevOps Engineer"
+  },
+  {
+    "question_id": "RAG_EVAL_025",
+    "question": "ما هي المهارات الست الأساسية في جزء المهارات الشخصية (Soft Skills) ضمن برنامج التدريب الصيفي NTI Summer Training؟",
+    "ground_truth": "يركز برنامج المهارات الشخصية في التدريب الصيفي على 6 مهارات أساسية: مهارات التواصل والعرض (Communication & Presentation Skills)، القيادة والعمل الجماعي (Leadership and Teamwork Skills)، إدارة الوقت والكتابة المهنية (Time Management Skills & Business Writing)، التفكير النقدي وحل المشكلات (Critical Thinking & Problem-Solving Skills)، التفاوض وحل النزاعات (Negotiation and Conflict Resolution Skills)، ومهارات المقابلات وكتابة السيرة الذاتية (Interviewing Skills & CV Writing).",
+    "reference_chunk_ids": [
+      "category-dbab74df4e26a9c1dd1c-b6f34a8c4707268e"
+    ],
+    "reference_contexts": [
+      "### Prerequisite:\n\n* Basic Computer Literacy\n\n### Contents:\n\n* This program will focus on 6 essential soft skills for faster career growth:\n  + Communication & Presentation Skills.\n  + Leadership and Teamwork Skills.\n  + Time Management Skills & Business Writing.\n  + Critical Thinking & Problem-Solving Skills.\n  + Negotiation and Conflict Resolution Skills.\n  + Interviewing Skills & Cv. Writing.\n* By the end of the program, you will be able to:\n  + Deliver engaging and impactful presentations, capture the attention of audiences, and convey messages effectively.\n  + Communicate and exchange information clearly and precisely, preventing misunderstandings and promoting understanding to express yourself confidently and engage with others.\n  + Build positive relationships, trust, and collaboration in personal and professional interactions.\n  + Help resolve conflicts, address issues, and promote harmony in relationships and work environments.\n  + Adept at reaching mutually beneficial agreements through skilled negotiation.\n\n### Freelancing Skills\n\n### Scope:\n\n* Freelancing has become increasingly popular in the digital era for many reasons such as; flexible working hours and location, remuneration, the ability to test a start-up concept, and self-management. Therefore, this program aims at equipping participants with the required skills and knowledge to land their freelance jobs. This program has been designed based on the best practices within the freelance field. The program includes diverse topics and concludes by creating a landing page on one of the freelance platforms such as “Up-work”.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "program_track_info",
+    "difficulty": "medium",
+    "initiative": "NTI Summer Training / Internship Program",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_026",
+    "question": "What learning paths are offered by IBM Skills Build for Academia under NTI International Academies?",
+    "ground_truth": "IBM Skills Build for Academia offers learning paths in Artificial Intelligence (AI), Cloud Computing, Data Science, Enterprise Design Thinking, and Cybersecurity.",
+    "reference_chunk_ids": [
+      "initiative_section-053ee38b89ad052cac66-a271d8c09a427f9f"
+    ],
+    "reference_contexts": [
+      "NTI International Academies > IBM Skills Build for Academia offers a comprehensive selection of learning paths covering various technological domains, including Artificial Intelligence (A...\n\nIBM Skills Build for Academia offers a\ncomprehensive selection of learning paths covering\nvarious technological domains, including\nArtificial Intelligence (AI), Cloud Computing,\nData Science, Enterprise Design Thinking, and\nCybersecurity. Each learning path comprises a\nseries of courses designed to equip learners with\nthe necessary skills and knowledge to excel in\ntheir chosen field.\n\n![](https://www.nti.sci.eg/images/academy/new/ibm.png)"
+    ],
+    "language": "en",
+    "question_type": "program_track_info",
+    "difficulty": "easy",
+    "initiative": "NTI International Academies",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_027",
+    "question": "ما هو كود تراك Electronics and PCB Design for Industry في HireReady وما المهارات الفنية التي يستهدفها؟",
+    "ground_truth": "كود التراك هو E006 (مدة الجزء التقني 294 ساعة)، ويستهدف إتقان أدوات التصميم والمحاكاة، ودوائر الحساسات والمشغلات (sensors and actuators)، ومصادر الطاقة الخطية والمبدلة (Linear and Switched Mode Power Supplies)، والتوافق الكهرومغناطيسي (EMC)، وأدوات تصميم الـ PCB، والاعتبارات الحرارية (Thermal design)، والاعتمادية وتقدير العمر الافتراضي (Reliability / Lifetime estimation).",
+    "reference_chunk_ids": [
+      "track-c4394c11abfe70d1a955-71b527d43c5e41ab"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – HireReady > Electronics and Embedded Systems > Electronics and PCB Design for Industry\n\n# Electronics Design for Industry   Code: E006\n\n## Part 1: Technical Program - Duration: 294 Hours.\n\n### Overview:\n\n* Smart devices are now everywhere and continuously replacing conventional ones and us. Washing machines, water heaters, watches, TV’s, Mobiles, meters, access controls, cars and even the road signs are now converted into electronic devices running some programs on a piece of hardware HW known as embedded system. Everyday new processors, new sensors and new applications are created.\n* The objective of this track is to enrich the local market with qualified HW designers capable of developing complete and ready for production designs. The targeted skills involve mastering design and simulation tool, deep knowledge on sensors, and actuators circuits, Linear and Switched Mode Power Supplies, Electromagnetic Compatibility, Mastering PCB tool, Thermal design consideration, and Reliability (Life time estimation)\n\n### Prerequisites:\n\n* Basic Knowledge of Circuits.\n* Basic Analytical Skills.\n* Basic knowledge of Statistics.\n\n### Contents:\n\n* Basic Electronic Design (96hr)\n  + Circuit Simulation Tool (LTSpice, Transient, AC, DC, Parametric, Monte Carlo).\n  + ADC Types, Performance and Limitations.\n  + Transcedusers (Analog/digital) and Actuators (Temp, Voltage, Current, Pressure, and Level, Flow, Acceleration, Valves, ..).\n  + Analog Signal Conditioning Filter design and C/C, Practical imitations Opamp Circuits (Amplifiers, Active Filters, Level Shifters, Instrumentation, Multi-vibrators, Log, Rectifiers - Practical Limitations, Offsets, BW and Stability).\n  + Oscillators (Types, Accuracy, and Jitter).\n  + Galvanic Isolation (Types, Power / Speed Limitations).\n  + Protection (ESD/HBM, Transients protection - Devices selection and Limitations MOV, TVS).\n  + Comm. busses (RS232,422, I2C, SPI, UART, CAN).\n  + Practical Transistor Circuits (BJT, MOS Switches, Relay drivers).\n  + Basic Heat sink sizing and selection.\n* Power Supply Design (Construction and Component Selection) (96hr)\n  + Switching mode power supply Basics (Using ready controller chips).\n  + Practical Passive/Active Component Characteristics Parasitic elements (Resistor/inductor/capacitor/Diodes/Thyristors/MOSFETs/IGBTs).\n  + Power circuit design of Non-isolated DC/DC converters.\n  "
+    ],
+    "language": "ar",
+    "question_type": "program_track_info",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": "Electronics and PCB Design for Industry"
+  },
+  {
+    "question_id": "RAG_EVAL_028",
+    "question": "ما هي شروط القبول والأوراق المطلوبة للتقديم في مبادرة HireReady؟",
+    "ground_truth": "شروط القبول في HireReady: أن يكون المتقدم مصري الجنسية، وخريجاً لم يمر على تخرجه أكثر من 5 سنوات، مع استيفاء متطلبات التراك واجتياز المقابلة الشخصية، والالتزام بنسبة حضور لا تقل عن 75% (7 ساعات تدريبية يومياً). الأوراق المطلوبة: صورة شهادة التخرج، صورة ضوئية من بطاقة الرقم القومي، وإقرار موقع من المتدرب.",
+    "reference_chunk_ids": [
+      "initiative_section-d1bef403064064e98691-c89dd89a2fd46faf",
+      "faq_pair-1a190ba1e7cc7f8900ad-309463ee9935f30a",
+      "faq_pair-a869fbfa902e44edc221-a0f0b66d2636bbfe",
+      "faq_pair-eb38dc0c8a5da6ab4033-2a1178c3d1c1944b"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – HireReady > Terms and General Regulations Governing the Initiative\n\n* Commitment to submit all required documents on the\n  initiative's electronic platform upon approval of these\n  terms and regulations is a fundamental requirement for\n  scholarship acceptance:\n  + Copy of the graduation certificate.\n  + Scanned copy of the national ID card.\n  + Signed declaration by the trainee.\n* Compliance with the fundamental requirements of each\n  training program is a prerequisite for acceptance into the\n  scholarship.\n* Commitment to the scheduled training hours (7 training hours\n  daily).\n* Adherence to the prescribed attendance percentage of not\n  less than 75%.\n* Commitment to appropriate behavior and professional\n  etiquette with everyone during the training period within\n  the initiative.\n* Commitment to preserving academic materials and refraining\n  from posting them on electronic platforms (intellectual\n  property rights).\n* Commitment to the accuracy of all information stated in the\n  declaration.\n* Commitment to submitting a new signed declaration for each\n  training course the trainee enrolls in.\n* Commitment to providing a notification or sending an apology\n  via email for non-completion of the scholarship, at least 48\n  hours before the commencement of the training.\n* Only communications through the official email of the\n  initiative (D4m@nti.sci.eg) will be considered.",
+      "Frequently Asked Questions\n\nQ: Who is eligible to apply for the scholarship?\nA: The initiative allows anyone who has not graduated more than five years ago to apply.",
+      "Frequently Asked Questions\n\nQ: Can non-Egyptian nationals apply for the scholarship?\nA: The scholarship is only available for Egyptians.",
+      "Frequently Asked Questions\n\nQ: When is an applicant considered accepted for the scholarship?\nA: Acceptance into the scholarship has several stages: * First: Meeting all the requirements for joining the training unit, as listed on the registration page. * Second: Completing the personal interview. * Third: Submitting all the required documents."
+    ],
+    "language": "ar",
+    "question_type": "eligibility_requirements",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_029",
+    "question": "Does the HireReady or CIT Career Launch scholarship require a specific GPA?",
+    "ground_truth": "No. Neither HireReady nor CIT Career Launch requires a specific GPA; applicants only need to select one of the eligible specialties and pass the acceptance tests.",
+    "reference_chunk_ids": [
+      "faq_pair-928a8e6e4d51c506f1ca-b06b98b5ac4ea727",
+      "faq_pair-017570e351203455b0f3-e7312bb1006e2967"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: Does the scholarship require a specific GPA?\nA: The scholarship does not require a specific GPA. It only requires selecting one of the eligible specialties and passing the acceptance tests.",
+      "Frequently Asked Questions\n\nQ: Does the scholarship require a specific GPA?\nA: The scholarship does not require a specific GPA. It only requires selecting one of the eligible specialties and passing the acceptance tests."
+    ],
+    "language": "en",
+    "question_type": "eligibility_requirements",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady | Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_030",
+    "question": "مين المسموح لهم يقدموا في مبادرة Creativa Innovation Hubs وإيه المستندات المطلوبة للقبول؟",
+    "ground_truth": "يُسمح بالتقديم في Creativa للمصريين من خريجي الجامعات المصرية (بحد أقصى 10 سنوات من سنة التخرج) أو طلاب السنوات النهائية، بعد استيفاء متطلبات الكورس واجتياز اختبارات القبول. المستندات المطلوبة: صورة بطاقة الرقم القومي، صورة شهادة التخرج للخريجين (أو إثبات قيد للعام الدراسي / كارنيه الجامعة للطلاب في السنوات النهائية)، صورة شخصية واحدة، وإقرار الالتزام بشروط المنحة.",
+    "reference_chunk_ids": [
+      "initiative_section-e93402bd32194bdd8313-8d6a3bcd0ae05fe0"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – Creativa Innovation Hubs > Terms and General Regulations Governing the Initiative\n\n* Admission Requirements:\n  + Egyptian nationality.\n  + Egyptian University Graduates (Maximum 10 Years from the graduation year) or University Students in Final Years.\n  + Fulfillment of the course Prerequisites.\n  + Fulfillment of the admission documents.\n  + Passing admission tests.\n* Required Documents for Admission:\n  + Copy of the national ID.\n  + Copy from the Graduation certificate (for\n    graduates).\n  + Certificate of enrollment for the academic year\n    or student ID card for the current academic year\n    (for final-year students).\n  + One personal photo.\n  + Declaration of commitment to scholarship\n    conditions, the pledge can be downloaded from\n    the initiative web page.\n* Initiative Rules:\n  + Commitment that all submitted data is correct.\n  + Commitment to achieve a minimum attendance rate\n    of 75% of the total training hours.\n  + Commitment to the appropriate behavior with\n    instructors and initiative coordinators.\n  + Preserving the intellectual property rights of\n    the courses and not publishing them so as not to\n    be exposed to legal liability.\n  + In case the candidate wishes to postpone or\n    withdraw from any course, the candidate must\n    inform the initiative management through E-Mail\n    at least 48 Hours before course start date.\n  + No messages will be considered except through\n    the official e-mail of the initiative\n    [DEY\\_Creativa@nti.sci.eg.](mailto:DEY_Creativa@nti.sci.eg)"
+    ],
+    "language": "ar",
+    "question_type": "eligibility_requirements",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – Creativa Innovation Hubs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_031",
+    "question": "Are employed graduates allowed to join DEY Upskilling (Evening) Programs, and can they register in more than one training unit at the same time?",
+    "ground_truth": "Yes, employed graduates and non-full-time students are allowed to join DEY Upskilling (Evening) Programs. However, registration is permitted for only one training unit within the same period.",
+    "reference_chunk_ids": [
+      "faq_pair-8fbe09cbb8626d76ce9c-603c209c5ac2246d",
+      "faq_pair-2f8b78190efe44e526c7-9aa761676158de3c"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: Are working individuals allowed to enroll in the scholarship program?\nA: The evening scholarship allows graduates who are employed to attend, aiming to enhance their skills. It is also open to non-full-time students.",
+      "Frequently Asked Questions\n\nQ: Am I allowed to enroll in more than one training unit?\nA: Registration is permitted for one training unit only within the same period."
+    ],
+    "language": "en",
+    "question_type": "eligibility_requirements",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – Upskilling Programs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_032",
+    "question": "ما هي شروط التقديم والمتطلبات الخاصة ببرنامج Odoo ERP Functional في NTI؟",
+    "ground_truth": "شروط القبول: الجنسية المصرية، خريج جامعي حديث التخرج (بحد أقصى 3 سنوات من التخرج) أو طالب في السنوات النهائية، مستوى إنجليزي جيد على الأقل، مهارات شخصية مقبولة وقدرة على التعلم ومهارات حاسب أساسية، اجتياز اختبارات القبول والمقابلة، ومشاهدة فيديو Odoo التعليمي قبل المقابلة الفنية على الرابط https://www.odoo.com/slides/getting-started-15، مع الالتزام بنسبة حضور لا تقل عن 75%.",
+    "reference_chunk_ids": [
+      "initiative_section-cdb39c63d4b2b09d9053-407e680c4a27d495",
+      "track-d49000517384b3430ab5-11f96b08ada3b926"
+    ],
+    "reference_contexts": [
+      "NTI ERP Courses > Terms and Conditions\n\n##### Admission Requirements\n\n* Egyptian Nationality.\n* Egyptian University Graduates (Maximum 3 Years from the graduation year) or University Students in Final Years.\n* Fulfilment of the course Prerequisites.\n* Fulfilment of the admission documents.\n* Passing admission tests.\n\n##### Required Documents for Admission\n\n* Copy of the national ID.\n* Copy from the Graduation certificate (for graduates).\n* Certificate of enrolment for the academic year or student ID card for the current academic year (for final-year students).\n* One personal photo.\n* Declaration of commitment to scholarship conditions, the pledge can be downloaded from the program web page.\n\n##### General Rules of the Program\n\n* Commitment that all submitted data is correct.\n* Watch the attached link to the Odoo Tutorial Video before the technical interview.\n  <https://www.odoo.com/slides/getting-started-15>\n* Adhere to the required number of hours for each training program.\n* Commitment to achieve a minimum attendance rate of 75% of the total training hours.\n* Commitment to the appropriate behavior with instructors and initiative coordinators.\n* Preserving the intellectual property rights of the courses and not publishing them so as not to be exposed to legal liability.\n* Submit a new signed commitment pledge for each training course the trainee enrolls in.\n* Submit or send a withdrawal or postpone notice via email at least 48 hours before the course start date.\n* No messages will be considered except through the official e-mail of the program [Erp.courses@nti.sci.eg](mailto:Erp.courses@nti.sci.eg)",
+      "### Prerequisites\n\n* Fresh Graduate (Maximum 3 Years).\n* English Level (Good) at Least.\n* Acceptable personal skills.\n* Ability to learn.\n* Basic Computer Literacy.\n* Watch the attached link to the Odoo Tutorial Video before the technical interview.\n  <https://www.odoo.com/slides/getting-started-15>\n\n### Job Profile\n\n* Odoo ERP Implementer.\n\n## Part 1-Technical Part: Odoo ERP Functional (60 Hours)\n\n### Course Content\n\n* Introduction to ERP/Odoo.\n* Odoo ERP Purchase and Procurement.\n* Odoo ERP Sales and CRM.\n* Odoo Project Management & Timesheets.\n* Odoo ERP Inventory Management.\n* Odoo ERP MRP-Manufacturing & Shop Floor.\n* Odoo Human Resources.\n* Odoo ERP Accounting and Invoicing.\n* Case Study.\n\n## Part 2-Essential Soft Skills for Lasting Career Success (30 Hours)\n\n### Scope\n\n* In today's competitive job market, technical skills alone often aren't enough to secure and thrive in a career. Candidates with strong soft skills contribute essentially to a positive work environment and enhance productivity and career advancement opportunities. This course will support participants to improve their employability, adapt to evolving work environments, and build fulfilling careers in their chosen fields.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "eligibility_requirements",
+    "difficulty": "medium",
+    "initiative": "NTI ERP Courses",
+    "track": "Odoo ERP Functional"
+  },
+  {
+    "question_id": "RAG_EVAL_033",
+    "question": "Who is eligible to apply for the NTI Summer Internships Program?",
+    "ground_truth": "The NTI Summer Internships Program targets pre-graduation Egyptian university students in the first, second, and third years of the current academic year from Faculties of Engineering (Computer & Systems, Communications, and Electronics departments), Computers & Information, and Artificial Intelligence, in addition to BIS and Business Informatics students.",
+    "reference_chunk_ids": [
+      "initiative-005b371d9aa6e8167ce5-922ff517772003d5"
+    ],
+    "reference_contexts": [
+      "NTI Summer Training / Internship Program > NTI Summer Training / Internship Program\n\nCapacity Building - Summer Internships Program\n\n# Summer internships Program Overview\n\nTraining and qualifying Egyptian universities’ students in the pre-graduation stage is one of the priorities of the Ministry of Communications and Information Technology (MCIT), in order to build capabilities in the aspects of modern technological applications of high value and specialization, and to develop the knowledge and skills of university students to be pioneers in the latest fields of communications and information technologies early on. This has crystallized in the Summer Training initiative for students of the first, second, and third years of the current academic year from the faculties of engineering (departments of computer & systems, communications, and electronics), Computers & Information, and Artificial Intelligence in addition to BIS & Business Informatics students. The initiative is carried out in cooperation between the National Telecommunications Institute (NTI) and the Information Technology Industry Development Agency (ITIDA) to implement a 4-weeks summer training program with 120 training hours, including 30 hours of labor market skills (Soft Skills/Freelance Skills) and 90 hours of technical technologies qualified for international certificates. The initiative is a free scholarship offered to outstanding Egyptian undergrad students that will be selected according to program conditions for different fields, including Networks and Security, Artificial Intelligence, Cloud Computing, Software Development, Data Science, Systems Administration, Electronics, and Digital Arts.\n\n![](https://www.nti.sci.eg/images/nti.png)\n![](https://www.nti.sci.eg/images/itida.png)\n\nThe summer training program has 120 hours in two parts:\n\n* Soft skills / Freelance skills part 30 hours.\n* Technical part 90 hours ."
+    ],
+    "language": "en",
+    "question_type": "eligibility_requirements",
+    "difficulty": "easy",
+    "initiative": "NTI Summer Training / Internship Program",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_034",
+    "question": "هل يمكن لغير المصريين التقديم في منح HireReady وCreativa وUpskilling وETA؟",
+    "ground_truth": "لا، جميع منح HireReady وCreativa وDEY Upskilling وNTI-Huawei ETA متاحة للمصريين فقط.",
+    "reference_chunk_ids": [
+      "faq_pair-a869fbfa902e44edc221-a0f0b66d2636bbfe",
+      "faq_pair-1d953945172c8c198cd9-183dc7c3841f920d",
+      "faq_pair-fe3a0237d9bc74c31e2b-04b6b53ba3749aab",
+      "faq_pair-9bb43d72db3fbea26606-d69b4d646f4dffc7"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: Can non-Egyptian nationals apply for the scholarship?\nA: The scholarship is only available for Egyptians.",
+      "Frequently Asked Questions\n\nQ: Can non-Egyptian nationalities enroll in the scholarship?\nA: The scholarship is only available for Egyptians.",
+      "Frequently Asked Questions\n\nQ: Can non-Egyptian nationalities enroll in the scholarship?\nA: The scholarship is only available for Egyptians.",
+      "Frequently Asked Questions\n\nQ: Can non-Egyptian nationals enroll in the scholarship?\nA: The scholarship is for Egyptians only."
+    ],
+    "language": "ar",
+    "question_type": "eligibility_requirements",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady | Digital Egypt Youth (DEY) – Creativa Innovation Hubs | Digital Egypt Youth (DEY) – Upskilling Programs | NTI–Huawei Egyptian Talents Academy (ETA)",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_035",
+    "question": "What are the required documents for the applicant (client) and the guarantor in the ProGIG laptop financing initiative?",
+    "ground_truth": "For the client: valid national ID copy, social insurance number statement, recent utility bill in the client's or a first-degree relative's name, proof of freelancing or enrollment/graduation from an MCIT/affiliated initiative, an approved NTI letter specifying the client's name, national ID, laptop model, and price within the maximum limit, and an approved supplier price quotation matching the NTI letter. For the guarantor: valid national ID copy, social insurance number statement, recent utility bill (own or first-degree relative), salary slip/employment status statement (if employee), or pension/pension-share statement (if pensioner or pension heir).",
+    "reference_chunk_ids": [
+      "initiative-079a92a1c94e0dcdc535-6a489809c6149e9c",
+      "initiative-079a92a1c94e0dcdc535-2e6ead57186dd56d"
+    ],
+    "reference_contexts": [
+      "##### الضمانات المطلوبة:\n\n* **موظف حكومي:** تحويل مرتب الضامن أو تعهد بتحويل مرتبه عند الطلب.\n* **أصحاب المعاشات:** تحويل معاش الضامن.\n* **ورثة المعاشات:**تحويل معاش الضامن.\n* **موظف قطاع خاص:** تحويل مرتب الضامن.\n* **وديعة بالبنك:** التحفظ على وديعة بالبنك باسم العميل او الضامن بقيمة المديونية طوال فترة التمويل.\n\n#### المستندات المطلوبة من المرشحين المتقدمين للحصول على التمويل\n\n##### أولا: العميل :\n\n* صورة بطاقة الرقم القومي سارية.\n* بيان بالرقم التأميني.\n* ايصال مرافق حديث باسم العميل أو أحد أقارب الدرجة الأولى.\n* إرفاق صورة من مستند يُفيد ممارسه مجال العمل الحر او التدريب علي مجال العمل الحر سواء الالتحاق / التخرج من احدي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة لها.\n* خطاب معتمد من المعهد القومي للاتصالات يفيد تحديد اسم العميل (من العاملين بمجال العمل الحر) ورقمه القومي وموديل وقيمة جهاز اللاب توب المطلوب تمويله بما لا يتجاوز الحد الأقصى للتمويل.\n* عرض سعر لجهاز اللاب توب المطلوب تمويله معتمد من احدى الشركات الموردة بنفس القيمة الواردة بخطاب المعهد القومي للاتصالات وبما لا يتجاوز الحد الاقصى للتمويل، على أن يتضمن عرض السعر طريقة السداد التي ترغب بها الشركة أو الاسم الذي ترغب الشركة في استخراج الشيك به، مع توقيع المرشح على العرض بموافقته على السعر ومسئوليته عن عيوب الصناعة دون أدني مسئولية على البنك.\n\n",
+      "##### ثانيا: الضامن:\n\n* صورة بطاقة الرقم القومي سارية.\n* بيان بالرقم التأميني.\n* إيصال مرافق حديث باسمه أو باسم أحد أقارب الدرجة الأولى.\n* مفردات مرتب، بيان حالة وظيفية (في حالة ضمان موظف).\n* بيان معاش - بيان بالحصة في المعاش (في حالة ضمان أصحاب وورثة المعاش).\n\n[![](https://www.nti.sci.eg/ProGIG/images/pdf-icon3.png)\nلتحميل ملف محددات تمويل أجهزة الاب توب بصيغة PDF اضغط هنا](https://www.nti.sci.eg/ProGIG/labtop.pdf)\n\n#### التسجيل بالمبادرة\n\n![](https://www.nti.sci.eg/ProGIG/images/logo.png)\n\nالاسم (رباعي) \\*\n\nالرقم القومي \\*\n\nرقم الموبايل (واتس اب) \\*\n\nالبريد الالكتروني \\*\n\nتاريخ الميلاد \\*\n\nطالب أو خريج \\*\n\n----- برجاء الاختيار -----\nخريج جامعي\nطالب جامعي\nطالب مدرسي\n\nالنوع \\*\n\n----- اختر النوع -----\nذكر\nانثي\n\nالمحافظة \\*\n\n----- اختر المحافظة -----\nاسوان\nالإسكندرية\nالإسماعيلية\nالأقصر\nالبحر الأحمر\nالبحيرة\nالجيزة\nالدقهلية\nالسويس\nالشرقية\nالغربية\nالفيوم\nالقاهرة\nالقليوبية\nالمنيا\nالوادي الجديد\nأسيوط\nبني سويف\nبورسعيد\nجنوب سيناء\nدمياط\nسوهاج\nشمال سيناء\nقنا\nكفر الشيخ\nمطروح\n\nاسم المبادرة \\*\n\nالجهه \\*\n\n----- اختر الجهه -----\nMCIT\nITIDA\nNTI\nITI\n\n<< تسجيل"
+    ],
+    "language": "en",
+    "question_type": "eligibility_requirements",
+    "difficulty": "hard",
+    "initiative": "NTI ProGIG Laptop Initiative",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_036",
+    "question": "What are the education requirements for the SAP FICO Consultant job profile in the HireReady SAP ERP (FICO Module) track?",
+    "ground_truth": "The education requirements for the SAP FICO Consultant profile in the HireReady SAP ERP (FICO Module) track are a Bachelor's degree in Commerce, a grade of at least 'Good', and graduation in 2022 or later.",
+    "reference_chunk_ids": [
+      "track-3b0e5274d1360319a62e-fb8d4709c4a6590b"
+    ],
+    "reference_contexts": [
+      "### Job Profile\n\n* **SAP FICO Consultant**\n  + **Responsibilities**\n    - Define and implement SAP FICO configuration solutions\n    - Understand business needs and translate them into SAP system configurations\n    - Design, test, and debug SAP FICO modules\n    - Provide support and training to end-users\n    - Document and maintain system functionality\n    - Work closely with other module SAP consultants to ensure system consistency\n    - Comply with project plans and industry standards\n    - Stay updated with the latest SAP FICO features and updates\n  + **Qualifications**\n    - Education Requirements\n      * Bachelor's degree in Commerce\n      * Grade of at least \"Good\"\n      * Graduated in 2022 or later\n    - Technical Skills\n      * SAP S/4HANA FICO module configuration (GL, AP, AR, AA, CO, PS, IM, SPL)\n      * SAP Controlling (CO) module expertise (Cost Center Accounting, Profit Center Accounting, Internal Orders, Product Costing, CO-PA)\n      * SAP Fiori applications and user experience for S/4HANA Finance\n      * Financial reporting tools and functionalities within SAP (e.g., Report Painter, Report Writer, Fiori Analytical Apps)\n      * SAP Activate methodology and project implementation lifecycle\n\nRegistration status: unknown"
+    ],
+    "language": "en",
+    "question_type": "eligibility_requirements",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": "SAP ERP: Business Processes and Applications (FICO Module)"
+  },
+  {
+    "question_id": "RAG_EVAL_037",
+    "question": "لو استفدت قبل كده من منحة الـ 3 شهور أو الـ 6 شهور في NTI، هل ينفع أقدم تاني في HireReady أو CIT Career Launch؟",
+    "ground_truth": "لا، يمكن الاستفادة من مبادرات CIT Career Launch وHireReady وDigital Egypt Youth مرة واحدة فقط.",
+    "reference_chunk_ids": [
+      "faq_pair-46fdb099eaeb354b9d24-1b99a9597f75483e",
+      "faq_pair-42a3e61bc834c5abc6b3-43bcf0607ebdf9ac"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: If I have previously benefited from the scholarships offered by the institute (6-month scholarship or 3-month scholarship), am I eligible to apply for the new training units?\nA: You can only benefit from the \"HireReady\" and \"Digital Egypt Youth\" initiatives once.",
+      "Frequently Asked Questions\n\nQ: If I have previously benefited from the scholarships offered by the institute (6-month scholarship or HirReady), am I eligible to apply for the new training units?\nA: You can only benefit from the “CIT Career Launch Initiative”, \"HireReady\" and \"Digital Egypt Youth\" initiatives once."
+    ],
+    "language": "ar",
+    "question_type": "eligibility_requirements",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady | Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_038",
+    "question": "ما هي الرسوم الدراسية ورسوم التسجيل لكل من البرنامج الهندسي والبرنامج المهني في دبلوم الدراسات العليا، وما هو آخر موعد معلن للتسجيل وسداد الرسوم؟",
+    "ground_truth": "البرنامج الهندسي: رسوم التسجيل 1500 جنيه مصري (250 دولار لغير المصريين) ورسوم الساعة المعتمدة 650 جنيهاً (100 دولار لغير المصريين) بإجمالي 30 ساعة معتمدة. البرنامج المهني: رسوم التسجيل 1000 جنيه مصري (200 دولار لغير المصريين) ورسوم الساعة المعتمدة 500 جنيه (75 دولار لغير المصريين). وآخر موعد معلن للتسجيل وسداد الرسوم في الصفحة الحالية هو يوم الخميس الموافق 15 أكتوبر 2026 (دون تحديد رقم دفعة محدد في النص، مع الإشارة في صفحة الدبلوم إلى أن التسجيل الإلكتروني يفتح بداية أكتوبر من كل عام).",
+    "reference_chunk_ids": [
+      "initiative-0782ef31e0e4bc1f0686-9a43b87785049e33",
+      "initiative-0782ef31e0e4bc1f0686-7061d16ab98410ec",
+      "initiative-0782ef31e0e4bc1f0686-e0b20751c1c625e8"
+    ],
+    "reference_contexts": [
+      "### Tuition Fees\n\n#### Engineering Diploma\n\n* Registration Fee: **EGP 1,500 | USD 250** for non-Egyptians.\n* Credit Hour Fee: **EGP 650 | USD 100** for non-Egyptians, with a total of **30 credit hours**.\n\n#### Professional Diploma\n\n* Registration Fee: **EGP 1,000 | USD 200** for non-Egyptians.\n* Credit Hour Fee: **EGP 500 | USD 75** for non-Egyptians.\n\n#### Payment Methods\n\n* By Visa card at the National Telecommunications Institute premises (Nasr City / Smart Village).\n\n#### Important Note\n\n* The registration fee is paid upon application. This amount will be deducted from the first semester tuition fees if accepted, or refunded in case of non-acceptance.\n\n### الرسوم الدراسية\n\n#### البرنامج الهندسي\n\n* رسوم التسجيل: **1500 جنيه مصري  |  250 دولار** لغير المصريين.\n* رسوم الساعة المعتمدة: **650 جنيهًا  |  100 دولار** أمريكي لغير المصريين بأجمالي **30 ساعة معتمدة.**\n\n#### البرنامج المهني\n\n* رسوم التسجيل: **1000 جنيه مصري  |  200 دولار** لغير المصريين.\n* رسوم الساعة المعتمدة: **500 جنيهًا  |  75 دولار** أمريكي لغير المصريين\n\n",
+      "#### طرق السداد\n\n* عن طريق بطاقة فيزا في مقر المعهد القومي للاتصالات مدينة نصر/ القرية الذكية.\n\n#### ملحوظة هامه\n\n* رسوم التسجيل تسدد عند التقديم للبرنامج يُخصم هذا المبلغ من مصاريف الترم الأول في حالة القبول أو يتم استرداده في حالة عدم القبول.\n* اخر موعد للتسجيل وسداد الرسوم هو يوم الخميس الموافق 15 أكتوبر 2026",
+      "NTI Postgraduate Diploma > NTI Postgraduate Diploma\n\n# Post Graduate Diploma\n\nPostgraduate Diploma in Communications and Information Engineering started in 1993. The program is accredited by the Supreme Council of Universities. The program aims to raise the scientific and applied competence of engineers working in the communications sector. The diploma program is a 30-hour credit system offered in two terms. NTI diploma has two programs. The first program is Diploma in Engineering Sciences and the second program is Professional Diploma in Engineering.\n\nOnline registration for the program opens at the beginning of October each year. Once an application is approved, the applicant will receive an email with instructions to complete the diploma registration process.\n\n![](https://www.nti.sci.eg/dip/images/dip.jpg)\n\n### Diploma Programs\n\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png) Engineering Diploma](https://www.nti.sci.eg/dip/dipEng.html)\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png) Professional Diploma In Engineering](https://www.nti.sci.eg/dip/dipPro.html)\n\n"
+    ],
+    "language": "ar",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "medium",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_039",
+    "question": "What are the financing limits, annual interest rate, duration, and administrative fee discount of the ProGIG laptop initiative?",
+    "ground_truth": "Under ProGIG, the maximum financing limit is 65,000 EGP, the annual return/interest rate is 16%, the financing duration is 2 years, and there is a 50% discount on administrative fees. Only laptops are financed, and a client cannot finance more than one device.",
+    "reference_chunk_ids": [
+      "initiative-079a92a1c94e0dcdc535-01ab5cbe9b67a351"
+    ],
+    "reference_contexts": [
+      "NTI ProGIG Laptop Initiative > NTI ProGIG Laptop Initiative\n\n#### مبادرة تمويل اللاب توب\n\n#### ProGIG\n\nجهازك خطوتك الاولي نحو عالم العمل الحر في مجال الاتصالات وتكنولوجيا المعلومات.\n\nفي ضوء استراتيجية وزارة الاتصالات وتكنولوجيا المعلومات لتحقيق رؤية \"مصر الرقمية\"، يُعد تحفيز العمل الحر عبر الإنترنت أولوية وطنية، ويتطلب ذلك امتلاك الشباب لجهاز لاب توب كأداة أساسية للتمكين الرقمي، والتعلم، وتنفيذ المهام، والانخراط في سوق العمل الحر بكفاءة.\n\nابرم المعهد القومي للاتصالات بروتوكول التعاون مع بنك ناصر الاجتماعي نحو تقديم الدعم للمستفدين من العاملين بمجال العمل الحر من خريجي ومتدربي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة من خلال تمويل أجهزة لاب توب للمستفيدين وفقا للقواعد والشروط الموضحة.\n\n![](https://www.nti.sci.eg/ProGIG/images/logo-banner.png)\n\n##### المستفيدين:\n\n* العاملين بمجال العمل الحر من خريجي ومتدربي مبادرات وزارة الاتصالات وتكنولوجيا المعلومات والجهات التابعة.\n\n##### محددات التمويل:\n\n* الحد الأقصى للتمويل 65.000 جنية.\n* العائد السنوي 16%.\n* مدة التمويل سنتان.\n* خصم 50% من قيمة المصروفات الإدارية.\n* يتم تمويل أجهزة اللاب توب فقط ولا يجوز تمويل العميل بأكثر من جهاز واحد من خلال المبادرة.\n\n"
+    ],
+    "language": "en",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "easy",
+    "initiative": "NTI ProGIG Laptop Initiative",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_040",
+    "question": "هل يوجد حافز مادي (مكافأة شهرية) أو مواصلات في منحة HireReady؟ وكم عدد أيام وساعات التدريب الأسبوعية؟",
+    "ground_truth": "نعم، توفر منحة HireReady مكافأة شهرية (monthly allowance) طوال فترة التدريب بمقر المعهد (3 شهور)، بالإضافة إلى مواصلات مجانية مناسبة من أي مكان في القاهرة إلى المقر. نظام التدريب 5 أيام في الأسبوع بواقع 7 ساعات يومياً (الفترة الصباحية)، والمدة الإجمالية 4 شهور (3 شهور بالمعهد + شهر تدريب عملي بشركة شريكة).",
+    "reference_chunk_ids": [
+      "faq_pair-90b509b837adeb86f3e0-2add1ed98dc9b2a5",
+      "faq_pair-4f3475521df0715c05f7-a060f988616d9b65",
+      "faq_pair-35fb3420616db49248ae-77210f351ad3f270"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: Will financial incentives be provided during the training period?\nA: Yes, a monthly allowance will be provided throughout the training period at the premises (3 months).",
+      "Frequently Asked Questions\n\nQ: Can you provide details about the 4-month scholarship, such as attendance requirements, duration, and whether it is online or offline?\nA: The initiative follows a 5-day work system per week, with 7 working hours per day. The training sessions are held in the morning, and attendance is required at the institute's premises throughout the initiative period. The institute also provides suitable transportation (free of charge) from anywhere in Cairo to the premises during the initiative.",
+      "Frequently Asked Questions\n\nQ: What is the duration of the training unit?\nA: The training unit lasts for 3 months at the institute's premises, in addition to one month of practical training at one of the companies supporting the selected training unit."
+    ],
+    "language": "ar",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_041",
+    "question": "What is the total duration and breakdown of training hours in the NTI Summer Internships Program?",
+    "ground_truth": "The NTI Summer Internships Program (implemented in cooperation with ITIDA) lasts 4 weeks with a total of 120 training hours: 30 hours of Soft Skills (or Freelancing Skills) and 90 hours of Technical Technologies Module (3 weeks across 8 technical fields).",
+    "reference_chunk_ids": [
+      "category-dbab74df4e26a9c1dd1c-758759a5208ae6cd",
+      "category-dbab74df4e26a9c1dd1c-a790c8f0a9279e38"
+    ],
+    "reference_contexts": [
+      "NTI Summer Training / Internship Program > Summer internships Program - Modules Details\n\nCapacity Building - Summer Internships Program\n\n# Summer internships Program - Modules Details\n\nThe initiative is carried out in cooperation between the National Telecommunication Institute (NTI) and the Information Technology Industry Development Agency (ITIDA) to implement four weeks summer training program with 120 training hours, including:\n\n* 30 hours Soft Skills.\n* 90 hours Technical Technologies Module.\n\n## Part 1: Personal Skills - (Soft Skills or Freelancing Skills) (30 Hours).\n\n### Soft Skills\n\n### Scope:\n\n* The soft skills program focuses on the development of non-technical skills that are essential for personal and professional growth. Implementing a comprehensive soft skills program can have a significant positive impact on individual growth. It is essential for individuals to continually develop their soft skills to get unique job opportunities in the digital labor market.\n\n### Objectives:\n\n* To improve communication skills.\n* To enhance leadership and management abilities.\n* To increase productivity.\n* To cultivate critical thinking and problem-solving.\n* To equip participants with better conflict resolution skills.\n\n### Target Audience:\n\n* All University & and higher education institutions students in First, Second, and Third Years.\n\n",
+      "### Objectives:\n\n* To equip participants with the essential knowledge, skills, and strategies to thrive in the freelance industry.\n* To enable participants to attract clients and manage projects effectively.\n* To empower participants to build a rewarding and sustainable freelance career.\n\n### Target Audience:\n\n* All University & and higher education institutions students in First, Second, and Third Years.\n\n### Prerequisite:\n\n* Basic Computer Literacy.\n\n### Contents:\n\n* Introduction to Freelancing.\n* Identification of Service and Offering.\n* Develop a Pricing Structure.\n* Essentials of Project Management.\n* Create a Portfolio for Success and Personal Branding.\n* Delivering a Successful Proposal.\n\n## Part 2: Technical Fields (90 Hours).\n\nThe initiative offers 8 technical fields each one will have 90 hours in three weeks as follows: (click on the field Name to browse its modules)\n\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Cybersecurity](https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=501)\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Software Development](https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=502)\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Data Science](https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=503)\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Cloud Computing](https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=504)\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Systems Administration](https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=505)\n[![](https://www.nti.sci.eg/dey/images/linkchain3.png)Artificial Intelligence](https://www.nti.sci.eg/summertraining/modulesSumm.php?catID=506)\n[![](https://www.nti.sci.eg/dey/images/"
+    ],
+    "language": "en",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "easy",
+    "initiative": "NTI Summer Training / Internship Program",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_042",
+    "question": "كم عدد ساعات التدريب في برامج DEY Upskilling المسائية، وكم ساعة تُدرّس أسبوعياً، ومتى تصدر الشهادات؟",
+    "ground_truth": "تتراوح مدة برامج DEY Upskilling بين 60 و72 و120 ساعة تدريبية (تقنية ومهارات شخصية)، وتُدرّس الوحدات بواقع 12 ساعة أسبوعياً، وتصدر الشهادات خلال شهر بعد إتمام الوحدة التدريبية وتُرسل عبر البريد الإلكتروني.",
+    "reference_chunk_ids": [
+      "initiative-43dfa3c482c4eadab10c-c8ec7f4a818fc3f6",
+      "faq_pair-2d7f8663edf53396d4c3-b36f5fce957c2d6f",
+      "faq_pair-ad08fd567e93b4f8becb-d884af0ea649789d"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – Upskilling Programs > Digital Egypt Youth (DEY) – Upskilling Programs\n\n# Digital Egypt Youth (DEY) – Upskilling Programs\n\nThese programs are designed to foster employability rates and\nempower the Egyptian community by establishing a comprehensive,\npractical, and high-quality learning ecosystem. Focused on the\nlearner, this program leverages distinctive content crafted by\nNTI in collaboration with industry main players. With an annual\ngoal of training and qualifying approximately 8,000\nparticipants, including students and graduates from Egyptian\nuniversities, candidates undergo 60,72,120 hours of technical\nmodules and soft skills courses to align their knowledge with\nmarket demands.\n\n![](https://www.nti.sci.eg/images/sprogram1.jpg)\n\nAbout the initiative\n\n[Tracks Details](https://www.nti.sci.eg/dey/catev.php)\n\nTerms and Conditions\n\nFAQ",
+      "Frequently Asked Questions\n\nQ: What is the duration of the training unit?\nA: The various training modules offer multiple courses, each taught over a period of 12 hours per week.",
+      "Frequently Asked Questions\n\nQ: When are the certificates issued?\nA: Certificates are issued within a month after the completion of the training unit and are sent via email."
+    ],
+    "language": "ar",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – Upskilling Programs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_043",
+    "question": "What dates was the Cisco CCIE Mobile Lab scheduled to run in Egypt?",
+    "ground_truth": "The Cisco CCIE Mobile Lab in Egypt was scheduled to run from September 21 to October 2, 2025.",
+    "reference_chunk_ids": [
+      "initiative-6dba0c05703e843ee533-3a48d99bd7b817f1"
+    ],
+    "reference_contexts": [
+      "NTI CCIE Mobile Lab > NTI CCIE Mobile Lab\n\n# CCIE Mobile Lab in Egypt\n\n#### Distinguish yourself as the best of the best\n\nEmpowering Egypt’s Networking Experts\n\n#### “With the CCIE Mobile Lab, we are removing borders and building bridges to global opportunity.”\n\nNow, the most prestigious Cisco certifications are within reach. if you're aiming for CCIE Mobile Lab Exam\nyour expert-level journey can now start here in Egypt for the first time from September 21 to October 2, 2025.\n\n#### About the collaboration\n\nThe Ministry of Communications and Information Technology (MCIT) and the National Telecommunication Institute (NTI) are proud to partner with Cisco to empower Egypt’s ICT workforce. This collaboration aims to bring advanced networking certifications directly to local professionals—eliminating international barriers and fostering world-class talent at home.\n\n#### What Is CCIE and Why It Matters?\n\n* The Cisco Certified Internetwork Expert (CCIE) is a globally recognized certification designed for elite-level networking professionals who design, implement, and troubleshoot complex IT infrastructures.\n* These certifications validate your end-to-end IT lifecycle skills, from architecture and planning to implementation and optimization.\n* Among the most prestigious and respected credentials in the global IT industry.\n* [Learn more about the CCIE certification on Cisco’s official website](https://www.cisco.com/site/us/en/learn/training-certifications/certifications/expert/index.html)\n\n"
+    ],
+    "language": "en",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "easy",
+    "initiative": "NTI CCIE Mobile Lab",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_044",
+    "question": "In the CIT Career Launch DevOps Engineer track, how many hours are allocated to English Language and Soft Skills versus the Technical Program?",
+    "ground_truth": "In the CIT Career Launch DevOps Engineer track, Part 1 (English Language and Soft Skills) is 180 hours, and Part 2 (Technical Program) is 420 hours.",
+    "reference_chunk_ids": [
+      "track-4d1059c730512747488e-6936c743908824f5"
+    ],
+    "reference_contexts": [
+      "## Part 1: English Language and Soft Skills (180 Hours)\n\n### English Language Training:\n\n* Project: Technical Documentation\n  + Prepare a well-structured and comprehensive technical document on a selected DevOps-related topic (e.g., CI/CD pipelines, container orchestration, infrastructure as code). The document should demonstrate accurate grammar, appropriate technical vocabulary, and clear communication skills suitable for professional contexts.\n\n### Soft Skills and Project Management:\n\n* Project: Project Plan Development\n  + Develop a detailed project plan for deploying a DevOps pipeline in a production environment. The plan should include clear objectives, timelines, risk assessment, resource allocation, and management strategies, reflecting best practices in project execution and collaboration.\n\n## Part 2: Technical Program (420 Hours)\n\n### Contents:\n\n* Network Essentials\n* Red Hat System Administration I\n  + Introduce Linux and the Red Hat Enterprise Linux ecosystem.\n  + Run commands and view shell environments.\n  + Manage, organize, and secure files.\n  + Manage users, groups and user security policies.\n  + Control and monitor system services.\n  + Configure remote access using the web console and SSH.\n  + Configure network interfaces and settings.\n  + Manage software using DNF.\n  + Introduction to Bash Scripting.\n  + Best practices for system hardening and security monitoring.\n* Red Hat System Administration II\n  + Install Red Hat Enterprise Linux using scalable methods.\n  + Access security files, file systems, and networks.\n  + Execute shell scripting and automation techniques.\n  + Manage storage devices, logical volumes, and file systems.\n  + Manage security and system access.\n  + Control the boot process and system services.\n  + Running containers.\n* Introduction to GitLab\n  + Git – Source Control Management.\n  + Purpose and overview of Git.\n  + Use cases for Git.\n  + Git workflow.\n  + Github, Bitbucket and other Git providers.\n  + Installation and configuration.\n  + Finding help on Git.\n  + Creating Local Git Repositories.\n  + Basic Git Commands.\n  + Comparing commits.\n  + Using a Remote Repository.\n  + Branching and Merging.\n  + Using SSH keys with Git private repositories.\n* Python\n  + Python Quick Start.\n  + Creating a Productive Python Environment.\n  + Basic Python syntax.\n  + Python scripting.\n  + Secure coding principles such (input validation, error handling).\n  + Use of libraries like Paramiko, PyCrypto for security automation.\n* Introduction to Agile and SCRUM workshop\n  + DevSecOps Overview.\n  + Agile Principles with a Security-First Approach.\n  "
+    ],
+    "language": "en",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": "DevOps Engineer"
+  },
+  {
+    "question_id": "RAG_EVAL_045",
+    "question": "كم عدد الساعات المعتمدة لكل من تخصصات الدبلومة المهنية (Professional Diploma) مقارنة بتخصص Applied Cybersecurity؟",
+    "ground_truth": "في تخصصَي Artificial Intelligence and Data Science وAI-Powered Software Development تبلغ الدراسة 30 ساعة معتمدة (الترم الأول 15 أسبوعاً / 15 ساعة معتمدة، والترم الثاني 15 أسبوعاً / 15 ساعة معتمدة شاملة مشروع تخرج 5 ساعات معتمدة). أما تخصص Applied Cybersecurity فتبلغ 24 ساعة معتمدة (الترم الأول 15 أسبوعاً / 12 ساعة معتمدة، والترم الثاني 15 أسبوعاً / 12 ساعة معتمدة شاملة مشروع تخرج 4 ساعات معتمدة).",
+    "reference_chunk_ids": [
+      "initiative_section-8074e22f9b15aee16a5b-cf081aeab0b199e0"
+    ],
+    "reference_contexts": [
+      "NTI Postgraduate Diploma > Professional Diploma in Engineering\n\n# Professional Diploma in Engineering\n\n### Program aims\n\n* The program aims to enhance the scientific and practical proficiency of ambitious professionals. It is designed for those seeking to develop their skills, improve their career prospects, and actively contributes to digital transformation through three specializations:\n  + Artificial Intelligence and Data Science.\n  + AI- Powered Software Development.\n  + Applied Cybersecurity.\n* For Artificial Intelligence and Data Science and AI- Powered Software Development, the program is offered as follows:\n  + First stage: First term – 15 weeks, 15 credit hours.\n  + Second stage: Second term – 15 weeks, 15 credit hours – including a 5 credit hours Graduation project.\n* For Applied Cybersecurity, the program is offered as follows:\n  + First stage: First term – 15 weeks, 12 credit hours.\n  + Second stage: Second term – 15 weeks, 12 credit hours – including a 4 credit hours Graduation project.\n\n![](https://www.nti.sci.eg/dip/images/dip.jpg)\n\n* Attributes of the Professional Diploma in Engineering, in general\n  + Apply acquired knowledge effectively in their profession.\n  + Identify professional problems and propose appropriate solutions.\n  + Master professional skills and utilize the most suitable technological tools to enhance professional practice.\n  + Communicate effectively and lead teams through systematic professional work.\n  + Make informed decisions based on available information.\n  + Utilize resources efficiently.\n  + Demonstrate awareness of their role in community development and environmental conservation.\n  + Recognize the need for self-development and engage in continuous education."
+    ],
+    "language": "ar",
+    "question_type": "dates_numbers_allowances",
+    "difficulty": "hard",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_046",
+    "question": "إزاي أعمل حساب وأقدم على كورس في دبلوم الدراسات العليا (Postgraduate Diploma)، وإيه الخطوة المطلوبة بعد القبول؟",
+    "ground_truth": "1) اختيار نوع التسجيل حسب الكلية والتخصص وملء نموذج التسجيل والضغط على Register ثم مراجعة البيانات والضغط على Confirm ورفع الملفات المطلوبة (اختياري ويمكن رفعها لاحقاً). 2) تسجيل الدخول بالبريد الإلكتروني والرقم القومي، ثم الذهاب إلى My Courses والضغط على Apply for Course واختيار الكورس والضغط على Apply. 3) في حالة القبول يتم إرسال رسالة بريد إلكتروني، ويجب الحضور إلى إدارة دبلوم الدراسات العليا بمقر المعهد بمدينة نصر مع أصول الأوراق المرفوعة وعدد 2 صورة شخصية حديثة.",
+    "reference_chunk_ids": [
+      "initiative_section-658b8fbbccbe23b20130-e057002f1d49c47f"
+    ],
+    "reference_contexts": [
+      "NTI Postgraduate Diploma > How to Create Diploma Account\n\n# How to Create Diploma Account\n\n1. Create Diploma Account\n   * Please select your registration type according to your faculty and your Specialization.\n   * Fill in the registration form and press “Register” button to create your account and continue to the confirmation page.\n   * The “Confirmation Page” displays your registration data that we received, to update your data press “edit”, if your data is correct then press “Confirm” to continue to the “Document Upload” page.\n   * The “Document Upload” page allows you to upload the required scanned files. (this is an optional step and these documents can be uploaded later).\n2. Apply for Course\n   * Before applying for any course please sign in to your account; press “sign in” and enter your email and your national id number.\n   * Go to “My Courses” section and press “Apply for Course”.\n   * Select the required course and press “Apply”.\n3. Using profile page to upload files\n   * To open the profile page; please go to the sign in page and enter your email and your national id number and press “sign in”.\n   * The profile page contains some of your personal data, the course you applied for, your uploaded files.\n   * In “My Courses” section you can “apply for new course”.\n   * In “My Uploaded Documents” section you can \"upload or replace\" your files.\n\n* يُعتبر هذا الطلب مبدئيًا، ولا يُعتدّ به، ولا يُعتبر الطالب مقبولًا إلا بعد استكمال الأوراق المطلوبة واجتياز المقابلة الفنية.\n* المطلوب رفع نسخة ضوئية للاتي:\n  + الرقم القومي، وبالنسبة لغير المصريين: نسخة من جواز سفر ساري نسخة من مستند الإقامة ساري حتى نهاية العام الدراسي.\n  + شهادة البكالوريوس.\n  + شهادة المعادلة لخريجي الجامعات الخاصة أو المعاهد أو الأكاديميات الخاصة، ولخريجي الجامعات من خارج مصر (تُدمج مع شهادة البكالوريوس في ملف PDF واحد).\n  + إيصال دفع رسوم التسجيل، ويتم استرداد هذه الرسوم في حالة عدم قبول الطالب في المقابلة الفنية.\n* ملحوظة هامة جدًا: لن يتم قبول طلب التقديم في حالة عدم رفع إيصال دفع رسوم التسجيل أو عدم رفع أي من الأوراق المطلوبة.\n* في حالة قبول طلبك للعام الجامعي الحالي، سيتم إرسال رسالة إلى بريدك الإلكتروني المسجل في طلب التسجيل الإلكتروني لإخطارك بالقبول.\n* في حالة القبول، يُرجى الحضور إلى إدارة دبلوم الدراسات العليا بمقر المعهد بمدينة نصر و احضار أصول الأوراق المرفوعة للاطلاع عليها واحضار عدد 2 صورة شخصية حديثة.\n\n"
+    ],
+    "language": "ar",
+    "question_type": "procedures_application",
+    "difficulty": "medium",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_047",
+    "question": "How can a trainee withdraw from or defer a DEY Upskilling (Evening) scholarship?",
+    "ground_truth": "To withdraw or request a deferral, send an email to training.department@nti.sci.eg at least 48 hours before the training start date, including your full name, national ID, the training unit applied for, and your registration number. For a deferral request, the applicant will be placed on the waiting list.",
+    "reference_chunk_ids": [
+      "faq_pair-7dbed16e6d41803deed7-12c40917c047e99c",
+      "faq_pair-389c0ca4fb61623161e1-8ec821589a79abaf"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: How can one decline the scholarship?\nA: To decline the scholarship, send a withdrawal request at least 48 hours before the training start date. Include your full name, national ID, the training unit applied for, and the registration number in the email sent to [training.department@nti.sci.eg.](mailto:training.department@nti.sci.eg)",
+      "Frequently Asked Questions\n\nQ: If the training schedule is inconvenient, and a deferral is needed, what is the process?\nA: Submit a deferral request at least 48 hours before the training start date. Include your full name, national ID, the training unit applied for, and the registration number in the email sent to training.department@nti.sci.eg. Please note that the applicant will be placed on the waiting list."
+    ],
+    "language": "en",
+    "question_type": "procedures_application",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – Upskilling Programs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_048",
+    "question": "لو نسيت الباسورد أو ظهرتلي رسالة إني مسجل قبل كده في موقع DEY، أعمل إيه عشان أدخل حسابي؟",
+    "ground_truth": "لا يوجد اسم مستخدم أو كلمة مرور في موقع DEY؛ يتم تسجيل الدخول إلى حسابك الشخصي بإدخال البريد الإلكتروني والرقم القومي فقط عبر صفحة تسجيل الدخول: https://www.nti.sci.eg/dey/signin.php.",
+    "reference_chunk_ids": [
+      "faq_pair-164c6f418df63e51ef0b-f09a12f2c1aa5085",
+      "faq_pair-086eea34509c912c02f8-6ac018c895438e19"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: What should I do if I forget the password?\nA: There is no password or username. Access to your personal account is done by entering your email and national ID only.",
+      "Frequently Asked Questions\n\nQ: When I try to register on the website, I get the following message: \"Sorry, Invalid registration process; your registration form is rejected, as you registered before. for more information, please contact us.\"\nA: This message indicates that you have already registered for an account on the institute's website, and there is no need to create a new account. You can log in to your existing account by entering your email and national ID through the login page: <https://www.nti.sci.eg/dey/signin.php>"
+    ],
+    "language": "ar",
+    "question_type": "procedures_application",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – Upskilling Programs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_049",
+    "question": "What are the three stages required for an applicant to be considered officially accepted into HireReady or CIT Career Launch?",
+    "ground_truth": "Acceptance into HireReady or CIT Career Launch requires three stages: (1) meeting all requirements for joining the training unit as listed on the registration page, (2) completing the personal interview, and (3) submitting all required documents.",
+    "reference_chunk_ids": [
+      "faq_pair-eb38dc0c8a5da6ab4033-2a1178c3d1c1944b",
+      "faq_pair-5a68fe92a656d2bd3000-44327c800407ea62"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: When is an applicant considered accepted for the scholarship?\nA: Acceptance into the scholarship has several stages: * First: Meeting all the requirements for joining the training unit, as listed on the registration page. * Second: Completing the personal interview. * Third: Submitting all the required documents.",
+      "Frequently Asked Questions\n\nQ: When is an applicant considered accepted for the scholarship?\nA: Acceptance into the scholarship has several stages: * First: Meeting all the requirements for joining the training unit, as listed on the registration page. * Second: Completing the personal interview. * Third: Submitting all the required documents."
+    ],
+    "language": "en",
+    "question_type": "procedures_application",
+    "difficulty": "easy",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady | Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_050",
+    "question": "إزاي يتم سداد رسوم التسجيل لدبلوم الدراسات العليا، وهل بتترد لو المتقدم متقبلش؟",
+    "ground_truth": "يتم سداد رسوم التسجيل عن طريق بطاقة فيزا في مقر المعهد القومي للاتصالات (مدينة نصر أو القرية الذكية). تُسدد عند التقديم، وتُخصم من مصاريف الترم الأول في حالة القبول أو يتم استردادها في حالة عدم القبول.",
+    "reference_chunk_ids": [
+      "initiative-0782ef31e0e4bc1f0686-7061d16ab98410ec"
+    ],
+    "reference_contexts": [
+      "#### طرق السداد\n\n* عن طريق بطاقة فيزا في مقر المعهد القومي للاتصالات مدينة نصر/ القرية الذكية.\n\n#### ملحوظة هامه\n\n* رسوم التسجيل تسدد عند التقديم للبرنامج يُخصم هذا المبلغ من مصاريف الترم الأول في حالة القبول أو يتم استرداده في حالة عدم القبول.\n* اخر موعد للتسجيل وسداد الرسوم هو يوم الخميس الموافق 15 أكتوبر 2026"
+    ],
+    "language": "ar",
+    "question_type": "procedures_application",
+    "difficulty": "easy",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_051",
+    "question": "How can an applicant withdraw from or defer a Creativa Innovation Hubs scholarship?",
+    "ground_truth": "To withdraw from or defer a Creativa Innovation Hubs scholarship, the applicant must send an email to DEY_Creativa@nti.sci.eg at least 48 hours before the training start date, including their full name, national ID, the training unit applied for, and the registration number. For a deferral request, the applicant will be placed on the waiting list.",
+    "reference_chunk_ids": [
+      "faq_pair-38ea992168dfc0c7a3c7-fc529ff3a8c89d03",
+      "faq_pair-c572b4dfc70a5ca926e9-a3503d46914985ea"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: How can one decline from the scholarship?\nA: A withdrawal request must be sent to the initiative mail [DEY\\_Creativa@nti.sci.eg](mailto:DEY_Creativa@nti.sci.eg) at least 48 hours before the training start date, including your full name, national ID, the training unit applied for, and the registration number.",
+      "Frequently Asked Questions\n\nQ: If the training schedule is inconvenient, and a deferral is needed, what is the process?\nA: A deferral request must be sent to the initiative mail [DEY\\_Creativa@nti.sci.eg](mailto:DEY_Creativa@nti.sci.eg) at least 48 hours before the training start date, including your full name, national ID, the training unit applied for, and the registration number. Please note that the applicant will be placed on the waiting list."
+    ],
+    "language": "en",
+    "question_type": "procedures_application",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – Creativa Innovation Hubs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_052",
+    "question": "ما هي خطوات التقديم على وحدة تدريبية في برنامج التدريب الصيفي (Summer Training) بعد إنشاء الحساب؟",
+    "ground_truth": "بعد إنشاء الحساب وتأكيد البيانات، يقوم المتقدم بتسجيل الدخول عبر sign in بإدخال البريد الإلكتروني والرقم القومي، ثم الذهاب إلى قسم My Modules والضغط على apply for modules، ثم اختيار الوحدة التدريبية المطلوبة والضغط على apply.",
+    "reference_chunk_ids": [
+      "initiative-a97ef84c10953eb92e34-689e946e8cd40b66"
+    ],
+    "reference_contexts": [
+      "Summer Training Account Help > Summer Training Account Help\n\nCapacity Building - Summer Internships Program\n\n# How to Create User Profile\n\n![Create User Profile](https://www.nti.sci.eg/summertraining/images/help.png)\n\n1. Create User Account (User Profile)\n   * Please select your registration type according to your faculty and your specialization.\n   * Fill in the registration form and press “Register” button to create your account and continue to the confirmation page.\n   * The “Confirmation Page” displays your registration data that we received, to update your data press “edit”, if your data is correct then press “Confirm” to continue to the “Document Upload” page.\n   * The “Document Upload” page allows you to upload the required scanned files. (this is an optional step and these documents can be uploaded later).\n2. Apply for Module/s\n   * Before applying for a module please sign in to your account; press “sign in” and enter your email and your national id number.\n   * Go to “My Modules” section and press “apply for modules”.\n   * Select the required module and press “apply”.\n3. Using profile page to upload files\n   * To open the profile page; please go to the sign in page and enter your email and your national id number and press “sign in”.\n   * The profile page contains some of your personal data, the modules you applied for, your uploaded files, and any previous history with NTI.\n   * In the “My Modules” section you can “apply for new modules” and you an “download the Pledge”.\n   * In the “My Uploaded Documents” section you can \"upload or replace\" your files.\n\n[Create Student Profile](https://www.nti.sci.eg/summertraining/regStuMenu.php)\n\n[Cancel](https://www.nti.sci.eg/summertraining/)"
+    ],
+    "language": "ar",
+    "question_type": "procedures_application",
+    "difficulty": "easy",
+    "initiative": "Summer Training Account Help",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_053",
+    "question": "ما الفرق بين منحة HireReady ومبادرة CIT Career Launch من حيث المدة ونظام الحضور الأسبوعي وساعات التدريب اليومية؟",
+    "ground_truth": "منحة HireReady مدتها 4 شهور (3 شهور بالمعهد + شهر تدريب عملي بشركة شريكة) بنظام حضور 5 أيام أسبوعياً و7 ساعات تدريبية يومياً. أما مبادرة CIT Career Launch فمدتها 6 شهور بالمعهد بنظام حضور 4 أيام أسبوعياً و6.5 ساعات تدريبية يومياً. وكلاهما حضور صباحي بمقر المعهد مع توفير مواصلات مجانية من أي مكان في القاهرة.",
+    "reference_chunk_ids": [
+      "faq_pair-35fb3420616db49248ae-77210f351ad3f270",
+      "faq_pair-4f3475521df0715c05f7-a060f988616d9b65",
+      "faq_pair-06c0c9c241a7ec27cc5d-1857c5c31c1786d4",
+      "faq_pair-408bbd9cb262ab0da3dc-569edf671c606d32"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: What is the duration of the training unit?\nA: The training unit lasts for 3 months at the institute's premises, in addition to one month of practical training at one of the companies supporting the selected training unit.",
+      "Frequently Asked Questions\n\nQ: Can you provide details about the 4-month scholarship, such as attendance requirements, duration, and whether it is online or offline?\nA: The initiative follows a 5-day work system per week, with 7 working hours per day. The training sessions are held in the morning, and attendance is required at the institute's premises throughout the initiative period. The institute also provides suitable transportation (free of charge) from anywhere in Cairo to the premises during the initiative.",
+      "Frequently Asked Questions\n\nQ: What is the duration of the training unit?\nA: The training unit lasts for 6 months at the institute's premises.",
+      "Frequently Asked Questions\n\nQ: Can you provide details about the CIT Career Launch scholarship, such as attendance requirements, duration, and whether it is online or offline?\nA: The initiative follows a 4-day work system per week, with 6.5 working hours per day. The training sessions are held in the morning, and attendance is required at the institute's premises throughout the initiative period. The institute also provides suitable transportation (free of charge) from anywhere in Cairo to the premises during the initiative."
+    ],
+    "language": "ar",
+    "question_type": "comparison_multipart",
+    "difficulty": "hard",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady | Digital Egypt Youth (DEY) – CIT Career Launch",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_054",
+    "question": "Compare the eligibility graduation-year limits and study delivery modes between HireReady, Creativa, and DEY Upskilling (Evening).",
+    "ground_truth": "HireReady is open to graduates who have not graduated more than 5 years ago and requires on-campus attendance at NTI locations. Creativa accepts Egyptian university graduates (maximum 10 years from graduation) as well as final-year university students, using in-campus learning at NTI's Creativa Innovation Hubs across Egyptian governorates. DEY Upskilling (Evening) accepts applicants with a suitable qualification (including employed graduates) as well as final-year and non-full-time students, and offers both live interactive online sessions and in-person classes at NTI headquarters or regional innovation centers.",
+    "reference_chunk_ids": [
+      "faq_pair-1a190ba1e7cc7f8900ad-309463ee9935f30a",
+      "faq_pair-069865c684dcb6e3477d-a02fadfdd5914134",
+      "initiative_section-e93402bd32194bdd8313-8d6a3bcd0ae05fe0",
+      "faq_pair-a7063d8885cd4351b85a-290aee885a6d142f",
+      "faq_pair-46d607181705b1619bca-237369fbbcb86045",
+      "faq_pair-8fbe09cbb8626d76ce9c-603c209c5ac2246d",
+      "faq_pair-662da898b43022820461-4c039a501684216a"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: Who is eligible to apply for the scholarship?\nA: The initiative allows anyone who has not graduated more than five years ago to apply.",
+      "Frequently Asked Questions\n\nQ: Does studying require attending the institute's premises?\nA: Yes, the initiative is available through the attendance system at the institute's locations.",
+      "Digital Egypt Youth (DEY) – Creativa Innovation Hubs > Terms and General Regulations Governing the Initiative\n\n* Admission Requirements:\n  + Egyptian nationality.\n  + Egyptian University Graduates (Maximum 10 Years from the graduation year) or University Students in Final Years.\n  + Fulfillment of the course Prerequisites.\n  + Fulfillment of the admission documents.\n  + Passing admission tests.\n* Required Documents for Admission:\n  + Copy of the national ID.\n  + Copy from the Graduation certificate (for\n    graduates).\n  + Certificate of enrollment for the academic year\n    or student ID card for the current academic year\n    (for final-year students).\n  + One personal photo.\n  + Declaration of commitment to scholarship\n    conditions, the pledge can be downloaded from\n    the initiative web page.\n* Initiative Rules:\n  + Commitment that all submitted data is correct.\n  + Commitment to achieve a minimum attendance rate\n    of 75% of the total training hours.\n  + Commitment to the appropriate behavior with\n    instructors and initiative coordinators.\n  + Preserving the intellectual property rights of\n    the courses and not publishing them so as not to\n    be exposed to legal liability.\n  + In case the candidate wishes to postpone or\n    withdraw from any course, the candidate must\n    inform the initiative management through E-Mail\n    at least 48 Hours before course start date.\n  + No messages will be considered except through\n    the official e-mail of the initiative\n    [DEY\\_Creativa@nti.sci.eg.](mailto:DEY_Creativa@nti.sci.eg)",
+      "Frequently Asked Questions\n\nQ: Does the study require attendance at the institute's premises?\nA: In-campus Learning at one of NTI’s Creative Innovation Hubs in almost all Egyptian governorates.",
+      "Frequently Asked Questions\n\nQ: Who is eligible to apply for the offered scholarship?\nA: Individuals eligible to apply for the scholarship must possess a suitable qualification or be in their final years at one of the Egyptian universities. Additionally, each specialization has specific requirements that can be reviewed.",
+      "Frequently Asked Questions\n\nQ: Are working individuals allowed to enroll in the scholarship program?\nA: The evening scholarship allows graduates who are employed to attend, aiming to enhance their skills. It is also open to non-full-time students.",
+      "Frequently Asked Questions\n\nQ: Does the study require attendance at the institute's premises?\nA: The training for the Digital Egypt Youth Scholarship Evening Program can be conducted through one of the following methods: * Online via the internet using Interactive Live Sessions (for applicants from all governorates). * In-person at one of the National Telecommunications Institute headquarters or regional branches in the innovation centers across various governorates."
+    ],
+    "language": "en",
+    "question_type": "comparison_multipart",
+    "difficulty": "hard",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady | Digital Egypt Youth (DEY) – Creativa Innovation Hubs | Digital Egypt Youth (DEY) – Upskilling Programs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_055",
+    "question": "قارن بين الدبلومة الهندسية والدبلومة المهنية في NTI من حيث عدد التخصصات والرسوم الدراسية للمصريين.",
+    "ground_truth": "الدبلومة الهندسية تضم 4 تخصصات برسوم تسجيل 1500 جنيه مصري و650 جنيهاً للساعة المعتمدة (30 ساعة معتمدة). أما الدبلومة المهنية فتضم 3 تخصصات برسوم تسجيل 1000 جنيه مصري و500 جنيه للساعة المعتمدة (30 ساعة لتخصصَي AI & Data Science وAI-Powered Software Development، و24 ساعة لتخصص Applied Cybersecurity).",
+    "reference_chunk_ids": [
+      "initiative-0782ef31e0e4bc1f0686-9a43b87785049e33",
+      "initiative_section-b450a3142ebb60e38371-cc52d134d9894ec0",
+      "initiative_section-8074e22f9b15aee16a5b-cf081aeab0b199e0"
+    ],
+    "reference_contexts": [
+      "### Tuition Fees\n\n#### Engineering Diploma\n\n* Registration Fee: **EGP 1,500 | USD 250** for non-Egyptians.\n* Credit Hour Fee: **EGP 650 | USD 100** for non-Egyptians, with a total of **30 credit hours**.\n\n#### Professional Diploma\n\n* Registration Fee: **EGP 1,000 | USD 200** for non-Egyptians.\n* Credit Hour Fee: **EGP 500 | USD 75** for non-Egyptians.\n\n#### Payment Methods\n\n* By Visa card at the National Telecommunications Institute premises (Nasr City / Smart Village).\n\n#### Important Note\n\n* The registration fee is paid upon application. This amount will be deducted from the first semester tuition fees if accepted, or refunded in case of non-acceptance.\n\n### الرسوم الدراسية\n\n#### البرنامج الهندسي\n\n* رسوم التسجيل: **1500 جنيه مصري  |  250 دولار** لغير المصريين.\n* رسوم الساعة المعتمدة: **650 جنيهًا  |  100 دولار** أمريكي لغير المصريين بأجمالي **30 ساعة معتمدة.**\n\n#### البرنامج المهني\n\n* رسوم التسجيل: **1000 جنيه مصري  |  200 دولار** لغير المصريين.\n* رسوم الساعة المعتمدة: **500 جنيهًا  |  75 دولار** أمريكي لغير المصريين\n\n",
+      "NTI Postgraduate Diploma > Engineering Diploma\n\n# Engineering Diploma\n\n### Program aims\n\n* The program is intended for engineers working in the telecommunication sector to improve their knowledge and understanding in telecommunications and information engineering through four different specializations:\n  + Advanced Wireless Telecommunications Networks.\n  + Networking and Infrastructure Technology.\n  + Cybersecurity.\n  + Embedded Systems.\n* The program is offered as follows:\n  + First stage: First term – 15 weeks, 15 credit hours.\n  + Second stage: Second term – 15 weeks, 15 credit hours – including a 5 credit hours Graduation project.\n\n![](https://www.nti.sci.eg/dip/images/dip.jpg)\n\n* Attributes of the diploma program graduates, in general\n  + Apply the acquired knowledge in his/her profession.\n  + Identify professional problems and propose appropriate solutions for their problems.\n  + Master professional skills and use the most appropriate technological tools for improving professional practice.\n  + Communicate and lead teams through systemic professional work.\n  + Make decisions in the light of available information.\n  + Utilize available resources efficiently.\n  + Display awareness of his/her role in community development and environmental conservation.\n  + Realize of the need to develop him/hers self and engage in continuous education.",
+      "NTI Postgraduate Diploma > Professional Diploma in Engineering\n\n# Professional Diploma in Engineering\n\n### Program aims\n\n* The program aims to enhance the scientific and practical proficiency of ambitious professionals. It is designed for those seeking to develop their skills, improve their career prospects, and actively contributes to digital transformation through three specializations:\n  + Artificial Intelligence and Data Science.\n  + AI- Powered Software Development.\n  + Applied Cybersecurity.\n* For Artificial Intelligence and Data Science and AI- Powered Software Development, the program is offered as follows:\n  + First stage: First term – 15 weeks, 15 credit hours.\n  + Second stage: Second term – 15 weeks, 15 credit hours – including a 5 credit hours Graduation project.\n* For Applied Cybersecurity, the program is offered as follows:\n  + First stage: First term – 15 weeks, 12 credit hours.\n  + Second stage: Second term – 15 weeks, 12 credit hours – including a 4 credit hours Graduation project.\n\n![](https://www.nti.sci.eg/dip/images/dip.jpg)\n\n* Attributes of the Professional Diploma in Engineering, in general\n  + Apply acquired knowledge effectively in their profession.\n  + Identify professional problems and propose appropriate solutions.\n  + Master professional skills and utilize the most suitable technological tools to enhance professional practice.\n  + Communicate effectively and lead teams through systematic professional work.\n  + Make informed decisions based on available information.\n  + Utilize resources efficiently.\n  + Demonstrate awareness of their role in community development and environmental conservation.\n  + Recognize the need for self-development and engage in continuous education."
+    ],
+    "language": "ar",
+    "question_type": "comparison_multipart",
+    "difficulty": "hard",
+    "initiative": "NTI Postgraduate Diploma",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_056",
+    "question": "In NTI–Huawei ETA, how does admission work for employed individuals, and do trainees have to retake the admission test if they enroll in a new training unit within the same track?",
+    "ground_truth": "In NTI–Huawei ETA, advanced levels (which enable trainees to obtain an expert degree) are open to employees to improve their efficiency. Furthermore, each training unit has its own conditions and admission test, so trainees must retake the admission test even if the new unit belongs to the same training track.",
+    "reference_chunk_ids": [
+      "faq_pair-2094c7363c309105f9b5-27759be4e43781df",
+      "faq_pair-02734793243cb18df538-3dc4d1f9e14302a8"
+    ],
+    "reference_contexts": [
+      "Frequently Asked Questions\n\nQ: Are employees allowed to join the scholarship?\nA: Advanced levels, which enable the trainee to obtain an expert degree, are allowed for employees to improve their efficiency.",
+      "Frequently Asked Questions\n\nQ: If I enroll in a new training unit within the same training track, do I need to pass the admission test again?\nA: Each training unit has its own conditions and admission test, even if it's within the same training track."
+    ],
+    "language": "en",
+    "question_type": "comparison_multipart",
+    "difficulty": "medium",
+    "initiative": "NTI–Huawei Egyptian Talents Academy (ETA)",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_057",
+    "question": "In HireReady, what is the duration of the shared Career Development module (Part 2), what main areas does it cover, and how does it conclude on the final day?",
+    "ground_truth": "Part 2 (Career Development) in HireReady has a duration of 126 hours. It covers Business English, soft skills (including communication, leadership, team building, and time management), project management, and essential workplace skills, and concludes on the final day with a 6-hour Capstone Project presentation.",
+    "reference_chunk_ids": [
+      "shared_module-9c192fd926785fbb4ec2-e5c4981f44fe7db6",
+      "shared_module-9c192fd926785fbb4ec2-1530c0c8ee326f95"
+    ],
+    "reference_contexts": [
+      "Digital Egypt Youth (DEY) – HireReady > Shared modules > Part 2: Career development - Duration: 126 Hours.\n\n## Part 2: Career development - Duration: 126 Hours.\n\n### Overview:\n\n* This comprehensive course is designed for aspiring professionals in the ICT field who aim to excel in international business environments. Participants will develop proficiency in Business English, enabling them to confidently communicate and present in professional settings. Through hands-on simulations and workshops, attendees will practice leadership and team-building skills, fostering autonomy and critical thinking.\n* The course also covers essential soft skills, including effective communication, time management, and problem-solving. Additionally, participants will gain a solid foundation in project management, equipping them with the tools to manage projects efficiently across various industries, such as Construction, Information Technology, and more.\n* A new focus on essential workplace skills will prepare participants to thrive in a corporate environment, covering key areas such as teamwork, conflict resolution, and professional ethics.\n\n### Contents:\n\n* Business English (35 hours)\n  + **Speaking about Careers:** Discussing career paths and professional experiences.\n  + **Maintaining a Professional Online Image:** Building and sustaining a positive digital presence.\n  + **CV Writing:** Preparing for job interviews and crafting impressive CVs., Preparing for job interviews with the right language tools.\n  + **Telephoning and Arranging Appointments:** Mastering phone etiquette and scheduling.\n  + **Email Writing:** Crafting professional emails for various business contexts.\n  + **Organizations and Corporations:** Understanding corporate structures and functions.\n  + **Companies' Structure and Activities:** Exploring different business models and operations.\n  + **Action Plan and Proposal Writing:** Developing effective business proposals and plans.\n  + **Business Meetings:** Conducting and participating in effective meetings.\n  + **Writing Meeting Minutes:** Documenting meetings accurately.\n* Career Development (56 hours)\n  + Soft Skills (42 hours)\n    - **Communication Skills:** Enhancing verbal and non-verbal communication.\n    - **Leadership Skills and Problem Solving:** Leading teams and solving complex problems.\n    - **Team Building:** Creating cohesive and effective teams.\n    - **Time Management:** Prioritizing tasks and managing time efficiently.\n    - **Interviewing:** Preparing for job interviews.\n    - **Presentation Skills:** Delivering impactful and professional presentations.\n    ",
+      "techniques for optimizing productivity and balancing multiple priorities.\n     + **Customer Service Excellence:** Providing exceptional service to internal and external clients to enhance business relationships.\n     + **Innovation and Creativity:** Encouraging innovative thinking and creative approaches to problem-solving and project development.\n* Capstone Project\n  + **Project Development**\n    - Participants will prepare their Capstone Projects throughout the course, integrating skills and knowledge from Business English, Career Development, Project Management, and Essential Workplace Skills. This ongoing project allows students to apply their learning in a practical and cohesive manner.\n  + **Presentation (6 hours)**\n    - On the final day, participants will present their Capstone Projects. This session will showcase their ability to effectively communicate, manage projects, and demonstrate the essential skills they have acquired."
+    ],
+    "language": "en",
+    "question_type": "comparison_multipart",
+    "difficulty": "medium",
+    "initiative": "Digital Egypt Youth (DEY) – HireReady",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_058",
+    "question": "How many PCBs does NTI's PCB Fabrication Facility manufacture per year, what is its S-parameter antenna measurement frequency limit, and how quickly does an engineer contact a customer after placing an order?",
+    "ground_truth": "NTI's PCB Fabrication Facility manufactures 6,500 PCBs per year, offers antenna fabrication and S-parameter measurement services up to 20 GHz, and an NTI engineer contacts the customer within 24 hours on working days via email or registered mobile number after placing an order.",
+    "reference_chunk_ids": [
+      "initiative-abc469f772176d0b8a4c-312f376598b90fbf",
+      "initiative-b5aad4463ff7cc8e95e1-82845e68238f1ced"
+    ],
+    "reference_contexts": [
+      "NTI Scientific Labs > NTI Scientific Labs\n\n# NTI Scientific Labs\n\n##### NTI premises have various laboratories specialized in the telecommunications fields, including wired and wireless communication networks, mobile phone technology, integrated communication systems, and information security in telecommunications, among other modern communication areas.\n\n##### These laboratories contribute to providing a modern and advanced educational and research environment.\n\n## PCB-Printed Circuit Board Fabrication Facility\n\nNTI has a highly equipped PCB design center, which\ntypically involves designing, and manufacturing a\nprinted circuit board (PCB). NTI acts as a service\nprovider and offers a range of options for designing,\nprototyping, and manufacturing PCBs for its customers\neither university students, researchers,\nentrepreneurs, or SMEs. It has been manufacturing 6500\nPCBs per year. NTI offers PCB design services for\nhigh-quality single/double sides (2-layer PCBs) and\nantenna fabrication and measurement service\n(S-Parameters up to 20 GHz). At the same time, PCB\nprototype services allow customers to order a small\nquantity of PCBs for testing and validation. These\nservices usually include manufacturing the prototype\nboards, often with quick turnaround times (5 to 7\nworking days) to verify the design before processing\nto mass production. This service is available online\ntherefore customers can send and get his/her needs at\naffordable prices.\n\nNTI is keen to consider factors like quality, price,\nturnaround time, customer support, and reviews from\npast customers when introducing PCBs service as\ncompetitive edges against our counterparts in the\nmarket. To cope with the market requirements, NTI\nfocuses on the industry insights necessary to excel in\nPCB design and development by providing professional\nPCB training courses that can help students develop\ntheir knowledge and skills and enhance their career\nprospects, enabling them to design efficient,\nhigh-quality, and manufactural PCBs.\n[Read More >>](https://www.nti.sci.eg/pcbfab/)\n\nFor more information, you can contact\n[PCB@nti.sci.eg](mailto:PCB@nti.sci.eg)\n\n![](https://www.nti.sci.eg/images/labs/pcb1.jpeg)\n\n",
+      "NTI PCB Fabrication > NTI PCB Fabrication\n\n# About PCB Design and Fabrication Lab\n\nNTI has a highly equipped PCB design and fabrication Lab, which typically involves designing, and manufacturing a printed circuit board (PCB). PCB Lab acts as a service provider and offers a range of options for designing, prototyping, and manufacturing PCBs for its customers either university students, researchers, entrepreneurs, or SMEs.\n\nNTI offers PCB design services for high-quality single/double side 2-layer PCBs and also provides antenna fabrication and measurement service (S-Parameter up to 20 GHz).\n\n![](https://www.nti.sci.eg/pcbfab/images/pcb.jpg)\n\n# Services\n\n* High quality PCB manufacturing.\n* High speed multi layer PCB Fab.\n* Printed antenna Fab ( Different substrates).\n* Complete assembly and soldering.\n\n* S-parameter measurements.\n* Drill, panel and cutout drawings.\n* Fast delivery.\n* Affordable prices!\n\nAfter placing your order successfully, you will be contacted within 24 Hours on working days by one of our engineers (via E-mail or on your registered Mobile number) to discuss the details of your order.\n\n# PCB Calculator\n\nSector \\*\n\n----- Select -----\nPrivate Sector\nStudent\n\nWidth (cm) \\*\n\nLength (cm) \\*\n\nQuantity \\*\n\nLayers \\*\n\n----- Select -----\nSingle Layer\ndouble Layer\n\nTotal\n\nReset Calculator\n [Create Account](https://www.nti.sci.eg/pcbfab/PCBCreateAccount.php)\n[Sign In](https://www.nti.sci.eg/pcbfab/signin.php)"
+    ],
+    "language": "en",
+    "question_type": "specific_details",
+    "difficulty": "hard",
+    "initiative": "NTI Scientific Labs | NTI PCB Fabrication",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_059",
+    "question": "ما هي الترددات ومعدلات النقل التي يعمل بها معمل Digital Microwave Line of Sight System في NTI؟",
+    "ground_truth": "يتكون معمل Digital Microwave Line of Sight System من نظامَي ميكروويف: نظام في النطاق 6 GHz بمعدل 68 Mbit/s (قناتان: واحدة أساسية وواحدة حماية)، ونظام في النطاق 11 GHz بمعدل 140 Mbit/s (قناة أساسية واحدة فقط).",
+    "reference_chunk_ids": [
+      "initiative-abc469f772176d0b8a4c-6870a19042e725e9"
+    ],
+    "reference_contexts": [
+      "## Microwave Labs\n\nNTI has the following Microwave labs :\n\n* Digital Microwave Line of Sight System Lab\n  + It is composed of two microwave systems in bands\n    6 GHz 68 Mbit/s and 11 GHz 140 Mbit/s. The 6 GHz\n    system has two channels; one regular and one\n    protection while the 11 GHz system has one\n    regular channel only. Training is provided on\n    the detailed comprehension of each module\n    technical operation and practical commissioning\n    tests during system operation.\n\n* Radio Microwave Engineering Lab\n  + That contains essential passive components,\n    Antennas, and measuring instruments to elaborate\n    most important commissioning tests for Radio\n    system modules, signal analysis and measurement,\n    and quality of service assessment.\n\n![](https://www.nti.sci.eg/images/labs/Microwave-labs.png)"
+    ],
+    "language": "ar",
+    "question_type": "specific_details",
+    "difficulty": "hard",
+    "initiative": "NTI Scientific Labs",
+    "track": null
+  },
+  {
+    "question_id": "RAG_EVAL_060",
+    "question": "Under which Egyptian law and ministerial resolutions does NTI cooperate with NTRA to supervise wireless institutes for GMDSS international licenses?",
+    "ground_truth": "NTI cooperates with the National Telecom Regulatory Authority (NTRA) to supervise wireless institutes for GMDSS international licenses (per IMO requirements) under Telecommunications Regulatory Law No. 10 of 2003, MCIT Ministerial Resolution No. 259 of 2003, and its complementary Ministerial Resolution No. 315 of 2011.",
+    "reference_chunk_ids": [
+      "initiative-05cc7a7bc76c842b5e08-bb41e09664ae4972"
+    ],
+    "reference_contexts": [
+      "absorbed by sites at specific frequencies and\nwithin designated frequency ranges. Specific considerations\nare taken into account due to the unique nature of\ninstallations in the Egyptian environment. All these\nmeasurements adhere to international specifications\nestablished by the International Commission on Non-Ionizing\nRadiation Protection (ICNIRP) and the World Health\nOrganization (WHO).\n\nSupervision of Wireless Institutes\n\nIn cooperation with the National Telecom Regulatory Authority\n(NTRA), the National Telecommunication Institute (NTI)\nsupervises the wireless institutes to obtain international\nlicenses for wireless communications in accordance with the\nScientific Distress and Safety System (GMDSS) and in\naccordance with the requirements of the International Maritime\nOrganization (IMO) in accordance with Telecommunications\nRegulatory Law No. 10 of 2003.\n\nThe Minister of Communications and Information Technology\n(MCIT) Resolution No. 259 of 2003 and its complementary\nMinisterial Resolution No. 315 of 2011 were issued regarding\nwireless communications education institutes and the rules\ngoverning the issuance of international certificates in\nwireless in accordance with the Global Maritime Distress and\nSafety System (GMDSS). The decision included the curricula for\nthese licenses and the rules for supervising them, conducting\nexaminations and granting Licensing, and the NTI conducts a\ncourse as follows:\n\n* Membership in a specialized committee formed by the CEO of\n  the NTRA to conduct the initial inspection of wireless\n  institutes requesting a license to establish the institute.\n* The CEO of the NTRA assumed coordination with the NTI\n  regarding the supervision of the teaching of academic\n  courses in the institutes stipulated in the decision.\n* The NTRA coordinates with the NTI to assume some executive\n  tasks related to educational and academic aspects in which\n  the NTI has the required expertise, which are:\n  + Train of the trainers (TOT).\n  + Reviewing decisions and proposals for amending them.\n  + Taking charge of some administrative and executive\n    aspects of examinations.\n  + Contributing to preparing and completing laboratories\n    for wireless institutes.\n\nPrevious Consultation Projects\n\n"
+    ],
+    "language": "en",
+    "question_type": "specific_details",
+    "difficulty": "hard",
+    "initiative": "NTI Consultation",
+    "track": null
+  }
+]
