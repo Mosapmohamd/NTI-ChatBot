@@ -7,9 +7,22 @@ and Redis. Visitors reach ports 80 and 443 only.
 exists, running or stopped), any snapshots, and a static IP that is **not** attached to an instance.
 Check current prices on the Lightsail pricing page. Groq and Cohere usage is billed by them.
 
-**The chat and voice endpoints are public and have no rate limit.** Anyone with the URL can spend
-your Groq and Cohere quota. Share the URL only with testers, set spending limits in both consoles,
-and take the server down after the test.
+**The chat and voice endpoints are public.** Each visitor IP is rate limited (see below), but many
+addresses together can still spend your Groq and Cohere quota. Share the URL only with testers, set
+spending limits in both consoles, and take the server down after the test.
+
+## Limits and a busy assistant
+
+- **Per visitor IP**, set by `RATE_LIMIT_*` in `.env` (defaults in `.env.production.example`): 20 chat,
+  6 voice and 5 feedback requests a minute, 300 chat and 40 voice a day; 0 turns one off. Over a
+  limit the API answers 429. Counts are in memory, so a restart clears them. Testers behind one
+  office address share these counts.
+- **Groq's own limits** apply to all visitors together. A Groq 429 is retried for up to about 8 s,
+  then sent once to `LLM_FALLBACK_MODEL` if you set one. After that, or on a Groq 5xx, the visitor
+  is told the assistant is busy (503). The cause is in
+  `docker compose -f docker-compose.prod.yml logs backend`.
+
+After changing `.env`, run `docker compose -f docker-compose.prod.yml up -d`.
 
 ## 1. Create the instance
 

@@ -1,9 +1,11 @@
 """POST /chat and session termination endpoints for the LangGraph Main Assistant Agent."""
 
 from collections.abc import Callable
+import logging
 from typing import Protocol
 
 from fastapi import APIRouter, HTTPException
+import httpx
 
 from app import config
 from app.assistant.graph import MainAssistantAgent
@@ -13,9 +15,14 @@ from app.assistant.session_store import (
     SessionStore,
     SessionTerminatedError,
 )
+from app.chat.llm import LLMBusyError
 from app.contract import ChatRequest, ChatResponse
 from app.feedback.prompt import should_ask
 from app.feedback.store import FeedbackStore
+
+logger = logging.getLogger(__name__)
+
+BUSY = "The assistant is busy, please try again in a moment"
 
 
 class AssistantHandler(Protocol):
@@ -49,6 +56,11 @@ def create_router(
             response = get_assistant().handle(cleaned)
         except (SessionTerminatedError, SessionExpiredError, SessionLifecycleError) as exc:
             raise HTTPException(status_code=410, detail=str(exc))
+        except LLMBusyError as exc:  # already logged with the provider's answer
+            raise HTTPException(status_code=503, detail=BUSY, headers={"Retry-After": str(exc.retry_after)})
+        except httpx.HTTPError as exc:  # its text holds the provider's URL: log it, never send it
+            logger.error("chat failed: %s: %s", type(exc).__name__, exc)
+            raise HTTPException(status_code=502, detail="The assistant is unavailable right now")
         except Exception as exc:  # Qdrant or the model is down: say so, don't crash
             raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
         if feedback_store is not None and should_ask(feedback_store, feedback_secret, session_id, message):

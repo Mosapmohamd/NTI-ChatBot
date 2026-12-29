@@ -10,7 +10,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 import json
 import re
-import time
 from typing import Any, Protocol
 import uuid
 
@@ -131,24 +130,7 @@ class _BoundProjectLLM:
             payload["tools"] = self._tool_schemas
             payload["tool_choice"] = "auto"
 
-        r = None
-        for attempt in range(3):
-            r = self._llm.client.post(
-                f"{self._llm.base_url}/chat/completions",
-                headers=self._llm._headers,
-                json=payload,
-            )
-            if r.status_code != 429 or attempt == 2:
-                break
-            retry_after = r.headers.get("retry-after") or r.headers.get("Retry-After")
-            try:
-                delay = min(max(float(retry_after), 1.0), 12.0) if retry_after else 3.0 * (attempt + 1)
-            except ValueError:
-                delay = 3.0 * (attempt + 1)
-            time.sleep(delay)
-
-        assert r is not None
-        r.raise_for_status()
+        r = self._llm.post(payload)
         msg = r.json()["choices"][0]["message"]
         content = _THINK.sub("", msg.get("content") or "").strip()
         tool_calls = _parse_tool_calls(msg.get("tool_calls"))

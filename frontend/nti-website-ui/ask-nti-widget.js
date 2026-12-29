@@ -696,6 +696,12 @@
         turn.answer = limitedMessage(response, /[\u0600-\u06ff]/u.test(question), false);
         return;
       }
+      if (response.status === 503) {
+        turn.answer = /[\u0600-\u06ff]/u.test(question)
+          ? 'المساعد مشغول دلوقتي، جرّب تاني بعد لحظات.'
+          : 'The assistant is busy, please try again in a moment.';
+        return;
+      }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = result.detail ?? result.message ?? result.error;

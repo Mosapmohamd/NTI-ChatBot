@@ -66,3 +66,12 @@ def test_backend_image_installs_cpu_torch_before_the_requirements():
     dockerfile = (ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
     cpu = dockerfile.index("https://download.pytorch.org/whl/cpu")
     assert cpu < dockerfile.index("-r requirements.txt")
+
+
+def test_example_env_lists_the_rate_limits_and_the_fallback_model():
+    env = _env_example()
+    assert env["RATE_LIMIT_ENABLED"] == "true"
+    for key, value in (("CHAT_PER_MIN", "20"), ("TRANSCRIBE_PER_MIN", "6"), ("FEEDBACK_PER_MIN", "5"),
+                       ("CHAT_PER_DAY", "300"), ("TRANSCRIBE_PER_DAY", "40")):
+        assert env[f"RATE_LIMIT_{key}"] == value
+    assert env["LLM_FALLBACK_MODEL"] == ""

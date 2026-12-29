@@ -78,8 +78,9 @@ def test_groq_strips_think_blocks_and_raises_on_http_error():
     import pytest
     ok = lambda req: httpx.Response(200, json={"choices": [{"message": {"content": "<think>x</think>\nA [1]"}}]})
     assert make_groq(ok)([]) == "A [1]"
-    with pytest.raises(httpx.HTTPStatusError):
-        make_groq(lambda req: httpx.Response(429))([])
+    from app.chat.llm import LLMBusyError
+    with pytest.raises(LLMBusyError):
+        make_groq(lambda req: httpx.Response(429), sleep=lambda s: None)([])
 
 
 def test_groq_http_error_does_not_leak_the_api_key():
