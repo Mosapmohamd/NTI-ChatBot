@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
 from app.assistant.graph import build_main_assistant
@@ -97,6 +97,14 @@ def create_app(
             flush_langfuse()
 
     app = FastAPI(title="NTI Chatbot", lifespan=lifespan)
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception):
+        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Something went wrong. Please try again shortly."},
+        )
     # Added before CORS so that CORS wraps it and a 429 still carries the CORS headers.
     if config.RATE_LIMIT_ENABLED:
         app.add_middleware(RateLimitMiddleware, limiter=_rate_limiter(rate_limit_clock))

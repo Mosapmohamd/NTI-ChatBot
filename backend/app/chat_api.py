@@ -1,9 +1,11 @@
 """POST /chat and session termination endpoints for the LangGraph Main Assistant Agent."""
 
 from collections.abc import Callable
+import logging
 from typing import Protocol
 
 from fastapi import APIRouter, HTTPException
+import httpx
 
 from app import config
 from app.assistant.graph import MainAssistantAgent
@@ -16,6 +18,34 @@ from app.assistant.session_store import (
 from app.contract import ChatRequest, ChatResponse
 from app.feedback.prompt import should_ask
 from app.feedback.store import FeedbackStore
+
+logger = logging.getLogger(__name__)
+
+_TRANSIENT_HTTP_STATUS = frozenset({429, 502, 503, 504})
+
+
+def _is_busy_error(exc: Exception) -> bool:
+    if isinstance(exc, httpx.TimeoutException):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError) and exc.response is not None:
+        return exc.response.status_code in _TRANSIENT_HTTP_STATUS
+    return False
+
+
+def _chat_error_message(lang: str, *, busy: bool = False) -> str:
+    if lang == "ar":
+        if busy:
+            return "الخدمة مشغولة حاليًا. يرجى المحاولة مرة أخرى بعد قليل."
+        return "عذرًا، حدث خطأ مؤقت أثناء معالجة طلبك. يرجى المحاولة مرة أخرى بعد قليل."
+    if busy:
+        return "The service is temporarily busy. Please try again in a moment."
+    return "Sorry, something went wrong while processing your request. Please try again shortly."
+
+
+def _session_expired_message(lang: str) -> str:
+    if lang == "ar":
+        return "انتهت صلاحية هذه المحادثة. يرجى بدء محادثة جديدة."
+    return "This chat session has expired. Please start a new conversation."
 
 
 class AssistantHandler(Protocol):
@@ -48,9 +78,15 @@ def create_router(
         try:
             response = get_assistant().handle(cleaned)
         except (SessionTerminatedError, SessionExpiredError, SessionLifecycleError) as exc:
-            raise HTTPException(status_code=410, detail=str(exc))
-        except Exception as exc:  # Qdrant or the model is down: say so, don't crash
-            raise HTTPException(status_code=502, detail=f"{type(exc).__name__}: {exc}")
+            logger.warning("POST /chat session lifecycle error (session_id=%s): %s", session_id, type(exc).__name__)
+            raise HTTPException(status_code=410, detail=_session_expired_message(cleaned.lang)) from None
+        except Exception as exc:  # Qdrant or the model is down: log details, show a friendly message
+            logger.exception("POST /chat failed (session_id=%s, lang=%s)", session_id, cleaned.lang)
+            busy = _is_busy_error(exc)
+            raise HTTPException(
+                status_code=503 if busy else 502,
+                detail=_chat_error_message(cleaned.lang, busy=busy),
+            ) from None
         if feedback_store is not None and should_ask(feedback_store, feedback_secret, session_id, message):
             return response.model_copy(update={"ask_feedback": True})
         return response

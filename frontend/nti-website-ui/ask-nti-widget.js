@@ -617,6 +617,25 @@
     const what = voice ? 'voice messages' : 'messages';
     return 'You sent too many ' + what + '. ' + (soon ? 'Please try again in ' + seconds + ' seconds.' : 'Please try again later.');
   }
+  // Friendly user-facing chat error copy; technical details are logged to console only.
+  function friendlyChatError(arabic, { timedOut = false, aborted = false, status = 0 } = {}) {
+    if (timedOut) {
+      return arabic
+        ? 'استغرق الرد وقتًا أطول من المعتاد. يرجى المحاولة مرة أخرى.'
+        : 'The request took too long. Please try again.';
+    }
+    if (aborted) {
+      return arabic ? 'تم إيقاف الرد.' : 'Response stopped.';
+    }
+    if (status === 503) {
+      return arabic
+        ? 'الخدمة مشغولة حاليًا. يرجى المحاولة مرة أخرى بعد قليل.'
+        : 'The service is temporarily busy. Please try again shortly.';
+    }
+    return arabic
+      ? 'عذرًا، حدث خطأ مؤقت أثناء معالجة طلبك. يرجى المحاولة مرة أخرى بعد قليل.'
+      : 'Sorry, something went wrong while processing your request. Please try again shortly.';
+  }
   const sessionKey = "nti-fastapi-session-id";
   const createSessionId = () => window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
   let sessionId = sessionStorage.getItem(sessionKey);
@@ -663,12 +682,14 @@
     render();
     scrollToTurn();
     let timedOut = false;
+    let failedStatus = 0;
+    const isArabic = /[\u0600-\u06ff]/u.test(question);
     const timeoutId = setTimeout(() => {
       timedOut = true;
       request.abort();
     }, requestTimeout);
     try {
-      if (!apiBase) throw new Error('لم يتم ضبط عنوان FastAPI في إعدادات الشات.');
+      if (!apiBase) throw new Error('Chat API base URL is not configured.');
       if (!sessionId) {
         sessionId = createSessionId();
         sessionStorage.setItem(sessionKey, sessionId);
@@ -682,7 +703,7 @@
         body: JSON.stringify({
           session_id: sessionId,
           message: question,
-          lang: /[\u0600-\u06ff]/u.test(question) ? 'ar' : 'en'
+          lang: isArabic ? 'ar' : 'en'
         })
       });
       let response = await sendChat();
@@ -693,11 +714,12 @@
         response = await sendChat();
       }
       if (response.status === 429) {
-        turn.answer = limitedMessage(response, /[\u0600-\u06ff]/u.test(question), false);
+        turn.answer = limitedMessage(response, isArabic, false);
         return;
       }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
+        failedStatus = response.status;
         const detail = result.detail ?? result.message ?? result.error;
         throw new Error(typeof detail === 'string' ? detail : ('HTTP ' + response.status));
       }
@@ -707,7 +729,7 @@
         ? result.response
         : result;
       if (typeof chatResult.answer !== 'string') {
-        throw new Error('استجابة FastAPI لا تحتوي على answer داخل ChatResponse.');
+        throw new Error('Malformed chat response: missing answer field.');
       }
       turn.answer = chatResult.answer;
       turn.sources = Array.isArray(chatResult.citations) ? chatResult.citations : [];
@@ -732,11 +754,14 @@
             }))
         : [];
     } catch (error) {
-      turn.answer = timedOut
-        ? 'انتهت مهلة الاتصال. حاول مرة أخرى.'
-        : request.signal.aborted
-          ? 'تم إيقاف الرد.'
-          : ('تعذر الاتصال بخدمة المحادثة: ' + (error?.message || 'خطأ غير معروف') + '. تأكد أن FastAPI يعمل وأن CORS يسمح بعنوان الموقع.');
+      if (!timedOut && !request.signal.aborted) {
+        console.error('[Ask NTI] Chat request failed:', error);
+      }
+      turn.answer = friendlyChatError(isArabic, {
+        timedOut,
+        aborted: request.signal.aborted,
+        status: failedStatus
+      });
       turn.sources = [];
       turn.cards = [];
     } finally {
@@ -935,12 +960,13 @@
           input.focus();
         } else {
           status.hidden = false;
-          status.textContent = 'No speech detected. Please try again.';
+          status.textContent = 'لم يتم التقاط صوت واضح. حاول مرة أخرى. / No speech detected. Please try again.';
         }
       } catch (err) {
+        console.error('[Ask NTI] Voice transcription failed:', err);
         status.hidden = false;
         status.classList.remove('nti-chat-processing');
-        status.textContent = (err && err.message) ? ('Voice error: ' + err.message) : 'Voice transcription failed. You can type your question.';
+        status.textContent = 'تعذّر تحويل الصوت إلى نص حاليًا. حاول مرة أخرى أو اكتب سؤالك. / Could not transcribe audio right now. Please try again or type your question.';
       }
     };
 

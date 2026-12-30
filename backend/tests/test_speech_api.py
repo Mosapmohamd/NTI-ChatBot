@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.contract import ChatResponse
 from app.main import create_app
+from app.speech.speech_recognition import SpeechRecognitionError
 
 
 def _make_wav_bytes(duration_sec: float = 0.5, sr: int = 16000) -> bytes:
@@ -88,3 +89,26 @@ def test_transcribe_status_and_endpoint():
     )
     assert chat_resp.status_code == 200
     assert chat_resp.json()["answer"] == "يمكنك التقديم عبر موقع NTI."
+
+
+def test_transcribe_hides_internal_api_errors():
+    mock_rec = MagicMock()
+    mock_rec.transcribe_file.side_effect = SpeechRecognitionError(
+        "Cohere STT API returned HTTP 401: invalid COHERE_API_KEY"
+    )
+    mock_assistant = MagicMock()
+
+    app = create_app(get_assistant=lambda: mock_assistant, get_recognizer=lambda: mock_rec)
+    client = TestClient(app)
+
+    resp = client.post(
+        "/transcribe",
+        files={"file": ("test.wav", _make_wav_bytes(), "audio/wav")},
+        data={"language": "auto"},
+    )
+    assert resp.status_code == 503
+    detail = resp.json()["detail"]
+    assert "401" not in detail
+    assert "Cohere" not in detail
+    assert "COHERE_API_KEY" not in detail
+    assert "Could not transcribe audio right now." in detail

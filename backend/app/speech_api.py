@@ -95,14 +95,29 @@ def create_speech_router(
         except AudioValidationError as exc:
             print(f"[STT] 422 AudioValidationError: {exc}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=422,
+                detail="Invalid audio recording. Please try recording again.",
+            ) from None
         except ValueError as exc:
             print(f"[STT] 422 ValueError: {exc}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=422,
+                detail="Invalid audio recording. Please try recording again.",
+            ) from None
         except SpeechRecognitionError as exc:
             print(f"[STT] 503 SpeechRecognitionError: {exc}", flush=True)
             logger.error("POST /transcribe 503 (file=%s, lang=%s): %s", file.filename, lang, exc)
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=503,
+                detail="Could not transcribe audio right now. Please try again or type your message.",
+            ) from None
+        except Exception:
+            logger.exception("POST /transcribe unexpected error (file=%s, lang=%s)", file.filename, lang)
+            raise HTTPException(
+                status_code=503,
+                detail="Could not transcribe audio right now. Please try again or type your message.",
+            ) from None
 
     return router

@@ -607,4 +607,6 @@ def test_fastapi_invokes_llm_agent_and_preserves_api_contract():
     broken_client = TestClient(create_app(get_assistant=lambda: broken_agent))
     err = broken_client.post("/chat", json={"session_id": "web-1", "message": "What is NTI?", "lang": "en"})
     assert err.status_code == 502
-    assert "LLM unavailable" in err.json()["detail"]
+    assert "LLM unavailable" not in err.json()["detail"]
+    assert "RuntimeError" not in err.json()["detail"]
+    assert err.json()["detail"] == "Sorry, something went wrong while processing your request. Please try again shortly."
