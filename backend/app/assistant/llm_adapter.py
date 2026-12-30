@@ -18,7 +18,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
-from app.chat.llm import GroqLLM, OllamaLLM, make_llm
+from app.chat.llm import GroqLLM, OllamaLLM, log_prompt_cache_usage, make_llm
 
 _THINK = re.compile(r"<think>.*?</think>", re.S)
 
@@ -149,7 +149,9 @@ class _BoundProjectLLM:
 
         assert r is not None
         r.raise_for_status()
-        msg = r.json()["choices"][0]["message"]
+        data = r.json()
+        log_prompt_cache_usage("groq", self._llm.model, data)
+        msg = data["choices"][0]["message"]
         content = _THINK.sub("", msg.get("content") or "").strip()
         tool_calls = _parse_tool_calls(msg.get("tool_calls"))
         return AIMessage(content=content, tool_calls=tool_calls)

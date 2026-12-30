@@ -2,6 +2,7 @@
 
 Deterministic: temperature 0, no streaming."""
 
+import logging
 import os
 import re
 import time
@@ -11,6 +12,39 @@ import httpx
 from app.config import LLM_MODEL, OLLAMA_URL
 
 _THINK = re.compile(r"<think>.*?</think>", re.S)
+logger = logging.getLogger(__name__)
+
+
+def log_prompt_cache_usage(provider: str, model: str, data: dict) -> dict[str, int] | None:
+    """Log prompt prefix cache hit metrics from OpenAI-compatible usage payloads."""
+    try:
+        usage = data.get("usage") if isinstance(data, dict) else None
+        if not isinstance(usage, dict):
+            return None
+        prompt_tokens = int(usage.get("prompt_tokens") or 0)
+        details = usage.get("prompt_tokens_details")
+        raw_cached = details.get("cached_tokens") if isinstance(details, dict) else None
+        if raw_cached is None:
+            raw_cached = usage.get("cached_tokens")
+        cached_tokens = int(raw_cached or 0)
+        if cached_tokens > 0:
+            logger.info(
+                "[PromptCache] provider=%s model=%s cached_tokens=%d/%d",
+                provider,
+                model,
+                cached_tokens,
+                prompt_tokens,
+            )
+        else:
+            logger.debug(
+                "[PromptCache] provider=%s model=%s cached_tokens=0/%d",
+                provider,
+                model,
+                prompt_tokens,
+            )
+        return {"prompt_tokens": prompt_tokens, "cached_tokens": cached_tokens}
+    except Exception:
+        return None
 
 
 class OllamaLLM:
@@ -51,7 +85,9 @@ class GroqLLM:
             time.sleep(delay)
         assert r is not None
         r.raise_for_status()
-        choice = r.json()["choices"][0]
+        data = r.json()
+        log_prompt_cache_usage("groq", self.model, data)
+        choice = data["choices"][0]
         text = _THINK.sub("", choice["message"].get("content") or "").strip()
         if not text:  # an empty reply would otherwise look like a normal refusal
             raise RuntimeError(f"Groq returned an empty reply (finish_reason={choice.get('finish_reason')}, "

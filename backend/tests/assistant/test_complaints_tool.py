@@ -187,7 +187,7 @@ def test_the_agent_is_told_a_complaint_is_in_progress(store):
     agent = _agent(llm, store=store)
     _ask(agent, "عايز اقدم شكوى")
     _ask(agent, PROBLEM)
-    system = next(m for m in llm.invocations[1] if isinstance(m, SystemMessage)).content
+    system = "\n\n".join(m.content for m in llm.invocations[1] if isinstance(m, SystemMessage))
     assert "COMPLAINT IN PROGRESS" in system
 
 
