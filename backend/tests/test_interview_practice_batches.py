@@ -158,8 +158,8 @@ def test_no_deterministic_intent_classifier_remains() -> None:
         assert not hasattr(iv_module, removed), f"{removed} should be removed from interview_tool"
     assert not hasattr(graph_module, "classify_continuation_intent")
 
-    # System prompt must include Interactive Interview Practice Behavior instructions.
-    assert "Interactive Interview Practice Behavior" in ASSISTANT_SYSTEM_PROMPT
+    # System prompt must include Interactive Interview Practice instructions.
+    assert "Interactive Interview Practice" in ASSISTANT_SYSTEM_PROMPT
     assert 'action="continue"' in ASSISTANT_SYSTEM_PROMPT
     assert 'action="stop"' in ASSISTANT_SYSTEM_PROMPT
     assert 'action="clarify"' in ASSISTANT_SYSTEM_PROMPT

@@ -95,6 +95,7 @@ STRICT BEHAVIORAL RULES:
 - If the user agrees, call `interview` with `action="continue"` to retrieve 6 new questions.
 - If the user declines, call `interview` with `action="stop"` and end the practice politely. Return to normal assistant behavior for subsequent messages, selecting the appropriate tool according to the general tool-routing rules.
 - If the user's intent is unclear, call `interview` with `action="clarify"`.
+- If the user wants to start over or begin a brand-new practice session, call `interview` with `action="new_session"`.
 - If the user asks an unrelated question, handle it normally using the appropriate tool without continuing the interview.
 - Preserve the existing difficulty distribution, category balancing, session history, and no-repetition rules.
 - Never continue automatically without the user's consent.
@@ -214,8 +215,11 @@ class MainAssistantAgent:
 
     @staticmethod
     def _route_after_tools(state: AssistantState) -> str:
-        """Finalize knowledge, personalization, complaints, and interview directly."""
+        """Finalize implemented tools directly; route placeholder tools to Pass 2."""
         tool_msg = _find_latest_tool_message(list(state.get("messages", [])))
+        payload = _parse_tool_message(tool_msg)
+        if payload is not None and payload.get("status") == "not_implemented":
+            return "agent"
         if tool_msg is not None and tool_msg.name in ("knowledge", "personalization", "complaints", "interview"):
             return "update_memory"
         return "agent"

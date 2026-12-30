@@ -10,7 +10,12 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 
 from app.assistant.graph import ASSISTANT_SYSTEM_PROMPT, MainAssistantAgent, build_main_assistant
 from app.assistant.llm_adapter import ProjectToolCallingLLM
-from app.assistant.tools import build_default_registry
+from app.assistant.tools import (
+    ToolRegistration,
+    ToolRegistry,
+    build_default_registry,
+    make_knowledge_tool,
+)
 from app.chat.llm import GroqLLM, OllamaLLM
 from app.chat.rag_pipeline import RagPipeline
 from app.contract import ChatRequest, ChatResponse, Citation, RetrievedChunk
@@ -93,21 +98,11 @@ def test_llm_receives_all_four_tools_and_graph_has_only_agent_and_tool_node():
     user_nodes = {n for n in agent._graph.nodes.keys() if not n.startswith("__")}
     assert user_nodes == {"agent", "tools", "update_memory"}
 
-    # 4. Knowledge, Personalization and Complaints are implemented; Interview remains a placeholder
+    # 4. All four tools (Knowledge, Personalization, Complaints, and Interview) are implemented
     registry = agent.registry
-    assert registry.is_implemented("knowledge") is True
-    assert registry.is_implemented("personalization") is True
-    assert registry.get("personalization").handler is not None
-    assert registry.is_implemented("complaints") is True
-    assert registry.get("complaints").handler is not None
-    for placeholder in ("interview",):
-        assert registry.is_implemented(placeholder) is False
-        assert registry.get(placeholder).handler is None
-        try:
-            registry.get(placeholder).execute(ChatRequest(session_id="s1", message="test", lang="en"))
-            raise AssertionError(f"Expected NotImplementedError for {placeholder}")
-        except NotImplementedError:
-            pass
+    for tool_name in ("knowledge", "personalization", "complaints", "interview"):
+        assert registry.is_implemented(tool_name) is True
+        assert registry.get(tool_name).handler is not None
 
 
 def test_personal_application_messages_are_described_and_can_select_personalization():
@@ -419,7 +414,16 @@ def test_placeholder_tools_retain_pass_2_post_tool_behavior_without_calling_rag(
                 AIMessage(content=f"Sorry, the {tool_name} tool is not available yet."),
             ]
         )
-        agent = build_main_assistant(pipe, llm=llm, enable_memory=False)
+        registry = ToolRegistry()
+        registry.register(make_knowledge_tool(pipe))
+        registry.register(
+            ToolRegistration(
+                name=tool_name,
+                implemented=False,
+                description="Placeholder tool for testing.",
+            )
+        )
+        agent = MainAssistantAgent(registry, llm)
         state = agent.invoke_state(ChatRequest(session_id="s-ph", message="test request", lang="en"))
 
         # Placeholder tools still loop back to Agent (Pass 2)
