@@ -112,3 +112,44 @@ def test_transcribe_hides_internal_api_errors():
     assert "Cohere" not in detail
     assert "COHERE_API_KEY" not in detail
     assert "Could not transcribe audio right now." in detail
+
+
+def _post_with_validation_error(exc: Exception):
+    mock_rec = MagicMock()
+    mock_rec.transcribe_file.side_effect = exc
+    app = create_app(get_assistant=lambda: MagicMock(), get_recognizer=lambda: mock_rec)
+    return TestClient(app).post(
+        "/transcribe",
+        files={"file": ("test.wav", _make_wav_bytes(), "audio/wav")},
+        data={"language": "auto"},
+    )
+
+
+def test_transcribe_422_keeps_our_own_diagnostic_text():
+    from app.speech.audio_preprocessing import AudioValidationError
+
+    silent = _post_with_validation_error(
+        AudioValidationError("The recording is almost silent. Check the microphone and try again.")
+    )
+    assert silent.status_code == 422
+    assert "microphone" in silent.json()["detail"]
+
+    too_long = _post_with_validation_error(
+        AudioValidationError("Audio duration (75.0s) exceeds maximum allowed 60 seconds.")
+    )
+    assert too_long.status_code == 422
+    assert "exceeds maximum allowed 60 seconds" in too_long.json()["detail"]
+
+
+def test_transcribe_422_does_not_leak_the_decoder_error():
+    from app.speech.audio_preprocessing import load_audio
+
+    try:
+        load_audio(b"definitely not audio")
+    except Exception as exc:  # noqa: BLE001 - we want the real AudioValidationError
+        decode_error = exc
+    resp = _post_with_validation_error(decode_error)
+    assert resp.status_code == 422
+    detail = resp.json()["detail"]
+    assert detail == "Could not read the audio recording. Please record again."
+    assert str(decode_error.__cause__) not in detail

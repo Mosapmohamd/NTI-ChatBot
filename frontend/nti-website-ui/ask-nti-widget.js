@@ -553,6 +553,18 @@
         }
         reply.append(options);
       }
+      if (turn.sessionExpired && index === turns.length - 1) {
+        const options = document.createElement('div');
+        options.className = 'nti-chat-choices';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nti-chat-new-chat';
+        button.textContent = /[\u0600-\u06FF]/.test(turn.question ?? '') ? 'ابدأ محادثة جديدة' : 'Start a new chat';
+        button.disabled = Boolean(active);
+        button.onclick = () => resetChat();
+        options.append(button);
+        reply.append(options);
+      }
       history.append(question, reply);
       if (renderedInterviewCards && turn.answer) {
         const followupReply = document.createElement('div');
@@ -618,7 +630,14 @@
     return 'You sent too many ' + what + '. ' + (soon ? 'Please try again in ' + seconds + ' seconds.' : 'Please try again later.');
   }
   // Friendly user-facing chat error copy; technical details are logged to console only.
-  function friendlyChatError(arabic, { timedOut = false, aborted = false, status = 0 } = {}) {
+  // 410 is the one status whose backend detail is shown: it is our own "start a new chat" text.
+  function friendlyChatError(arabic, { timedOut = false, aborted = false, status = 0, detail = '' } = {}) {
+    if (status === 410) {
+      if (typeof detail === 'string' && detail.trim()) return detail.trim();
+      return arabic
+        ? 'انتهت صلاحية هذه المحادثة. يرجى بدء محادثة جديدة.'
+        : 'This chat session has expired. Please start a new conversation.';
+    }
     if (timedOut) {
       return arabic
         ? 'استغرق الرد وقتًا أطول من المعتاد. يرجى المحاولة مرة أخرى.'
@@ -683,6 +702,7 @@
     scrollToTurn();
     let timedOut = false;
     let failedStatus = 0;
+    let failedDetail = '';
     const isArabic = /[\u0600-\u06ff]/u.test(question);
     const timeoutId = setTimeout(() => {
       timedOut = true;
@@ -721,6 +741,7 @@
       if (!response.ok) {
         failedStatus = response.status;
         const detail = result.detail ?? result.message ?? result.error;
+        if (typeof detail === 'string') failedDetail = detail;
         throw new Error(typeof detail === 'string' ? detail : ('HTTP ' + response.status));
       }
       // The team backend's current test endpoint wraps ChatResponse in { response: ... }.
@@ -760,8 +781,11 @@
       turn.answer = friendlyChatError(isArabic, {
         timedOut,
         aborted: request.signal.aborted,
-        status: failedStatus
+        status: failedStatus,
+        detail: failedDetail
       });
+      // Still 410 after the automatic retry with a fresh session: offer a new chat instead of "try again".
+      turn.sessionExpired = !timedOut && !request.signal.aborted && failedStatus === 410;
       turn.sources = [];
       turn.cards = [];
     } finally {
@@ -948,6 +972,15 @@
           return;
         }
         const data = await resp.json().catch(() => ({}));
+        if (resp.status === 422) {
+          // 422 detail is our own validation text (silent recording, too long, unreadable): show it.
+          status.hidden = false;
+          status.classList.remove('nti-chat-processing');
+          status.textContent = (typeof data.detail === 'string' && data.detail.trim())
+            ? data.detail.trim()
+            : 'تعذّرت قراءة التسجيل. حاول التسجيل مرة أخرى. / Could not read the recording. Please record again.';
+          return;
+        }
         if (!resp.ok || !data.success) {
           throw new Error(data.detail || data.error || 'Transcription failed');
         }

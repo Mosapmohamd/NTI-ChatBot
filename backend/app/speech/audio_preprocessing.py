@@ -148,8 +148,9 @@ def load_audio(source):
         )
 
     except Exception as exc:
+        # The decoder's own error is chained (exc.__cause__) and logged by the API, not shown.
         raise AudioValidationError(
-            f"Could not decode audio file: {exc}"
+            "Could not read the audio recording. Please record again."
         ) from exc
 
     if audio.size == 0:

@@ -92,8 +92,10 @@ class CohereApiRecognizer:
         peak = float(np.max(np.abs(processed.audio)))
         rms = float(np.sqrt(np.mean(np.square(processed.audio, dtype=np.float64))))
         if peak < SILENCE_PEAK:
+            # The level goes to the log; the visitor only needs to know what to do.
+            logger.warning("Rejected an almost silent recording (peak=%.4f, rms=%.4f)", peak, rms)
             raise AudioValidationError(
-                f"The recording is almost silent (peak {peak:.4f}). Check the microphone and try again."
+                "The recording is almost silent. Check the microphone and try again."
             )
 
         lang = (language or "auto").strip().lower()

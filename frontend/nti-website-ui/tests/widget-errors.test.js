@@ -120,3 +120,58 @@ test("voice 503 error hides Cohere/API details", opts, async () => {
   assert.match(status, /تعذّر تحويل الصوت/);
   assert.doesNotMatch(status, /Voice error|Cohere|401|COHERE_API_KEY/i);
 });
+
+test("410 after the automatic retry shows the backend's expiry text and a new-chat button", opts, async () => {
+  const bodies = [];
+  const w = boot(async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return {
+      ok: false,
+      status: 410,
+      json: async () => ({ detail: "This chat session has expired. Please start a new conversation." }),
+    };
+  });
+  const reply = await ask(w, "What is HireReady?");
+  assert.equal(bodies.length, 2, "the widget still retries once with a fresh session");
+  assert.match(reply, /session has expired/i);
+  assert.doesNotMatch(reply, /something went wrong/i);
+  const button = w.document.querySelector(".nti-chat-reply .nti-chat-new-chat");
+  assert.ok(button, "a new-chat button is offered");
+  assert.equal(button.textContent, "Start a new chat");
+  button.click();
+  await settle();
+  assert.equal(w.document.querySelectorAll(".nti-chat-reply").length, 0, "the chat is cleared");
+});
+
+test("410 without a detail falls back to fixed Arabic expiry copy", opts, async () => {
+  const w = boot(async () => ({ ok: false, status: 410, json: async () => ({}) }));
+  const reply = await ask(w, "ايه هي HireReady؟");
+  assert.match(reply, /انتهت صلاحية هذه المحادثة/);
+  assert.equal(w.document.querySelector(".nti-chat-new-chat").textContent, "ابدأ محادثة جديدة");
+});
+
+async function recordOnce(w) {
+  const mic = w.document.getElementById("nti-chat-mic");
+  mic.click();
+  await settle();
+  mic.click();
+  await settle();
+  return w.document.getElementById("nti-chat-status").textContent;
+}
+
+test("voice 422 shows the backend's diagnostic text (silent recording)", opts, async () => {
+  const w = boot(async () => ({
+    ok: false,
+    status: 422,
+    json: async () => ({ detail: "The recording is almost silent. Check the microphone and try again." }),
+  }));
+  const status = await recordOnce(w);
+  assert.equal(status, "The recording is almost silent. Check the microphone and try again.");
+});
+
+test("voice 422 without a detail shows a generic record-again message", opts, async () => {
+  const w = boot(async () => ({ ok: false, status: 422, json: async () => ({}) }));
+  const status = await recordOnce(w);
+  assert.match(status, /Could not read the recording/);
+  assert.doesNotMatch(status, /Could not transcribe audio right now/);
+});

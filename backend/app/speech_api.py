@@ -93,12 +93,12 @@ def create_speech_router(
             )
             return result
         except AudioValidationError as exc:
-            print(f"[STT] 422 AudioValidationError: {exc}", flush=True)
-            logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
-            raise HTTPException(
-                status_code=422,
-                detail="Invalid audio recording. Please try recording again.",
-            ) from None
+            # Our own validation text (silent, too long, unreadable) tells the visitor what to fix,
+            # so it is returned as is. Technical causes (decoder errors) stay chained and logged.
+            cause = f" (cause: {type(exc.__cause__).__name__}: {exc.__cause__})" if exc.__cause__ else ""
+            print(f"[STT] 422 AudioValidationError: {exc}{cause}", flush=True)
+            logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s%s", file.filename, lang, exc, cause)
+            raise HTTPException(status_code=422, detail=str(exc)) from None
         except ValueError as exc:
             print(f"[STT] 422 ValueError: {exc}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
