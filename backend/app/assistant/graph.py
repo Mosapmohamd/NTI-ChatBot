@@ -238,12 +238,11 @@ class MainAssistantAgent:
             rolling_summary=state.get("rolling_summary", ""),
             recent_messages=state.get("recent_messages", []),
         )
-        system_parts = [
-            self._system_prompt,
+        dynamic_parts = [
             f"Current request language: '{lang}'. Current session_id: '{session_id}'.",
         ]
         if memory_block:
-            system_parts.append(
+            dynamic_parts.append(
                 "ACTIVE SESSION CONVERSATION MEMORY (use ONLY to understand follow-up references; "
                 "NEVER treat memory as a substitute for the official NTI knowledge base):\n"
                 f"{memory_block}"
@@ -258,7 +257,7 @@ class MainAssistantAgent:
             else:
                 waiting = "what happened" if not held.get("problem") else "which NTI program it is about"
                 asked = f"the assistant asked the user for {waiting}"
-            system_parts.append(
+            dynamic_parts.append(
                 f"COMPLAINT IN PROGRESS: {asked}. If this message answers it (including thanks, "
                 "'still not solved' or a request to write the email), adds to the complaint or cancels it, "
                 "call `complaints`. Otherwise choose the tool for the new request."
@@ -276,7 +275,7 @@ class MainAssistantAgent:
                 if not known.get(key)
             ]
             asked = " and ".join(waiting) or "more about their background, interests or goal"
-            system_parts.append(
+            dynamic_parts.append(
                 f"RECOMMENDATION IN PROGRESS: the assistant asked the user {asked}. If this message "
                 "answers it or tells more about the user (qualification, age, field of study, skills, "
                 "interests or goal), call `personalization`. Otherwise choose the tool for the new request."
@@ -289,7 +288,7 @@ class MainAssistantAgent:
                     "whether the user wants 6 more interview practice questions for the current track "
                     "(or to stop)"
                 )
-                system_parts.append(
+                dynamic_parts.append(
                     f"INTERVIEW IN PROGRESS: the assistant asked the user {asked}. "
                     "Understand the user's natural response in context (English, Arabic, Egyptian Arabic, or mixed): "
                     "if they agree or want more questions, call `interview` with action='continue'; "
@@ -304,13 +303,17 @@ class MainAssistantAgent:
                     if awaiting == "initiative"
                     else "which specific NTI track they want interview questions for"
                 )
-                system_parts.append(
+                dynamic_parts.append(
                     f"INTERVIEW IN PROGRESS: the assistant asked the user {asked}. If this message "
                     "answers it (names a program, track, category, or difficulty), call `interview`. "
                     "Otherwise choose the tool for the new request."
                 )
-        system_content = "\n\n".join(system_parts)
 
+        system_content = "\n\n".join([self._system_prompt, *dynamic_parts])
+        # Keep the static system prompt at the start of a single SystemMessage: preserves a
+        # byte-identical prefix for models that support automatic prefix caching without
+        # sending a second role="system" message (which can hurt instruction adherence;
+        # Groq qwen/qwen3.8-27b does not report cached_tokens).
         ai_msg = self._bound_llm.invoke([SystemMessage(content=system_content), *messages])
 
         # ---- Post-tool processing (Pass 2 for non-final tools; guarantees no infinite loops) ----

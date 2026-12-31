@@ -1,3 +1,4 @@
+import httpx
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, ToolMessage
 
@@ -70,7 +71,38 @@ def test_post_chat_rejects_blank_message_and_handles_pipeline_errors():
     )
     err = broken_client.post("/chat", json={"session_id": "s", "message": "hi", "lang": "en"})
     assert err.status_code == 502
-    assert "Ollama offline" in err.json()["detail"]
+    assert "Ollama offline" not in err.json()["detail"]
+    assert "RuntimeError" not in err.json()["detail"]
+    assert err.json()["detail"] == "Sorry, something went wrong while processing your request. Please try again shortly."
+
+    err_ar = broken_client.post("/chat", json={"session_id": "s", "message": "مرحبا", "lang": "ar"})
+    assert err_ar.status_code == 502
+    assert "Ollama offline" not in err_ar.json()["detail"]
+    assert "RuntimeError" not in err_ar.json()["detail"]
+    assert "عذرًا" in err_ar.json()["detail"]
+
+    busy_client = TestClient(
+        create_app(
+            get_pipeline=lambda: _FakeChatPipeline(exc=httpx.ReadTimeout("upstream timed out")),
+            get_llm=_FakeToolLLM,
+        )
+    )
+    busy_err = busy_client.post("/chat", json={"session_id": "s", "message": "hi", "lang": "en"})
+    assert busy_err.status_code == 503
+    assert "timed out" not in busy_err.json()["detail"].lower()
+    assert "busy" in busy_err.json()["detail"].lower()
+
+    unhandled_app = create_app(get_pipeline=lambda: pipe, get_llm=_FakeToolLLM)
+
+    @unhandled_app.get("/_boom")
+    def _boom():
+        raise RuntimeError("secret stack detail")
+
+    unhandled_client = TestClient(unhandled_app, raise_server_exceptions=False)
+    boom = unhandled_client.get("/_boom")
+    assert boom.status_code == 500
+    assert boom.json() == {"detail": "Something went wrong. Please try again shortly."}
+    assert "secret stack detail" not in boom.text
 
 
 def test_cors_and_frontend_widget_assets_served(monkeypatch):

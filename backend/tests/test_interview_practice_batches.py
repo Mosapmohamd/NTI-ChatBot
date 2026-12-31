@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, SystemMessage
 
 from app.assistant import graph as graph_module
 from app.assistant import interview_tool as iv_module
@@ -129,7 +129,10 @@ class _StubLLM:
     def invoke(self, messages):
         self.calls += 1
         if messages:
-            self.seen_system_prompts.append(str(messages[0].content))
+            combined_system = "\n\n".join(
+                str(m.content) for m in messages if isinstance(m, SystemMessage)
+            )
+            self.seen_system_prompts.append(combined_system)
         return self._tool_call_fn(messages, self.calls)
 
 
