@@ -10,7 +10,12 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app import config
 from app.public_errors import PublicHTTPException
-from app.speech.audio_preprocessing import AudioValidationError, UserFacingAudioError
+from app.speech.audio_preprocessing import (
+    AudioValidationError,
+    EMPTY_RECORDING_MSG,
+    UNREADABLE_RECORDING_MSG,
+    UserFacingAudioError,
+)
 from app.speech.speech_recognition import (
     SpeechRecognitionError,
     SpeechRecognizer,
@@ -19,8 +24,8 @@ from app.speech.speech_recognition import (
 
 logger = logging.getLogger(__name__)
 
-EMPTY_RECORDING = "The recording is empty. Please record again."
-INVALID_RECORDING = "Could not read the audio recording. Please record again."
+EMPTY_RECORDING = EMPTY_RECORDING_MSG
+INVALID_RECORDING = UNREADABLE_RECORDING_MSG
 TRANSCRIBE_UNAVAILABLE = "Could not transcribe audio right now. Please try again or type your message."
 
 

@@ -25,6 +25,7 @@ from .audio_preprocessing import (
     TARGET_SAMPLE_RATE,
     AudioValidationError,
     UserFacingAudioError,
+    audio_too_long_message,
     preprocess_audio,
 )
 
@@ -371,8 +372,7 @@ class SpeechRecognizer:
 
         if processed.duration > self.max_duration_seconds:
             raise UserFacingAudioError(
-                f"Audio duration ({processed.duration:.1f}s) exceeds maximum allowed "
-                f"{self.max_duration_seconds:.0f} seconds."
+                audio_too_long_message(processed.duration, self.max_duration_seconds)
             )
 
         result = self.transcribe(

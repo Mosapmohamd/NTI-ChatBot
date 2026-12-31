@@ -126,27 +126,43 @@ def _post_with_validation_error(exc: Exception):
 
 
 def test_transcribe_422_keeps_our_own_diagnostic_text():
-    from app.speech.audio_preprocessing import AudioValidationError, UserFacingAudioError
-
-    silent = _post_with_validation_error(
-        UserFacingAudioError("The recording is almost silent. Check the microphone and try again.")
+    from app.speech.audio_preprocessing import (
+        AudioValidationError,
+        EMPTY_RECORDING_MSG,
+        SILENT_RECORDING_MSG,
+        UNREADABLE_RECORDING_MSG,
+        UserFacingAudioError,
+        audio_too_long_message,
     )
+
+    silent = _post_with_validation_error(UserFacingAudioError(SILENT_RECORDING_MSG))
     assert silent.status_code == 422
+    assert "الميكروفون" in silent.json()["detail"]
     assert "microphone" in silent.json()["detail"]
 
     too_long = _post_with_validation_error(
-        UserFacingAudioError("Audio duration (75.0s) exceeds maximum allowed 60 seconds.")
+        UserFacingAudioError(audio_too_long_message(75.0, 60.0))
     )
     assert too_long.status_code == 422
+    assert "75.0 ثانية" in too_long.json()["detail"]
     assert "exceeds maximum allowed 60 seconds" in too_long.json()["detail"]
+
+    empty_app = create_app(get_assistant=lambda: MagicMock(), get_recognizer=lambda: MagicMock())
+    empty = TestClient(empty_app).post(
+        "/transcribe",
+        files={"file": ("empty.wav", b"", "audio/wav")},
+        data={"language": "auto"},
+    )
+    assert empty.status_code == 422
+    assert empty.json()["detail"] == EMPTY_RECORDING_MSG
 
     internal = _post_with_validation_error(AudioValidationError("Audio file does not exist: C:/data/x.wav"))
     assert internal.status_code == 422
-    assert internal.json()["detail"] == "Could not read the audio recording. Please record again."
+    assert internal.json()["detail"] == UNREADABLE_RECORDING_MSG
 
 
 def test_transcribe_422_does_not_leak_the_decoder_error():
-    from app.speech.audio_preprocessing import load_audio
+    from app.speech.audio_preprocessing import UNREADABLE_RECORDING_MSG, load_audio
 
     try:
         load_audio(b"definitely not audio")
@@ -155,5 +171,5 @@ def test_transcribe_422_does_not_leak_the_decoder_error():
     resp = _post_with_validation_error(decode_error)
     assert resp.status_code == 422
     detail = resp.json()["detail"]
-    assert detail == "Could not read the audio recording. Please record again."
+    assert detail == UNREADABLE_RECORDING_MSG
     assert str(decode_error.__cause__) not in detail

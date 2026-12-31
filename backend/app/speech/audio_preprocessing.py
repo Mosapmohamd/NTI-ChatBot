@@ -43,6 +43,28 @@ class UserFacingAudioError(AudioValidationError):
     Keep these messages free of paths, numbers from the signal and library errors."""
 
 
+EMPTY_RECORDING_MSG = (
+    "التسجيل فارغ. حاول التسجيل مرة أخرى. / The recording is empty. Please record again."
+)
+UNSUPPORTED_FORMAT_MSG = (
+    "صيغة الصوت غير مدعومة. حاول التسجيل مرة أخرى. / This audio format is not supported. Please record again."
+)
+UNREADABLE_RECORDING_MSG = (
+    "تعذّرت قراءة التسجيل الصوتي. حاول التسجيل مرة أخرى. / Could not read the audio recording. Please record again."
+)
+SILENT_RECORDING_MSG = (
+    "التسجيل شبه صامت. تأكد من الميكروفون وحاول مرة أخرى. "
+    "/ The recording is almost silent. Check the microphone and try again."
+)
+
+
+def audio_too_long_message(duration: float, max_seconds: float) -> str:
+    return (
+        f"مدة التسجيل ({duration:.1f} ثانية) أطول من الحد المسموح ({max_seconds:.0f} ثانية). "
+        f"/ Audio duration ({duration:.1f}s) exceeds maximum allowed {max_seconds:.0f} seconds."
+    )
+
+
 @dataclass
 class ProcessedAudio:
     audio: np.ndarray
@@ -75,9 +97,7 @@ def validate_audio(source, filename: str | None = None) -> None:
         extension = Path(filename).suffix.lower()
 
         if extension not in SUPPORTED_EXTENSIONS:
-            raise UserFacingAudioError(
-                "This audio format is not supported. Please record again."
-            )
+            raise UserFacingAudioError(UNSUPPORTED_FORMAT_MSG)
 
     # Validate path
     if isinstance(source, (str, Path)):
@@ -92,12 +112,12 @@ def validate_audio(source, filename: str | None = None) -> None:
             raise AudioValidationError("The provided path is not a file.")
 
         if path.stat().st_size == 0:
-            raise UserFacingAudioError("The recording is empty. Please record again.")
+            raise UserFacingAudioError(EMPTY_RECORDING_MSG)
 
     # Validate bytes
     elif isinstance(source, bytes):
         if len(source) == 0:
-            raise UserFacingAudioError("The recording is empty. Please record again.")
+            raise UserFacingAudioError(EMPTY_RECORDING_MSG)
 
     # Validate file-like object
     elif hasattr(source, "read"):
@@ -107,7 +127,7 @@ def validate_audio(source, filename: str | None = None) -> None:
         content = source.read()
 
         if not content:
-            raise UserFacingAudioError("The recording is empty. Please record again.")
+            raise UserFacingAudioError(EMPTY_RECORDING_MSG)
 
         if hasattr(source, "seek"):
             source.seek(0)
@@ -155,9 +175,7 @@ def load_audio(source):
 
     except Exception as exc:
         # The decoder's own error is chained (exc.__cause__) and logged by the API, not shown.
-        raise UserFacingAudioError(
-            "Could not read the audio recording. Please record again."
-        ) from exc
+        raise UserFacingAudioError(UNREADABLE_RECORDING_MSG) from exc
 
     if audio.size == 0:
         raise AudioValidationError("Decoded audio is empty.")

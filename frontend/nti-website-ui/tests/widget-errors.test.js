@@ -163,13 +163,14 @@ async function recordOnce(w) {
 }
 
 test("voice 422 shows the backend's diagnostic text (silent recording)", opts, async () => {
+  const detail = "التسجيل شبه صامت. تأكد من الميكروفون وحاول مرة أخرى. / The recording is almost silent. Check the microphone and try again.";
   const w = boot(async () => ({
     ok: false,
     status: 422,
-    json: async () => ({ detail: "The recording is almost silent. Check the microphone and try again." }),
+    json: async () => ({ detail }),
   }));
   const status = await recordOnce(w);
-  assert.equal(status, "The recording is almost silent. Check the microphone and try again.");
+  assert.equal(status, detail);
 });
 
 test("voice 422 without a detail shows a generic record-again message", opts, async () => {
