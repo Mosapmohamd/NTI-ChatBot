@@ -9,7 +9,8 @@ from typing import Protocol
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app import config
-from app.speech.audio_preprocessing import AudioValidationError
+from app.public_errors import PublicHTTPException
+from app.speech.audio_preprocessing import AudioValidationError, UserFacingAudioError
 from app.speech.speech_recognition import (
     SpeechRecognitionError,
     SpeechRecognizer,
@@ -17,6 +18,10 @@ from app.speech.speech_recognition import (
 )
 
 logger = logging.getLogger(__name__)
+
+EMPTY_RECORDING = "The recording is empty. Please record again."
+INVALID_RECORDING = "Could not read the audio recording. Please record again."
+TRANSCRIBE_UNAVAILABLE = "Could not transcribe audio right now. Please try again or type your message."
 
 
 class RecognizerHandler(Protocol):
@@ -54,18 +59,18 @@ def create_speech_router(
         language: str = Form("auto"),
     ) -> dict:
         if not config.VOICE_INPUT:
-            raise HTTPException(status_code=503, detail="Voice input is disabled.")
+            raise PublicHTTPException(
+                status_code=503,
+                detail="Voice input is not available right now. Please type your question.",
+            )
 
         lang = (language or "auto").strip().lower()
         if lang not in SpeechRecognizer.SUPPORTED_LANGUAGES:
-            raise HTTPException(
-                status_code=422,
-                detail="language must be 'ar', 'en', or 'auto'.",
-            )
+            raise HTTPException(status_code=422, detail=f"unsupported language {lang!r}")
 
         audio_bytes = await file.read()
         if not audio_bytes:
-            raise HTTPException(status_code=422, detail="Audio file is empty.")
+            raise PublicHTTPException(status_code=422, detail=EMPTY_RECORDING)
 
         print(
             f"[STT] Request received: file={file.filename!r} "
@@ -93,31 +98,23 @@ def create_speech_router(
             )
             return result
         except AudioValidationError as exc:
-            # Our own validation text (silent, too long, unreadable) tells the visitor what to fix,
-            # so it is returned as is. Technical causes (decoder errors) stay chained and logged.
+            # Only text written for the visitor (silent, too long, unsupported format) is returned;
+            # any other validation error gets one generic sentence. Causes are logged.
             cause = f" (cause: {type(exc.__cause__).__name__}: {exc.__cause__})" if exc.__cause__ else ""
             print(f"[STT] 422 AudioValidationError: {exc}{cause}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s%s", file.filename, lang, exc, cause)
-            raise HTTPException(status_code=422, detail=str(exc)) from None
+            detail = str(exc) if isinstance(exc, UserFacingAudioError) else INVALID_RECORDING
+            raise PublicHTTPException(status_code=422, detail=detail) from None
         except ValueError as exc:
             print(f"[STT] 422 ValueError: {exc}", flush=True)
             logger.warning("POST /transcribe 422 (file=%s, lang=%s): %s", file.filename, lang, exc)
-            raise HTTPException(
-                status_code=422,
-                detail="Invalid audio recording. Please try recording again.",
-            ) from None
+            raise PublicHTTPException(status_code=422, detail=INVALID_RECORDING) from None
         except SpeechRecognitionError as exc:
             print(f"[STT] 503 SpeechRecognitionError: {exc}", flush=True)
             logger.error("POST /transcribe 503 (file=%s, lang=%s): %s", file.filename, lang, exc)
-            raise HTTPException(
-                status_code=503,
-                detail="Could not transcribe audio right now. Please try again or type your message.",
-            ) from None
+            raise PublicHTTPException(status_code=503, detail=TRANSCRIBE_UNAVAILABLE) from None
         except Exception:
             logger.exception("POST /transcribe unexpected error (file=%s, lang=%s)", file.filename, lang)
-            raise HTTPException(
-                status_code=503,
-                detail="Could not transcribe audio right now. Please try again or type your message.",
-            ) from None
+            raise PublicHTTPException(status_code=503, detail=TRANSCRIBE_UNAVAILABLE) from None
 
     return router

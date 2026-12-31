@@ -126,19 +126,23 @@ def _post_with_validation_error(exc: Exception):
 
 
 def test_transcribe_422_keeps_our_own_diagnostic_text():
-    from app.speech.audio_preprocessing import AudioValidationError
+    from app.speech.audio_preprocessing import AudioValidationError, UserFacingAudioError
 
     silent = _post_with_validation_error(
-        AudioValidationError("The recording is almost silent. Check the microphone and try again.")
+        UserFacingAudioError("The recording is almost silent. Check the microphone and try again.")
     )
     assert silent.status_code == 422
     assert "microphone" in silent.json()["detail"]
 
     too_long = _post_with_validation_error(
-        AudioValidationError("Audio duration (75.0s) exceeds maximum allowed 60 seconds.")
+        UserFacingAudioError("Audio duration (75.0s) exceeds maximum allowed 60 seconds.")
     )
     assert too_long.status_code == 422
     assert "exceeds maximum allowed 60 seconds" in too_long.json()["detail"]
+
+    internal = _post_with_validation_error(AudioValidationError("Audio file does not exist: C:/data/x.wav"))
+    assert internal.status_code == 422
+    assert internal.json()["detail"] == "Could not read the audio recording. Please record again."
 
 
 def test_transcribe_422_does_not_leak_the_decoder_error():

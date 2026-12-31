@@ -37,6 +37,12 @@ class AudioValidationError(ValueError):
     """Raised when an audio input is invalid or unsupported."""
 
 
+class UserFacingAudioError(AudioValidationError):
+    """An audio problem whose message tells the visitor what to fix; /transcribe returns it as is.
+
+    Keep these messages free of paths, numbers from the signal and library errors."""
+
+
 @dataclass
 class ProcessedAudio:
     audio: np.ndarray
@@ -69,8 +75,8 @@ def validate_audio(source, filename: str | None = None) -> None:
         extension = Path(filename).suffix.lower()
 
         if extension not in SUPPORTED_EXTENSIONS:
-            raise AudioValidationError(
-                f"Unsupported audio format: {extension}"
+            raise UserFacingAudioError(
+                "This audio format is not supported. Please record again."
             )
 
     # Validate path
@@ -79,19 +85,19 @@ def validate_audio(source, filename: str | None = None) -> None:
 
         if not path.exists():
             raise AudioValidationError(
-                f"Audio file does not exist: {path}"
+                "Audio file does not exist."
             )
 
         if not path.is_file():
             raise AudioValidationError("The provided path is not a file.")
 
         if path.stat().st_size == 0:
-            raise AudioValidationError("Audio file is empty.")
+            raise UserFacingAudioError("The recording is empty. Please record again.")
 
     # Validate bytes
     elif isinstance(source, bytes):
         if len(source) == 0:
-            raise AudioValidationError("Audio file is empty.")
+            raise UserFacingAudioError("The recording is empty. Please record again.")
 
     # Validate file-like object
     elif hasattr(source, "read"):
@@ -101,7 +107,7 @@ def validate_audio(source, filename: str | None = None) -> None:
         content = source.read()
 
         if not content:
-            raise AudioValidationError("Audio file is empty.")
+            raise UserFacingAudioError("The recording is empty. Please record again.")
 
         if hasattr(source, "seek"):
             source.seek(0)
@@ -149,7 +155,7 @@ def load_audio(source):
 
     except Exception as exc:
         # The decoder's own error is chained (exc.__cause__) and logged by the API, not shown.
-        raise AudioValidationError(
+        raise UserFacingAudioError(
             "Could not read the audio recording. Please record again."
         ) from exc
 

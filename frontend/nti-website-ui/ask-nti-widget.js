@@ -618,6 +618,10 @@
   const apiBase = String(cfg.API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
   const apiEndpoint = String(cfg.CHAT_ENDPOINT || "/chat");
   const requestTimeout = Number(cfg.REQUEST_TIMEOUT_MS) || 60000;
+  // Technical error logs are for developers only: on a local backend or with NTI_CHAT_CONFIG.DEBUG = true.
+  // Visitors on the live site get nothing in the console, only the friendly text in the chat.
+  const debugLogs = cfg.DEBUG === true || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location?.hostname || '');
+  const debugLog = (...args) => { if (debugLogs) console.error(...args); };
   // What the visitor reads when the backend answers 429. A long wait (a daily cap) is not counted out.
   function limitedMessage(response, arabic, voice) {
     const seconds = Number(response.headers?.get('retry-after'));
@@ -645,6 +649,11 @@
     }
     if (aborted) {
       return arabic ? 'تم إيقاف الرد.' : 'Response stopped.';
+    }
+    if (status === 422) {
+      return arabic
+        ? 'يرجى التحقق من رسالتك والمحاولة مرة أخرى.'
+        : 'Please check your message and try again.';
     }
     if (status === 503) {
       return arabic
@@ -776,7 +785,7 @@
         : [];
     } catch (error) {
       if (!timedOut && !request.signal.aborted) {
-        console.error('[Ask NTI] Chat request failed:', error);
+        debugLog('[Ask NTI] Chat request failed:', error);
       }
       turn.answer = friendlyChatError(isArabic, {
         timedOut,
@@ -996,7 +1005,7 @@
           status.textContent = 'لم يتم التقاط صوت واضح. حاول مرة أخرى. / No speech detected. Please try again.';
         }
       } catch (err) {
-        console.error('[Ask NTI] Voice transcription failed:', err);
+        debugLog('[Ask NTI] Voice transcription failed:', err);
         status.hidden = false;
         status.classList.remove('nti-chat-processing');
         status.textContent = 'تعذّر تحويل الصوت إلى نص حاليًا. حاول مرة أخرى أو اكتب سؤالك. / Could not transcribe audio right now. Please try again or type your question.';

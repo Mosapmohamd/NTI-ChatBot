@@ -15,19 +15,22 @@ const widget = fs.readFileSync(path.join(__dirname, "..", "ask-nti-widget.js"), 
 const windows = [];
 after(() => windows.forEach(w => w.close()));
 
-function boot(fetchImpl) {
+function boot(fetchImpl, { url = "https://nti.sci.eg/", debug } = {}) {
   const dom = new JSDOM("<!doctype html><body></body>", {
-    url: "https://nti.sci.eg/",
+    url,
     runScripts: "outside-only",
     pretendToBeVisual: true,
   });
   const w = dom.window;
   windows.push(w);
-  w.NTI_CHAT_CONFIG = { API_BASE_URL: "http://api.test", CHAT_ENDPOINT: "/chat" };
+  w.NTI_CHAT_CONFIG = { API_BASE_URL: "http://api.test", CHAT_ENDPOINT: "/chat", ...(debug === undefined ? {} : { DEBUG: debug }) };
   w.fetch = fetchImpl;
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-  w.console.error = () => {};
+  w.consoleCalls = [];
+  for (const level of ["error", "warn", "log", "info", "debug"]) {
+    w.console[level] = (...args) => w.consoleCalls.push([level, ...args]);
+  }
   Object.defineProperty(w.navigator, "mediaDevices", {
     value: { getUserMedia: async () => ({ getTracks: () => [] }) },
   });
@@ -174,4 +177,42 @@ test("voice 422 without a detail shows a generic record-again message", opts, as
   const status = await recordOnce(w);
   assert.match(status, /Could not read the recording/);
   assert.doesNotMatch(status, /Could not transcribe audio right now/);
+});
+
+test("on the live site a failed chat or voice request writes nothing to the console", opts, async () => {
+  const w = boot(async () => { throw new Error("Failed to fetch http://10.0.0.5:8000/chat"); });
+  await ask(w, "What is HireReady?");
+  await recordOnce(w);
+  assert.deepEqual(w.consoleCalls, []);
+});
+
+test("developers still get the technical log on localhost or with DEBUG", opts, async () => {
+  const local = boot(async () => { throw new Error("Failed to fetch"); }, { url: "http://localhost:8000/" });
+  await ask(local, "What is HireReady?");
+  assert.ok(local.consoleCalls.some(([level, label]) => level === "error" && /Chat request failed/.test(label)));
+
+  const flagged = boot(async () => { throw new Error("Failed to fetch"); }, { debug: true });
+  await ask(flagged, "What is HireReady?");
+  assert.ok(flagged.consoleCalls.length > 0);
+});
+
+test("422 chat error shows a friendly message without leaking details to UI or console", opts, async () => {
+  const en = boot(async () => ({
+    ok: false,
+    status: 422,
+    json: async () => ({ detail: "loc: body.message, type: string_too_long" }),
+  }));
+  const enReply = await ask(en, "What is HireReady?");
+  assert.equal(enReply, "Please check your message and try again.");
+  assert.doesNotMatch(enReply, /loc|string_too_long|422/i);
+  assert.deepEqual(en.consoleCalls, []);
+
+  const ar = boot(async () => ({
+    ok: false,
+    status: 422,
+    json: async () => ({ detail: "validation error detail" }),
+  }));
+  const arReply = await ask(ar, "ايه هي HireReady؟");
+  assert.equal(arReply, "يرجى التحقق من رسالتك والمحاولة مرة أخرى.");
+  assert.deepEqual(ar.consoleCalls, []);
 });

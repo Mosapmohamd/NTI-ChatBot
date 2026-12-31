@@ -18,6 +18,7 @@ from app.assistant.session_store import (
 from app.contract import ChatRequest, ChatResponse
 from app.feedback.prompt import should_ask
 from app.feedback.store import FeedbackStore
+from app.public_errors import PublicHTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -72,18 +73,21 @@ def create_router(
     def chat(req: ChatRequest) -> ChatResponse:
         message = req.message.strip()
         if not message:
-            raise HTTPException(status_code=422, detail="message must not be blank")
+            raise PublicHTTPException(
+                status_code=422,
+                detail="يرجى كتابة رسالة." if req.lang == "ar" else "Please type a message.",
+            )
         session_id = _validate_session_id(req.session_id)
         cleaned = req.model_copy(update={"message": message, "session_id": session_id})
         try:
             response = get_assistant().handle(cleaned)
         except (SessionTerminatedError, SessionExpiredError, SessionLifecycleError) as exc:
             logger.warning("POST /chat session lifecycle error (session_id=%s): %s", session_id, type(exc).__name__)
-            raise HTTPException(status_code=410, detail=_session_expired_message(cleaned.lang)) from None
+            raise PublicHTTPException(status_code=410, detail=_session_expired_message(cleaned.lang)) from None
         except Exception as exc:  # Qdrant or the model is down: log details, show a friendly message
             logger.exception("POST /chat failed (session_id=%s, lang=%s)", session_id, cleaned.lang)
             busy = _is_busy_error(exc)
-            raise HTTPException(
+            raise PublicHTTPException(
                 status_code=503 if busy else 502,
                 detail=_chat_error_message(cleaned.lang, busy=busy),
             ) from None

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from app import config  # noqa: F401  (importing it loads .env before DEBUG_UI is read)
 from app.assistant.graph import build_main_assistant
@@ -22,6 +22,7 @@ from app.chat_api import (
 )
 from app.feedback.routes import create_router as create_feedback_router
 from app.feedback.store import FeedbackStore, SqliteFeedbackStore
+from app.public_errors import install_error_handlers
 from app.rate_limit import Limit, RateLimiter, RateLimitMiddleware
 from app.speech.speech_recognition import get_speech_recognizer
 from app.speech_api import create_speech_router
@@ -30,6 +31,10 @@ logger = logging.getLogger(__name__)
 
 ENTRY_REDIRECTS = {"/index.html": "/", "/chatbot.html": "/?ask=open"}
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "nti-website-ui"
+
+
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _cors_origins() -> list[str]:
@@ -96,15 +101,17 @@ def create_app(
                 shutdown_default_session_store()
             flush_langfuse()
 
-    app = FastAPI(title="NTI Chatbot", lifespan=lifespan)
-
-    @app.exception_handler(Exception)
-    async def unhandled_exception_handler(request: Request, exc: Exception):
-        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
-        return JSONResponse(
-            status_code=500,
-            content={"detail": "Something went wrong. Please try again shortly."},
-        )
+    # /docs, /redoc and /openapi.json describe every route and model: off unless asked for.
+    show_docs = _env_flag("API_DOCS") or os.environ.get("DEBUG_UI") == "1"
+    app = FastAPI(
+        title="NTI Chatbot",
+        lifespan=lifespan,
+        docs_url="/docs" if show_docs else None,
+        redoc_url="/redoc" if show_docs else None,
+        openapi_url="/openapi.json" if show_docs else None,
+    )
+    # Every error body is a sentence for the visitor; details go to the server log only.
+    install_error_handlers(app)
     # Added before CORS so that CORS wraps it and a 429 still carries the CORS headers.
     if config.RATE_LIMIT_ENABLED:
         app.add_middleware(RateLimitMiddleware, limiter=_rate_limiter(rate_limit_clock))

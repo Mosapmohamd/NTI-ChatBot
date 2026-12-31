@@ -15,7 +15,7 @@ import wave
 import numpy as np
 
 from .. import config
-from .audio_preprocessing import AudioValidationError, preprocess_audio
+from .audio_preprocessing import AudioValidationError, UserFacingAudioError, preprocess_audio
 from .speech_recognition import SpeechRecognitionError
 
 logger = logging.getLogger(__name__)
@@ -84,7 +84,7 @@ class CohereApiRecognizer:
 
         processed = self._preprocess(source, filename=filename)
         if processed.duration > self.max_duration_seconds:
-            raise AudioValidationError(
+            raise UserFacingAudioError(
                 f"Audio duration ({processed.duration:.1f}s) exceeds maximum allowed "
                 f"{self.max_duration_seconds:.0f} seconds."
             )
@@ -94,7 +94,7 @@ class CohereApiRecognizer:
         if peak < SILENCE_PEAK:
             # The level goes to the log; the visitor only needs to know what to do.
             logger.warning("Rejected an almost silent recording (peak=%.4f, rms=%.4f)", peak, rms)
-            raise AudioValidationError(
+            raise UserFacingAudioError(
                 "The recording is almost silent. Check the microphone and try again."
             )
 

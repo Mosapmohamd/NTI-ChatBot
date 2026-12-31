@@ -1,4 +1,4 @@
-﻿"""
+"""
 Unified Speech Recognition module supporting:
 - `seif-ct2`    : Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2 (CTranslate2 INT8)
 - `cohere-nano` : CohereLabs/cohere-transcribe-2.0-nano (450M, Transformers cohere_asr_v2)
@@ -24,6 +24,7 @@ from .. import config
 from .audio_preprocessing import (
     TARGET_SAMPLE_RATE,
     AudioValidationError,
+    UserFacingAudioError,
     preprocess_audio,
 )
 
@@ -369,7 +370,7 @@ class SpeechRecognizer:
         )
 
         if processed.duration > self.max_duration_seconds:
-            raise AudioValidationError(
+            raise UserFacingAudioError(
                 f"Audio duration ({processed.duration:.1f}s) exceeds maximum allowed "
                 f"{self.max_duration_seconds:.0f} seconds."
             )
