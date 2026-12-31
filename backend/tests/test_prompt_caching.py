@@ -1,4 +1,4 @@
-"""Tests for static system prompt separation (prefix caching) and cache usage logging."""
+"""Tests for single-SystemMessage static prefix ordering and prompt cache usage logging."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class _StubPipeline:
         return ChatResponse(message_id="m1", answer="ok", citations=[], refused=False)
 
 
-def test_agent_splits_static_system_prompt_from_dynamic_context() -> None:
+def test_agent_uses_single_system_message_with_static_prefix() -> None:
     llm = _CapturingToolLLM()
     registry = ToolRegistry()
     registry.register(make_knowledge_tool(_StubPipeline()))
@@ -43,26 +43,34 @@ def test_agent_splits_static_system_prompt_from_dynamic_context() -> None:
     assert len(llm.calls) == 2
     first_call, second_call = llm.calls
 
-    assert isinstance(first_call[0], SystemMessage)
-    assert isinstance(first_call[1], SystemMessage)
-    assert isinstance(second_call[0], SystemMessage)
-    assert isinstance(second_call[1], SystemMessage)
+    for sent in (first_call, second_call):
+        assert sum(isinstance(m, SystemMessage) for m in sent) == 1
+        assert isinstance(sent[0], SystemMessage)
+        assert isinstance(sent[1], HumanMessage)
+        assert sent[0].content.startswith(ASSISTANT_SYSTEM_PROMPT + "\n\n")
+        wire = _to_wire_messages(sent)
+        assert sum(m["role"] == "system" for m in wire) == 1
+        assert wire[0] == {"role": "system", "content": sent[0].content}
 
-    # Message 0 is byte-for-byte identical across sessions and languages.
-    assert first_call[0].content == ASSISTANT_SYSTEM_PROMPT
-    assert second_call[0].content == ASSISTANT_SYSTEM_PROMPT
-    assert first_call[0].content == second_call[0].content
-    assert "sess-A" not in first_call[0].content
-    assert "sess-B" not in second_call[0].content
+    prefix_len = len(ASSISTANT_SYSTEM_PROMPT)
+    first_prefix, first_suffix = first_call[0].content[:prefix_len], first_call[0].content[prefix_len:]
+    second_prefix, second_suffix = second_call[0].content[:prefix_len], second_call[0].content[prefix_len:]
 
-    # Message 1 carries per-request dynamic context.
-    assert "sess-A" in first_call[1].content
-    assert "'en'" in first_call[1].content
-    assert "sess-B" in second_call[1].content
-    assert "'ar'" in second_call[1].content
+    # Static prefix is byte-for-byte identical across sessions and languages.
+    assert first_prefix == ASSISTANT_SYSTEM_PROMPT
+    assert second_prefix == ASSISTANT_SYSTEM_PROMPT
+    assert first_prefix == second_prefix
+    assert "sess-A" not in first_prefix
+    assert "sess-B" not in second_prefix
+
+    # Per-request dynamic context lives strictly in the suffix.
+    assert "sess-A" in first_suffix
+    assert "'en'" in first_suffix
+    assert "sess-B" in second_suffix
+    assert "'ar'" in second_suffix
 
 
-def test_agent_keeps_static_prefix_with_active_state_in_message_1() -> None:
+def test_agent_keeps_static_prefix_before_active_state_in_single_system_message() -> None:
     llm = _CapturingToolLLM()
     registry = ToolRegistry()
     registry.register(make_knowledge_tool(_StubPipeline()))
@@ -82,17 +90,20 @@ def test_agent_keeps_static_prefix_with_active_state_in_message_1() -> None:
     )
 
     sent = llm.calls[-1]
-    assert sent[0].content == ASSISTANT_SYSTEM_PROMPT
-    dyn = sent[1].content
+    assert sum(isinstance(m, SystemMessage) for m in sent) == 1
+    assert isinstance(sent[0], SystemMessage)
+    assert isinstance(sent[1], HumanMessage)
+    assert sent[0].content.startswith(ASSISTANT_SYSTEM_PROMPT + "\n\n")
+
+    dyn = sent[0].content[len(ASSISTANT_SYSTEM_PROMPT):]
     assert "ACTIVE SESSION CONVERSATION MEMORY" in dyn
     assert "COMPLAINT IN PROGRESS" in dyn
     assert "RECOMMENDATION IN PROGRESS" in dyn
     assert "INTERVIEW IN PROGRESS" in dyn
 
     wire = _to_wire_messages(sent)
-    assert wire[0] == {"role": "system", "content": ASSISTANT_SYSTEM_PROMPT}
-    assert wire[1]["role"] == "system"
-    assert wire[1]["content"] == dyn
+    assert sum(m["role"] == "system" for m in wire) == 1
+    assert wire[0] == {"role": "system", "content": sent[0].content}
 
 
 def test_generator_system_prompt_is_static_per_language() -> None:
@@ -121,6 +132,11 @@ def test_log_prompt_cache_usage_handles_hits_misses_and_malformed_payloads(caplo
             "qwen3.8",
             {"usage": {"prompt_tokens": 500, "prompt_tokens_details": {"cached_tokens": 0}}},
         )
+        no_details = log_prompt_cache_usage(
+            "groq",
+            "qwen/qwen3.8-27b",
+            {"usage": {"prompt_tokens": 1957}},
+        )
         fallback = log_prompt_cache_usage(
             "nvidia",
             "inkling-2-small",
@@ -131,9 +147,11 @@ def test_log_prompt_cache_usage_handles_hits_misses_and_malformed_payloads(caplo
 
     assert hit == {"prompt_tokens": 1200, "cached_tokens": 900}
     assert miss == {"prompt_tokens": 500, "cached_tokens": 0}
+    assert no_details == {"prompt_tokens": 1957, "cached_tokens": 0}
     assert fallback == {"prompt_tokens": 800, "cached_tokens": 640}
     assert none_res is None
     assert bad_res is None
     assert any("cached_tokens=900/1200" in r.message and r.levelno == logging.INFO for r in caplog.records)
     assert any("cached_tokens=0/500" in r.message and r.levelno == logging.DEBUG for r in caplog.records)
+    assert any("cached_tokens=0/1957" in r.message and r.levelno == logging.DEBUG for r in caplog.records)
     assert any("cached_tokens=640/800" in r.message and r.levelno == logging.INFO for r in caplog.records)

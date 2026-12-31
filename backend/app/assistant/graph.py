@@ -309,14 +309,12 @@ class MainAssistantAgent:
                     "Otherwise choose the tool for the new request."
                 )
 
-        # Keep the static system prompt as message 0 so providers can hit prefix/KV caches
-        # across every user, session, and turn; place all per-request context in message 1.
-        llm_messages = [
-            SystemMessage(content=self._system_prompt),
-            SystemMessage(content="\n\n".join(dynamic_parts)),
-            *messages,
-        ]
-        ai_msg = self._bound_llm.invoke(llm_messages)
+        system_content = "\n\n".join([self._system_prompt, *dynamic_parts])
+        # Keep the static system prompt at the start of a single SystemMessage: preserves a
+        # byte-identical prefix for models that support automatic prefix caching without
+        # sending a second role="system" message (which can hurt instruction adherence;
+        # Groq qwen/qwen3.8-27b does not report cached_tokens).
+        ai_msg = self._bound_llm.invoke([SystemMessage(content=system_content), *messages])
 
         # ---- Post-tool processing (Pass 2 for non-final tools; guarantees no infinite loops) ----
         if tool_payload is not None:

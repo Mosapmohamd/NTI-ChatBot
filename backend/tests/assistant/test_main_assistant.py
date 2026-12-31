@@ -311,8 +311,7 @@ def test_knowledge_tool_skips_pass_2_and_preserves_exact_rag_response():
         # Agent LLM invoked ONCE (Pass 1 only); Knowledge tool executed ONCE
         assert len(llm.invocations) == 1
         assert isinstance(llm.invocations[0][0], SystemMessage)
-        assert isinstance(llm.invocations[0][1], SystemMessage)
-        assert isinstance(llm.invocations[0][2], HumanMessage)
+        assert isinstance(llm.invocations[0][1], HumanMessage)
         assert pipe.calls == [(query, lang)]
 
         assert state["selected_tool"] == "knowledge"
