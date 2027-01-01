@@ -144,13 +144,22 @@ def test_engineering_graduate_with_skills_gets_indexed_candidate_with_unconfirme
         score=0.8,
         scraped_at="2026-12-16T12:00:00+00:00",
         matched_content_skills=("PCB",),
+        evidence_tier="weak_content_only",
     )
-    service = PersonalizationService(_UnavailableLLM(), ranker=_StaticRanker([candidate]))
+
+    class _PCBLLM:
+        def complete(self, system, messages, json_schema=None) -> str:
+            return (
+                '{"qualification": "bachelor", "age": null, "field_of_study": "engineering", '
+                '"skills": ["PCB"], "interests": [], "goal": null}'
+            )
+
+    service = PersonalizationService(_PCBLLM(), ranker=_StaticRanker([candidate]))
 
     response = service.handle(
         ChatRequest(
             session_id="test",
-            message="أنا خريج هندسة وعندي خبرة في PCB وعايز أقدم في ايه؟",
+            message="أنا خريج هندسة وعندي خبرة عملية ومشاريع في PCB، وعايز أقدم في ايه؟",
             lang="ar",
         )
     )
@@ -171,13 +180,25 @@ def test_closed_index_status_is_reported_instead_of_implied_open():
         status="closed",
         score=0.8,
         scraped_at="2026-12-16T12:00:00+00:00",
+        matched_prereq_skills=("Cybersecurity",),
+        prereq_total_count=1,
+        prereq_matched_unit_count=1,
+        evidence_tier="full_prereq",
     )
-    service = PersonalizationService(_UnavailableLLM(), ranker=_StaticRanker([candidate]))
+
+    class _CyberLLM:
+        def complete(self, system, messages, json_schema=None) -> str:
+            return (
+                '{"qualification": "bachelor", "age": null, "field_of_study": "engineering", '
+                '"skills": ["Cybersecurity"], "interests": [], "goal": null}'
+            )
+
+    service = PersonalizationService(_CyberLLM(), ranker=_StaticRanker([candidate]))
 
     response = service.handle(
         ChatRequest(
             session_id="test",
-            message="أنا خريج هندسة وعندي خبرة في Cybersecurity وعايز أقدم في ايه؟",
+            message="أنا خريج هندسة وعندي خبرة عملية ومشاريع في Cybersecurity، وعايز أقدم في ايه؟",
             lang="ar",
         )
     )
@@ -297,19 +318,25 @@ def test_multi_turn_collects_skills_then_recommends_and_handles_beginner():
     assert r1.reply_kind == "clarify"
     assert r1.profile_missing == ["skills"]
 
-    # Turn 2: user provides skills -> recommends matching track first with match explanation
+    # Turn 2: user provides skills -> Phase 2 asks experience_level before recommending
     r2, st2 = service.run(
         ChatRequest(session_id="s1", message="معايا CCNA و Linux و Docker", lang="ar"),
         st1,
     )
-    assert r2.reply_kind == "answer"
-    assert r2.answer.index("Cloud Solutions Architect") < r2.answer.index(
-        "Electronics and PCB Design for Industry"
-    )
-    assert "CCNA" in r2.answer
-    assert st2["asks"] == 0
+    assert r2.reply_kind == "clarify"
+    assert r2.profile_missing == ["experience_level"]
 
-    # Beginner path: user says they have no skills -> proceeds cleanly without looping
+    # Turn 3: user provides practical/project experience -> recommends matching track with explanation
+    r3_match, st3_match = service.run(
+        ChatRequest(session_id="s1", message="طبقت عملي وعملت مشاريع", lang="ar"),
+        st2,
+    )
+    assert r3_match.reply_kind == "answer"
+    assert "Cloud Solutions Architect" in r3_match.answer
+    assert "CCNA" in r3_match.answer
+    assert st3_match["experience_level"] == "project_work"
+
+    # Beginner path: user says they have no skills -> asks interests first (no premature retrieval)
     r3, st3 = service.run(
         ChatRequest(session_id="s2", message="أنا خريج هندسة", lang="ar"),
         None,
@@ -319,8 +346,8 @@ def test_multi_turn_collects_skills_then_recommends_and_handles_beginner():
         ChatRequest(session_id="s2", message="أنا مبتدئ معنديش مهارات", lang="ar"),
         st3,
     )
-    assert r4.reply_kind == "answer"
-    assert "بياناتك لسه ناقصة" not in r4.answer
+    assert r4.reply_kind == "clarify"
+    assert r4.profile_missing == ["interests"]
     assert st4["no_skills"] is True
 
 
@@ -363,20 +390,24 @@ def test_switching_faculty_after_completed_recommendation_resets_old_skills():
 
     service = PersonalizationService(_UnavailableLLM(), ranker=DynamicRanker())
 
-    # Turn 1 & 2: CS graduate + Python -> completes recommendation
+    # Turn 1, 2 & 3: CS graduate + Python + project experience -> completes recommendation
     r1, st1 = service.run(ChatRequest(session_id="s-sw", message="خريج حاسبات", lang="ar"), None)
     assert r1.reply_kind == "clarify"
     r2, st2 = service.run(ChatRequest(session_id="s-sw", message="بايثون", lang="ar"), st1)
-    assert r2.reply_kind == "answer"
-    assert "Python" in r2.answer
-    assert st2["asks"] == 0
-
-    # Turn 3: Same session asks about a DIFFERENT faculty ("خريج هندسة") -> must NOT reuse Python!
-    r3, st3 = service.run(
-        ChatRequest(session_id="s-sw", message="اي مناسب اكتر لخريج هندسة يقدم", lang="ar"),
-        st2,
+    assert r2.reply_kind == "clarify"
+    assert r2.profile_missing == ["experience_level"]
+    r3_done, st3_done = service.run(
+        ChatRequest(session_id="s-sw", message="عملت مشاريع عملي", lang="ar"), st2
     )
-    assert r3.reply_kind == "clarify"
-    assert r3.profile_missing == ["skills"]
-    assert st3["profile"]["field_of_study"] == "engineering"
-    assert st3["profile"]["skills"] == []
+    assert r3_done.reply_kind == "answer"
+    assert "Python" in r3_done.answer
+    assert st3_done["asks"] == 0
+
+    # Turn 4: Same session switches faculty ("خريج هندسة") -> preserves confirmed Python per Phase 2
+    r4, st4 = service.run(
+        ChatRequest(session_id="s-sw", message="اي مناسب اكتر لخريج هندسة يقدم", lang="ar"),
+        st3_done,
+    )
+    assert r4.reply_kind == "answer"
+    assert st4["profile"]["field_of_study"] == "engineering"
+    assert "Python" in st4["profile"]["skills"]
