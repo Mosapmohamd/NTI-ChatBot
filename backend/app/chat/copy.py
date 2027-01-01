@@ -36,6 +36,8 @@ _QUESTIONS = {
         "age": "عندك كام سنة؟",
         "goal": "عايز توصل لإيه؟ (اختياري)",
         "skills": "إيه المهارات اللي عندك؟ (اختياري)",
+        "experience_level": "خبرتك في المهارات دي عبارة عن أساسيات ودراسة بس، ولا طبقت عليها عملي وعملت مشاريع؟",
+        "interests": "إيه المجال اللي يهمك أكتر تتخصص فيه؟ (مثلاً: ذكاء اصطناعي، تحليل بيانات، برمجة ويب، شبكات، أمن سيبراني، أو تصميم)",
     },
     "en": {
         "qualification": "Are you a student or a graduate? If a student, which year?",
@@ -43,6 +45,20 @@ _QUESTIONS = {
         "age": "How old are you?",
         "goal": "What do you want to achieve? (optional)",
         "skills": "What skills do you have? (optional)",
+        "experience_level": "Have you only studied the basics of those skills, or have you applied them hands-on / built projects?",
+        "interests": "Which direction interests you most? (e.g., AI, Data Analysis, Web Development, Networking, Cybersecurity, or Design)",
+    },
+}
+_FIELD_OF_STUDY_BY_QUAL = {
+    "ar": {
+        "undergraduate": "بتدرسي في كلية إيه؟",
+        "graduate": "اتخرجتي من كلية إيه؟",
+        "retry": "أقصد اسم الكلية أو التخصص الأكاديمي (مثلاً: هندسة، حاسبات ومعلومات، علوم، تجارة) — مش اسم مهارة أو مجال تقني.",
+    },
+    "en": {
+        "undergraduate": "What faculty or major are you studying?",
+        "graduate": "What faculty or major did you graduate from?",
+        "retry": "I mean your faculty or academic major (e.g., Engineering, Computer Science, Science, Commerce) — not a skill or technical topic.",
     },
 }
 _NO_MATCH = {

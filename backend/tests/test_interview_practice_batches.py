@@ -481,12 +481,20 @@ def test_agent_receives_all_continuation_turns_and_routes_via_action(tmp_path: P
     assert s2["interview"]["awaiting_more_questions"] is True
     assert s2["interview"]["asked_question_ids"] == b1_ids
 
-    # Turn 3: Unrelated question MUST reach the Agent, route to `knowledge`, and preserve interview state
+    # Turn 3: Unrelated question MUST reach the Agent, route to `knowledge`, clear pending
+    # continuation prompt (`awaiting`/`awaiting_more_questions`), and preserve all interview history
     s3 = agent.invoke_state(ChatRequest(session_id="ag-1", message="What are the admission fees for HireReady?", lang="en"))
     assert llm.calls == 3
     assert s3["selected_tool"] == "knowledge"
-    assert s3["interview"]["awaiting_more_questions"] is True
+    assert s3["interview"]["awaiting"] is None
+    assert s3["interview"]["awaiting_more_questions"] is False
     assert s3["interview"]["asked_question_ids"] == b1_ids
+    assert s3["interview"]["category_usage"] == s2["interview"]["category_usage"]
+    assert s3["interview"]["current_batch_number"] == s2["interview"]["current_batch_number"]
+    assert s3["interview"]["initiative_id"] == s2["interview"]["initiative_id"]
+    assert s3["interview"]["track_id"] == s2["interview"]["track_id"]
+    assert s3["interview"]["last_repeated_category"] == s2["interview"]["last_repeated_category"]
+    assert s3["interview"]["practice_status"] == s2["interview"]["practice_status"]
 
     # Turn 4: Natural Egyptian Arabic agreement MUST reach the Agent and return Batch 2 with zero duplicates
     s4 = agent.invoke_state(ChatRequest(session_id="ag-1", message="عايز كمان من فضلك", lang="ar"))

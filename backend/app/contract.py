@@ -156,6 +156,8 @@ class ChatResponse(BaseModel):
     options: list[Choice] = Field(default_factory=list)
     # Structured interview practice questions from SQLite (None for non-interview responses).
     interview_questions: InterviewQuestionSet | None = None
+    # Optional proactive conversational follow-up suggestion (rendered independently after sources/cards).
+    followup: str | None = None
 
 class FeedbackRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=100)
