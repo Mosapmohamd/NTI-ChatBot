@@ -113,7 +113,9 @@ def _hit_context(hit, initiative_apply_urls: dict[str, str] | None = None) -> di
         "initiative": getattr(hit, "initiative", None),
         "initiative_id": getattr(hit, "initiative_id", None),
         "track_name": getattr(hit, "track_name", None),
+        "track_id": getattr(hit, "track_id", None),
         "track_code": getattr(hit, "track_code", None),
+        "source_page_url": getattr(hit, "source_page_url", None),
         "section_type": getattr(hit, "section_type", None),
         "registration_status": getattr(hit, "registration_status", None),
         "apply_url": _effective_apply_url(hit, initiative_apply_urls),
@@ -195,17 +197,24 @@ class HybridRetrieverAdapter:
         self.retriever = retriever
         self.last_response = None
 
-    def retrieve_with_context(self, query: str, top_k: int = 5) -> tuple[list[RetrievedChunk], dict[str, Any]]:
+    def retrieve_with_context(
+        self,
+        query: str,
+        top_k: int = 5,
+        *,
+        filters: dict[str, Any] | None = None,
+    ) -> tuple[list[RetrievedChunk], dict[str, Any]]:
         import inspect
+        kwargs: dict[str, Any] = {}
         try:
             sig = inspect.signature(self.retriever.retrieve)
-            supports_adaptive = "adaptive_k" in sig.parameters
+            if "adaptive_k" in sig.parameters:
+                kwargs["adaptive_k"] = (top_k >= 5) and not filters
+            if filters and "filters" in sig.parameters:
+                kwargs["filters"] = filters
         except (TypeError, ValueError):
-            supports_adaptive = False
-        if supports_adaptive:
-            resp = self.retriever.retrieve(query, top_k=top_k, adaptive_k=(top_k >= 5))
-        else:
-            resp = self.retriever.retrieve(query, top_k=top_k)
+            pass
+        resp = self.retriever.retrieve(query, top_k=top_k, **kwargs)
         self.last_response = resp
         hits = list(getattr(resp, "hits", None) or [])
         chunks = [_to_retrieved_chunk(hit) for hit in hits]

@@ -379,6 +379,7 @@ def make_interview_tool(db_path: str | None = None) -> ToolRegistration:
             category_hint=category,
             difficulty_hint=difficulty,
             current_program=memory.get("current_program"),
+            use_residual_fallback=False,
             db_path=db_path,
         )
         payload = json.dumps(

@@ -76,8 +76,9 @@ _GENERIC_STOP_TOKENS: frozenset[str] = frozenset({
 # contains an explicit new Track request vs. a pure filter/follow-up (e.g., "هاتلي أسئلة Advanced").
 _RAW_CONVERSATIONAL_FILLERS: tuple[str, ...] = (
     # Arabic
-    "عايز", "عاوز", "اريد", "محتاج", "ممكن", "لو", "سمحت", "هات", "هاتلي", "اعطني", "اديني",
-    "أسئلة", "اسئله", "سؤال", "انترفيو", "مقابلة", "المقابلة", "تراك", "التراك", "مسار",
+    "عايز", "عايزه", "عاوزه", "عاوز", "اريد", "محتاج", "محتاجه", "ممكن", "لو", "سمحت", "طيب", "تمام", "ماشي", "يلا",
+    "هات", "هاتلي", "اعطني", "اديني", "اجهز", "أجهز", "اتجهز", "أستعد", "استعد", "اتدرب", "أتدرب", "نجهز", "نتدرب",
+    "أسئلة", "اسئله", "سؤال", "انترفيو", "للانترفيو", "مقابلة", "المقابلة", "للمقابلة", "تراك", "التراك", "مسار",
     "المسار", "برنامج", "البرنامج", "منحة", "مبادرة", "في", "من", "عن", "على", "الى", "ل",
     "عنها", "عنه", "فيه", "فيها", "مستوى", "نوع", "كمان", "تاني", "ثانية", "اكتر", "اكثر",
     "غيرها", "بتدريب", "تدريب", "تدريبية", "شائعة", "المعهد", "nti",
@@ -710,6 +711,7 @@ def resolve_initiative_and_track(
     held_track_id: str | None = None,
     held_candidate_track_ids: tuple[str, ...] = (),
     memory_program: str | None = None,
+    use_residual_fallback: bool = True,
     db_path: Path | str | None = None,
 ) -> InterviewResolution:
     """Resolve ``(initiative, track)`` deterministically from SQLite catalog & session context.
@@ -814,7 +816,15 @@ def resolve_initiative_and_track(
 
         # Detect whether the user explicitly asked for a new/unrecognized Track!
         # If so, NEVER silently fall back to a stale held_track_id from an earlier turn.
-        explicit_unmatched = (track_hint or "").strip() or _extract_residual_track_phrase(message, idx)
+        explicit_unmatched = (track_hint or "").strip() or (
+            _extract_residual_track_phrase(message, idx) if use_residual_fallback else ""
+        )
+        if explicit_unmatched:
+            # Never treat the selected initiative's own name/alias as an unrecognized track name
+            # (e.g. LLM passing track="Creativa" or track="HireReady" alongside the initiative).
+            unmatched_init_ids, unmatched_umbrella = _detect_initiatives(explicit_unmatched, idx)
+            if resolved_init_id in unmatched_init_ids or resolved_init_id in (unmatched_umbrella or ()):
+                explicit_unmatched = ""
         if explicit_unmatched:
             return InterviewResolution(
                 status="unknown_track",

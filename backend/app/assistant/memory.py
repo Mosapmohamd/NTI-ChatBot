@@ -301,8 +301,10 @@ def update_conversation_memory(
 _CONTEXT_DEPENDENCY_RE = re.compile(
     r"(?:\b(?:it|its|they|them|their|this|that|these|those|there|same|above|"
     r"first\s+one|second\s+one|third\s+one|last\s+one|that\s+one|this\s+one|"
-    r"what\s+about|how\s+about|and\s+its|more\s+about\s+(?:it|that|the\s+first|the\s+second))\b"
+    r"what\s+about|how\s+about|and\s+its|more\s+about\s+(?:it|that|the\s+first|the\s+second)|"
+    r"the\s+rest|remaining\s+details|more\s+details|other\s+details)\b"
     r"|(?:شروطها|شروطه|مدتها|مدته|مصاريفها|مصاريفه|تكلفتها|تكلفته|تفاصيلها|تفاصيله|"
+    r"باقي\s+التفاصيل|بقية\s+التفاصيل|تفاصيل\s+تانية|تفاصيل\s+تانيه|تفاصيل\s+أخرى|تفاصيل\s+اخرى|"
     r"فيها|فيه|عنها|عنه|منها|منه|ليها|ليه|لها|له|هناك|دي|ده|دول|"
     r"أول\s+واحد|اول\s+واحد|تاني\s+واحد|ثاني\s+واحد|الأول|الاول|التاني|الثاني|"
     r"نفس\s+البرنامج|نفس\s+المسار|طب\s+و|طيب\s+و|وماذا\s+عن|وإيه\s+عن|وايه\s+عن))",
@@ -321,12 +323,43 @@ _REWRITE_SYSTEM_PROMPT = """You rewrite follow-up questions into standalone sear
 
 Rules:
 - Use ONLY information explicitly present in the conversation summary, structured state, and recent messages.
+- If the user's latest message is already an independent, self-contained question (even when prior conversation context exists), return the EXACT original query unchanged. Never force unrelated older topics into it.
 - Resolve pronouns ("it", "its", "there", "the first one", "شروطها", "مدته", "هناك", "أول واحد") into the exact program, track, or location from context.
+- If the previous assistant message ended with a follow-up question or suggestion and the user's latest message accepts it or asks to elaborate (in Arabic, Egyptian Arabic, English, or mixed language), turn it into a clear standalone search query for the exact program, track, or topic offered in that suggestion.
 - Keep the rewritten query in the SAME language as the user's latest message (Arabic stays Arabic, English stays English, mixed stays natural).
-- Preserve all constraints from the user's question. Do NOT answer the question and do NOT invent facts.
-- If the reference is genuinely ambiguous and cannot be resolved confidently from the provided context, respond with EXACTLY: CLARIFY: <short polite clarification question in the user's language>
+- Preserve all constraints from the user's question. Do NOT answer the question and do NOT invent facts or unsupported details.
+- If the reference is genuinely ambiguous and cannot be resolved confidently from the provided context, respond with EXACTLY: CLARIFY: <short polite clarification question ADDRESSED TO THE USER (second-person, e.g. "هل تقصد...؟" / "Which program do you mean?") — NEVER put a restated first-person user question or search query after CLARIFY:>
 - Otherwise, respond with ONLY the standalone rewritten query text (no quotes, no explanation).
 """
+
+_FIRST_PERSON_SEARCH_QUERY_RE = re.compile(
+    r"(?:عشان\s+(?:أقدر|اقدر)\s+(?:أقدم|اقدم)|(?:إيه|ايه)\s+الشروط\s+المطلوب[ةه]|(?:ما\s+هي)\s+شروط"
+    r"|\bhow\s+(?:can|do)\s+i\s+apply\b|\bwhat\s+are\s+the\s+requirements\b)",
+    re.IGNORECASE,
+)
+
+_SHORT_ACK_RE = re.compile(
+    r"^\s*(?:ياريت|يا\s*ريت|آه|اه|أيوة|ايوه|أيوه|ايوة|تمام|ماشي|موافق|موافقة|"
+    r"أكيد|اكيد|طبعا|طبعاً|قولي|قولّي|عرفني|وضّح|وضح|نعم|"
+    r"yes|yeah|yep|yup|sure|ok|okay|please|go\s+ahead|tell\s+me)\s*[!.؟?]*\s*$",
+    re.IGNORECASE,
+)
+
+
+def _is_valid_fallback_query(original_query: str, fallback_query: str | None) -> str | None:
+    """Return a cleaned fallback tool query only when non-empty, meaningful, and not an ack."""
+    if not isinstance(fallback_query, str):
+        return None
+    cand = fallback_query.strip()
+    if not cand or len(cand) > 500 or len(cand.split()) < 2:
+        return None
+    if "\n" in cand or cand.upper().startswith("CLARIFY:"):
+        return None
+    if _SHORT_ACK_RE.match(cand):
+        return None
+    if cand.casefold() == (original_query or "").strip().casefold():
+        return None
+    return cand
 
 
 @dataclass(frozen=True)
@@ -355,6 +388,23 @@ def needs_contextual_rewrite(query: str) -> bool:
     return True
 
 
+def _should_rewrite_for_followup(
+    query: str,
+    previous_followup: str | None,
+) -> bool:
+    """Return True when an explicit previous proactive follow-up exists and the message
+    does not already name an explicit NTI program or location (no word-count cap)."""
+    stripped = (query or "").strip()
+    if not stripped or not (previous_followup or "").strip():
+        return False
+    # Clear, standalone questions that already specify a program or location should skip rewriting.
+    if _match_first(_PROGRAM_PATTERNS, stripped) is not None:
+        return False
+    if _match_first(_LOCATION_PATTERNS, stripped) is not None:
+        return False
+    return True
+
+
 def format_memory_context(
     *,
     structured_state: StructuredMemory | None,
@@ -376,6 +426,33 @@ def format_memory_context(
     return "\n\n".join(parts)
 
 
+def _should_rewrite_with_active_context(
+    query: str,
+    *,
+    structured_state: StructuredMemory | None,
+    rolling_summary: str,
+    recent_messages: Sequence[ChatTurnMessage],
+) -> bool:
+    """General structural check (no phrase list, no word-count cap): when the session already
+    has context and the query does not explicitly name any NTI program or location, let
+    ``rewrite_llm`` resolve any implicit reference or return an independent query unchanged."""
+    stripped = (query or "").strip()
+    if not stripped:
+        return False
+    has_active_context = bool(
+        rolling_summary.strip()
+        or recent_messages
+        or (structured_state and any(structured_state.values()))
+    )
+    if not has_active_context:
+        return False
+    if _match_first(_PROGRAM_PATTERNS, stripped) is not None:
+        return False
+    if _match_first(_LOCATION_PATTERNS, stripped) is not None:
+        return False
+    return True
+
+
 def rewrite_contextual_query(
     query: str,
     *,
@@ -383,15 +460,31 @@ def rewrite_contextual_query(
     structured_state: StructuredMemory | None,
     rolling_summary: str,
     recent_messages: Sequence[ChatTurnMessage],
+    previous_followup: str | None = None,
+    recommended_tracks: Sequence[dict] | None = None,
     rewrite_llm: TextLLM | None = None,
     timeout: float | None = None,
+    fallback_query: str | None = None,
 ) -> RewriteResult:
     """Rewrite a context-dependent follow-up into a standalone query before RAG retrieval.
 
     - Standalone queries are returned unchanged with zero LLM calls.
     - Never fabricates facts; returns ``needs_clarification=True`` if genuinely unresolvable.
     """
-    if not needs_contextual_rewrite(query):
+    has_standard_cue = needs_contextual_rewrite(query)
+    has_followup_cue = not has_standard_cue and (
+        _should_rewrite_for_followup(query, previous_followup)
+        or (
+            rewrite_llm is not None
+            and _should_rewrite_with_active_context(
+                query,
+                structured_state=structured_state,
+                rolling_summary=rolling_summary,
+                recent_messages=recent_messages,
+            )
+        )
+    )
+    if not has_standard_cue and not has_followup_cue:
         return RewriteResult(query=query, was_rewritten=False)
 
     context_block = format_memory_context(
@@ -399,6 +492,23 @@ def rewrite_contextual_query(
         rolling_summary=rolling_summary,
         recent_messages=recent_messages,
     )
+    if previous_followup and previous_followup.strip():
+        followup_note = f"Previous proactive follow-up suggestion:\n{previous_followup.strip()}"
+        context_block = f"{context_block}\n\n{followup_note}" if context_block else followup_note
+    if recommended_tracks:
+        lines = []
+        for ref in recommended_tracks:
+            rname = str(ref.get("name") or "").strip()
+            rinit = str(ref.get("initiative") or "").strip()
+            if rname:
+                lines.append(f"- {rname} ({rinit})" if rinit else f"- {rname}")
+        if lines:
+            rec_note = (
+                "Previously recommended tracks (preserve BOTH track name and initiative when "
+                "resolving references like 'it', 'them', 'all of them', or 'their requirements'):\n"
+                + "\n".join(lines)
+            )
+            context_block = f"{context_block}\n\n{rec_note}" if context_block else rec_note
     if not context_block:
         # Context-dependent follow-up with zero prior context -> ask for clarification rather than guessing.
         clarify = (
@@ -430,16 +540,30 @@ def rewrite_contextual_query(
             raw = _invoke_with_timeout(rewrite_llm, prompt_messages, wait_s).strip()
             if raw.upper().startswith("CLARIFY:"):
                 clarify_q = raw.split(":", 1)[1].strip()
+                # Never expose a restated user search query as a bot clarification question.
+                if clarify_q and _FIRST_PERSON_SEARCH_QUERY_RE.search(clarify_q):
+                    return RewriteResult(query=clarify_q, was_rewritten=(clarify_q != query))
+                if not clarify_q:
+                    return RewriteResult(query=query, was_rewritten=False)
                 return RewriteResult(
                     query=query,
                     was_rewritten=False,
                     needs_clarification=True,
-                    clarification_question=clarify_q or query,
+                    clarification_question=clarify_q,
                 )
             if raw and len(raw) <= 500:
                 return RewriteResult(query=raw, was_rewritten=(raw != query))
         except Exception:
             logger.warning("Contextual query rewrite LLM failed; using structured fallback.", exc_info=True)
+            if _SHORT_ACK_RE.match((query or "").strip()):
+                safe_fallback = _is_valid_fallback_query(query, fallback_query)
+                if safe_fallback is not None:
+                    return RewriteResult(query=safe_fallback, was_rewritten=True)
+
+    # If triggered purely by a previous follow-up suggestion and the LLM failed/timed out,
+    # fall back safely to the original query without appending speculative hints.
+    if has_followup_cue:
+        return RewriteResult(query=query, was_rewritten=False)
 
     # Lightweight structured fallback when no rewrite LLM is available or it failed.
     hints: list[str] = []

@@ -227,7 +227,6 @@ FIELD_CUES: dict[str, tuple[str, ...]] = {
         "faculty",
         "تخصص",
         "major",
-        "درست",
         "اتخرجت من",
         # medicine is named as a study: the bare "طب" is the Egyptian "well" ("طب والتقديم امتى؟")
         "خريج طب",
@@ -338,10 +337,18 @@ _ENGINEER_GOAL = re.compile(
     rf"(?<!\w)(?:{_alternatives(GOAL_CUES)})\s+(?:(?!(?:i|m|am|انا|وانا)\s)\S+\s+){{0,3}}"
     rf"(?:engineer|{_CLITIC}مهندس)(?!\w)"
 )
+_NEGATED_FACULTY = re.compile(
+    r"(?<!\w)(?:[وف]?(?:مش|ما|مبقولش|مقولتش|مقلتش|معرفش|مفيش)|لا|بدون|من\s+غير|"
+    r"not|don\s+t|do\s+not|won\s+t|will\s+not|can\s+t|cannot|refuse|prefer\s+not|no)"
+    r"(?:\s+\S+){0,4}\s+"
+    r"(?:اسم\s+)?(?:(?:ال)?(?:كليه|تخصص)|faculty|major|degree)(?!\w)",
+    re.IGNORECASE,
+)
 _SUBSUMED = {
     "science": _cue_pattern((*FIELD_CUES["computer_science"], "دار علوم")),
     "arts_humanities": _cue_pattern(("تربيه نوعيه",)),
     "engineering": _ENGINEER_GOAL,
+    "other": _NEGATED_FACULTY,
 }
 
 

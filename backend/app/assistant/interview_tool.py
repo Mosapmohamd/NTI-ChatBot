@@ -655,6 +655,7 @@ def run_interview_turn(
     category_hint: str | None = None,
     difficulty_hint: str | None = None,
     current_program: str | None = None,
+    use_residual_fallback: bool = True,
     db_path: Path | str | None = None,
     rng: random.Random | None = None,
 ) -> tuple[ChatResponse, InterviewProgress | None]:
@@ -782,6 +783,7 @@ def run_interview_turn(
         held_track_id=prev_track_id,
         held_candidate_track_ids=tuple(prev.get("candidate_track_ids") or ()),
         memory_program=current_program,
+        use_residual_fallback=use_residual_fallback,
         db_path=resolved_db_path,
     )
 

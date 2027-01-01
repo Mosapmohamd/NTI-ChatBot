@@ -220,4 +220,15 @@ test("5. Widget renders continuation follow-up prompt in a separate message bubb
     "Follow-up continuation message must render in its own separate reply bubble appended after the cards bubble");
 });
 
+test("6. Widget maps optional chatResult.followup safely and renders it after sources and cards", () => {
+  const widgetSrc = fs.readFileSync(path.resolve(__dirname, "..", "ask-nti-widget.js"), "utf8");
+  assert(widgetSrc.includes("typeof chatResult.followup === 'string' && chatResult.followup.trim()"),
+    "Widget must safely normalize optional followup string and default to null when absent");
+  const idxSources = widgetSrc.indexOf("nti-chat-source-links");
+  const idxCards = widgetSrc.indexOf("nti-chat-program-cards");
+  const idxFollowup = widgetSrc.indexOf("const followupText = renderedInterviewCards ? turn.answer : turn.followup;");
+  assert(idxSources !== -1 && idxCards !== -1 && idxFollowup > idxSources && idxFollowup > idxCards,
+    "Optional followup must render strictly after sources and program cards");
+});
+
 console.log(`\nALL ${passed} FRONTEND INTERVIEW QUESTION CARD TESTS PASSED!`);

@@ -554,13 +554,14 @@
         reply.append(options);
       }
       history.append(question, reply);
-      if (renderedInterviewCards && turn.answer) {
+      const followupText = renderedInterviewCards ? turn.answer : turn.followup;
+      if (followupText) {
         const followupReply = document.createElement('div');
         followupReply.className = 'nti-chat-reply nti-iq-followup-bubble';
-        followupReply.dir = /[\u0600-\u06FF]/.test(String(turn.answer)) ? 'rtl' : 'ltr';
+        followupReply.dir = /[\u0600-\u06FF]/.test(String(followupText)) ? 'rtl' : 'ltr';
         const followup = document.createElement('p');
         followup.className = 'nti-iq-followup';
-        followup.textContent = turn.answer;
+        followup.textContent = followupText;
         followupReply.append(followup);
         history.append(followupReply);
       }
@@ -714,6 +715,9 @@
       turn.cards = Array.isArray(chatResult.cards) ? chatResult.cards : [];
       turn.interviewQuestions = (chatResult.interview_questions && typeof chatResult.interview_questions === 'object')
         ? chatResult.interview_questions
+        : null;
+      turn.followup = (typeof chatResult.followup === 'string' && chatResult.followup.trim())
+        ? chatResult.followup.trim()
         : null;
       turn.refused = Boolean(chatResult.refused);
       turn.complaint = window.ntiComplaintMail?.normalizeDraft(chatResult.complaint) ?? null;

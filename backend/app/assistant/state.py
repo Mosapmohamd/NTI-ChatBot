@@ -64,6 +64,13 @@ class AssistantState(TypedDict, total=False):
     # Active interview clarification/selection state (initiative, track, filters); None when idle.
     interview: InterviewProgress | None
 
+    # Pending duplicate-name track disambiguation waiting for user's initiative choice.
+    pending_track_disambiguation: dict | None
+
+    # Most recent proactive follow-up suggestion shown to the user (used for contextual rewriting
+    # on the next turn, then replaced with the new follow-up or cleared to None).
+    last_followup: str | None
+
     # Observability metadata recorded for the current turn
     selected_tool: ToolSlot | None
     execution_status: ExecutionStatus
