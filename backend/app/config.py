@@ -143,10 +143,15 @@ STT_PRESETS: dict[str, dict[str, str]] = {
         "backend": "cohere_api",
     },
 }
-# Change this one line to switch the STT model: "seif-ct2" | "cohere-nano" | "cohere-2.0" | "cohere-api"
-ACTIVE_STT_MODEL: str = "seif-ct2"
-STT_MODEL_KEY: str = os.environ.get("STT_MODEL_KEY", ACTIVE_STT_MODEL).strip().lower()
-_STT_DEFAULT = STT_PRESETS.get(STT_MODEL_KEY, STT_PRESETS["seif-ct2"])
+# Single place to choose the STT model: set STT_MODEL_KEY in .env
+# Valid values: "seif-ct2" | "cohere-nano" | "cohere-2.0" | "cohere-api"
+STT_MODEL_KEY: str = (os.environ.get("STT_MODEL_KEY") or "seif-ct2").strip().lower()
+if STT_MODEL_KEY not in STT_PRESETS:
+    raise ValueError(
+        f"Unknown STT_MODEL_KEY={STT_MODEL_KEY!r}. "
+        f"Choose one of: {', '.join(STT_PRESETS)}"
+    )
+_STT_DEFAULT = STT_PRESETS[STT_MODEL_KEY]
 STT_BACKEND: str = os.environ.get("STT_BACKEND", _STT_DEFAULT["backend"]).strip().lower()
 STT_MODEL_NAME: str = os.environ.get("STT_MODEL_NAME", _STT_DEFAULT["name"]).strip()
 STT_MODEL_REVISION: str = os.environ.get("STT_MODEL_REVISION", _STT_DEFAULT["revision"]).strip()
