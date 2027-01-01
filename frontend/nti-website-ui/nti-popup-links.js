@@ -6,6 +6,15 @@
       return;
     }
 
+    const modalHash = /^#modal-([A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (modalHash && window.bootstrap?.Modal) {
+      const modal = document.getElementById(modalHash[1]);
+      if (modal && modal.classList.contains('modal')) {
+        window.bootstrap.Modal.getOrCreateInstance(modal).show();
+      }
+      return;
+    }
+
     const section = /^#(faq|terms)(?:-([1-9]\d*))?$/.exec(location.hash);
     if (!section || !window.bootstrap?.Modal) return;
     const modal = document.querySelector('.modal[data-nti-section="' + section[1] + '"]');

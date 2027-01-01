@@ -825,6 +825,18 @@ def _build_citations(
             seen_urls.add(c.url)
             entries.append((n - 1, c))
 
+    # If a specific `#modal-...` citation is present for a page, drop the redundant bare page URL.
+    modal_bases = {
+        c.url.split("#modal-", 1)[0]
+        for _, c in entries
+        if "#modal-" in (c.url or "")
+    }
+    if modal_bases:
+        entries = [
+            (idx, c) for idx, c in entries
+            if c.url not in modal_bases
+        ]
+
     title_counts: dict[str, int] = {}
     for _, c in entries:
         key = (c.title or "").strip().casefold()
