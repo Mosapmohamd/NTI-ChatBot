@@ -1018,6 +1018,17 @@
         event.preventDefault();
         document.querySelector('.courseLinks a[data-target="' + track[1] + '"]')?.click();
       }
+      return;
+    }
+    const modalHash = /^#modal-([A-Za-z0-9_-]+)$/.exec(resolved.hash);
+    if (modalHash && resolved.pathname === location.pathname && resolved.search === location.search) {
+      if (location.hash === resolved.hash && window.bootstrap?.Modal) {
+        const modal = document.getElementById(modalHash[1]);
+        if (modal && modal.classList.contains('modal')) {
+          event.preventDefault();
+          window.bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
+      }
     }
   });
 

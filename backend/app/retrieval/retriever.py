@@ -857,15 +857,14 @@ def _apply_intent_preference(
 
             if has_init_policy:
                 # General single- or multi-initiative question (no specific track mentioned):
-                # prevent unrelated course pages from crowding out FAQ, Terms, Overview, and Category Index.
+                # prevent unrelated course pages from crowding out FAQ, Terms, Overview, Info, and Category Index,
+                # while letting hybrid RRF (BGE-M3 + BM25) decide among initiative-level sections.
                 def _init_policy_tier(hit: RetrievalHit) -> int:
                     if not _has_signal(hit):
                         return -1
                     course = _is_course(hit)
                     if hit.initiative_id in target_inits:
-                        if hit.section_type in ("faq", "terms"):
-                            return 3
-                        if hit.section_type in ("overview", "info", "category_index"):
+                        if hit.section_type in ("faq", "terms", "overview", "info", "category_index"):
                             return 2
                         if not course:
                             return 1
