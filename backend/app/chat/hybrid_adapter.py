@@ -23,6 +23,7 @@ from app.config import MIN_SCORE
 from app.contract import RetrievedChunk
 
 _TRACK_MODULE_ID_RE = re.compile(r"/(?:pages/)?modules/([1-9]\d*)\.html(?:$|[?#])", re.IGNORECASE)
+_MODAL_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _DEFAULT_CHUNKS_PATH = Path(__file__).resolve().parents[3] / "data" / "chunked" / "chunks.jsonl"
 
 SPARSE_PASS_RANK = 3
@@ -141,6 +142,8 @@ def _display_title(hit) -> str:
         return raw_title or initiative
     section_type = (getattr(hit, "section_type", None) or "").strip().lower()
     kind = (getattr(hit, "kind", None) or "").strip().lower()
+    if raw_title.lower() == "industry partners":
+        return f"{initiative} — {raw_title}"
     if (
         kind == "faq"
         or section_type in ("faq", "terms", "overview", "info")
@@ -152,7 +155,7 @@ def _display_title(hit) -> str:
 
 
 def _chunk_url(hit) -> str:
-    """Attach `#track-<id>` when a track hit points to a category page so the UI opens its popup."""
+    """Attach `#track-<id>` for track popups or `#modal-<modal_id>` for initiative modals."""
     url = getattr(hit, "url", "") or ""
     if not url or "#" in url:
         return url
@@ -164,14 +167,20 @@ def _chunk_url(hit) -> str:
         or "/courses" in parsed.path.lower()
         or "/modulessumm.php" in parsed.path.lower()
     )
-    if not is_category:
+    if is_category:
+        for candidate in (getattr(hit, "source_page_url", None), getattr(hit, "source_url", None)):
+            if not isinstance(candidate, str):
+                continue
+            match = _TRACK_MODULE_ID_RE.search(candidate)
+            if match:
+                return f"{url}#track-{match.group(1)}"
         return url
-    for candidate in (getattr(hit, "source_page_url", None), getattr(hit, "source_url", None)):
-        if not isinstance(candidate, str):
-            continue
-        match = _TRACK_MODULE_ID_RE.search(candidate)
-        if match:
-            return f"{url}#track-{match.group(1)}"
+    raw_title = (getattr(hit, "title", None) or "").strip().lower()
+    meta = getattr(hit, "metadata", None)
+    if raw_title == "industry partners" and isinstance(meta, dict):
+        modal_id = (meta.get("modal_id") or "").strip()
+        if modal_id and _MODAL_ID_RE.match(modal_id):
+            return f"{url}#modal-{modal_id}"
     return url
 
 

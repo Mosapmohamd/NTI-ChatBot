@@ -4,6 +4,8 @@ they still want to complain."""
 
 from __future__ import annotations
 
+from langchain_core.messages import SystemMessage
+
 from app.assistant.complaint import ComplaintContext, run_complaint
 from app.assistant.tools import build_default_registry
 from app.chat.intent import solved_my_problem
@@ -216,7 +218,7 @@ def test_the_agent_is_told_the_answer_was_shown_and_the_visitor_is_deciding(stor
     agent = _agent(llm, store=store, rag=_Rag())
     _ask(agent, PROBLEM)
     _ask(agent, "شكرا")
-    system = llm.invocations[1][0].content
+    system = "\n\n".join(m.content for m in llm.invocations[1] if isinstance(m, SystemMessage))
     assert "COMPLAINT IN PROGRESS" in system and "still wants to file a complaint" in system
 
 

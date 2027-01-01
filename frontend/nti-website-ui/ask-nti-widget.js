@@ -553,6 +553,18 @@
         }
         reply.append(options);
       }
+      if (turn.sessionExpired && index === turns.length - 1) {
+        const options = document.createElement('div');
+        options.className = 'nti-chat-choices';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nti-chat-new-chat';
+        button.textContent = /[\u0600-\u06FF]/.test(turn.question ?? '') ? 'ابدأ محادثة جديدة' : 'Start a new chat';
+        button.disabled = Boolean(active);
+        button.onclick = () => resetChat();
+        options.append(button);
+        reply.append(options);
+      }
       history.append(question, reply);
       const followupText = renderedInterviewCards ? turn.answer : turn.followup;
       if (followupText) {
@@ -607,6 +619,10 @@
   const apiBase = String(cfg.API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
   const apiEndpoint = String(cfg.CHAT_ENDPOINT || "/chat");
   const requestTimeout = Number(cfg.REQUEST_TIMEOUT_MS) || 60000;
+  // Technical error logs are for developers only: on a local backend or with NTI_CHAT_CONFIG.DEBUG = true.
+  // Visitors on the live site get nothing in the console, only the friendly text in the chat.
+  const debugLogs = cfg.DEBUG === true || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location?.hostname || '');
+  const debugLog = (...args) => { if (debugLogs) console.error(...args); };
   // What the visitor reads when the backend answers 429. A long wait (a daily cap) is not counted out.
   function limitedMessage(response, arabic, voice) {
     const seconds = Number(response.headers?.get('retry-after'));
@@ -617,6 +633,37 @@
     }
     const what = voice ? 'voice messages' : 'messages';
     return 'You sent too many ' + what + '. ' + (soon ? 'Please try again in ' + seconds + ' seconds.' : 'Please try again later.');
+  }
+  // Friendly user-facing chat error copy; technical details are logged to console only.
+  // 410 is the one status whose backend detail is shown: it is our own "start a new chat" text.
+  function friendlyChatError(arabic, { timedOut = false, aborted = false, status = 0, detail = '' } = {}) {
+    if (status === 410) {
+      if (typeof detail === 'string' && detail.trim()) return detail.trim();
+      return arabic
+        ? 'انتهت صلاحية هذه المحادثة. يرجى بدء محادثة جديدة.'
+        : 'This chat session has expired. Please start a new conversation.';
+    }
+    if (timedOut) {
+      return arabic
+        ? 'استغرق الرد وقتًا أطول من المعتاد. يرجى المحاولة مرة أخرى.'
+        : 'The request took too long. Please try again.';
+    }
+    if (aborted) {
+      return arabic ? 'تم إيقاف الرد.' : 'Response stopped.';
+    }
+    if (status === 422) {
+      return arabic
+        ? 'يرجى التحقق من رسالتك والمحاولة مرة أخرى.'
+        : 'Please check your message and try again.';
+    }
+    if (status === 503) {
+      return arabic
+        ? 'الخدمة مشغولة حاليًا. يرجى المحاولة مرة أخرى بعد قليل.'
+        : 'The service is temporarily busy. Please try again shortly.';
+    }
+    return arabic
+      ? 'عذرًا، حدث خطأ مؤقت أثناء معالجة طلبك. يرجى المحاولة مرة أخرى بعد قليل.'
+      : 'Sorry, something went wrong while processing your request. Please try again shortly.';
   }
   const sessionKey = "nti-fastapi-session-id";
   const createSessionId = () => window.crypto?.randomUUID?.() || ("nti-" + Date.now() + "-" + Math.random().toString(16).slice(2));
@@ -664,12 +711,15 @@
     render();
     scrollToTurn();
     let timedOut = false;
+    let failedStatus = 0;
+    let failedDetail = '';
+    const isArabic = /[\u0600-\u06ff]/u.test(question);
     const timeoutId = setTimeout(() => {
       timedOut = true;
       request.abort();
     }, requestTimeout);
     try {
-      if (!apiBase) throw new Error('لم يتم ضبط عنوان FastAPI في إعدادات الشات.');
+      if (!apiBase) throw new Error('Chat API base URL is not configured.');
       if (!sessionId) {
         sessionId = createSessionId();
         sessionStorage.setItem(sessionKey, sessionId);
@@ -683,7 +733,7 @@
         body: JSON.stringify({
           session_id: sessionId,
           message: question,
-          lang: /[\u0600-\u06ff]/u.test(question) ? 'ar' : 'en'
+          lang: isArabic ? 'ar' : 'en'
         })
       });
       let response = await sendChat();
@@ -694,12 +744,14 @@
         response = await sendChat();
       }
       if (response.status === 429) {
-        turn.answer = limitedMessage(response, /[\u0600-\u06ff]/u.test(question), false);
+        turn.answer = limitedMessage(response, isArabic, false);
         return;
       }
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
+        failedStatus = response.status;
         const detail = result.detail ?? result.message ?? result.error;
+        if (typeof detail === 'string') failedDetail = detail;
         throw new Error(typeof detail === 'string' ? detail : ('HTTP ' + response.status));
       }
       // The team backend's current test endpoint wraps ChatResponse in { response: ... }.
@@ -708,7 +760,7 @@
         ? result.response
         : result;
       if (typeof chatResult.answer !== 'string') {
-        throw new Error('استجابة FastAPI لا تحتوي على answer داخل ChatResponse.');
+        throw new Error('Malformed chat response: missing answer field.');
       }
       turn.answer = chatResult.answer;
       turn.sources = Array.isArray(chatResult.citations) ? chatResult.citations : [];
@@ -736,11 +788,17 @@
             }))
         : [];
     } catch (error) {
-      turn.answer = timedOut
-        ? 'انتهت مهلة الاتصال. حاول مرة أخرى.'
-        : request.signal.aborted
-          ? 'تم إيقاف الرد.'
-          : ('تعذر الاتصال بخدمة المحادثة: ' + (error?.message || 'خطأ غير معروف') + '. تأكد أن FastAPI يعمل وأن CORS يسمح بعنوان الموقع.');
+      if (!timedOut && !request.signal.aborted) {
+        debugLog('[Ask NTI] Chat request failed:', error);
+      }
+      turn.answer = friendlyChatError(isArabic, {
+        timedOut,
+        aborted: request.signal.aborted,
+        status: failedStatus,
+        detail: failedDetail
+      });
+      // Still 410 after the automatic retry with a fresh session: offer a new chat instead of "try again".
+      turn.sessionExpired = !timedOut && !request.signal.aborted && failedStatus === 410;
       turn.sources = [];
       turn.cards = [];
     } finally {
@@ -927,6 +985,15 @@
           return;
         }
         const data = await resp.json().catch(() => ({}));
+        if (resp.status === 422) {
+          // 422 detail is our own validation text (silent recording, too long, unreadable): show it.
+          status.hidden = false;
+          status.classList.remove('nti-chat-processing');
+          status.textContent = (typeof data.detail === 'string' && data.detail.trim())
+            ? data.detail.trim()
+            : 'تعذّرت قراءة التسجيل. حاول التسجيل مرة أخرى. / Could not read the recording. Please record again.';
+          return;
+        }
         if (!resp.ok || !data.success) {
           throw new Error(data.detail || data.error || 'Transcription failed');
         }
@@ -939,12 +1006,13 @@
           input.focus();
         } else {
           status.hidden = false;
-          status.textContent = 'No speech detected. Please try again.';
+          status.textContent = 'لم يتم التقاط صوت واضح. حاول مرة أخرى. / No speech detected. Please try again.';
         }
       } catch (err) {
+        debugLog('[Ask NTI] Voice transcription failed:', err);
         status.hidden = false;
         status.classList.remove('nti-chat-processing');
-        status.textContent = (err && err.message) ? ('Voice error: ' + err.message) : 'Voice transcription failed. You can type your question.';
+        status.textContent = 'تعذّر تحويل الصوت إلى نص حاليًا. حاول مرة أخرى أو اكتب سؤالك. / Could not transcribe audio right now. Please try again or type your question.';
       }
     };
 
@@ -1021,6 +1089,17 @@
       if (location.hash === resolved.hash) {
         event.preventDefault();
         document.querySelector('.courseLinks a[data-target="' + track[1] + '"]')?.click();
+      }
+      return;
+    }
+    const modalHash = /^#modal-([A-Za-z0-9_-]+)$/.exec(resolved.hash);
+    if (modalHash && resolved.pathname === location.pathname && resolved.search === location.search) {
+      if (location.hash === resolved.hash && window.bootstrap?.Modal) {
+        const modal = document.getElementById(modalHash[1]);
+        if (modal && modal.classList.contains('modal')) {
+          event.preventDefault();
+          window.bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
       }
     }
   });
